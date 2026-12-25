@@ -72,7 +72,7 @@
   /* ================= The name ================= */
   const name = $('.name'), nameText = name.dataset.name;
   name.innerHTML = `<span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">${nameText}</span>` +
-    nameText.split(' ').map(w => `<span class="ln" aria-hidden="true">${[...w].map(c => `<span class="l">${c}</span>`).join('')}</span>`).join('');
+    nameText.split(' ').map(w => `<span class="ln" aria-hidden="true">${[...w].map(c => `<span class="l">${c}</span>`).join('')}</span>`).join('<span class="sp" aria-hidden="true"> </span>');
   const lines = $$('.ln', name), letters = $$('.l', name);
   const L = letters.map(el => ({ el, w: 50, base: 100, cx: 0, cy: 0 }));
   function setW(o, w) { w = clamp(w, 50, 150); if (Math.abs(w - o.w) > .2) { o.w = w; o.el.style.fontStretch = w.toFixed(1) + '%'; } }
@@ -97,6 +97,7 @@
   document.addEventListener('pointerleave', () => { mouse.on = false; mouse.x = mouse.y = -9999; });
   addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') { mouse.on = false; mouse.x = mouse.y = -9999; } }, { passive: true });
 
+  let ripple = .8;
   function animateName(t, s) {
     const vh = innerHeight; if (s > vh * 1.1) return;
     const out = clamp(s / (vh * .85)), groups = phone() ? lines.map(ln => L.filter(o => ln.contains(o.el))) : [L];
@@ -105,7 +106,7 @@
         let v = 0;
         if (mouse.on) { const dx = (mouse.x - o.cx) / (innerWidth * .11), dy = (mouse.y + s - o.cy) / (vh * .3); v = Math.exp(-(dx * dx + dy * dy)); }
         const wave = (t - .5) * 7 - i; // one ripple on arrival
-        return Math.max(v, .8 * Math.exp(-(wave * wave) / 3.2));
+        return Math.max(v, ripple * Math.exp(-(wave * wave) / 3.2));
       });
       const mean = near.reduce((a, b) => a + b, 0) / g.length;
       g.forEach((o, i) => {
@@ -117,31 +118,55 @@
     name.style.transform = out ? `translateY(${(-out * vh * .06).toFixed(1)}px)` : '';
   }
 
-  /* ================= Without motion, stop here ================= */
-  const lab = still ? null : window.Lab && window.Lab();
+  /* ================= Graphics ================= */
+  const lab = window.Lab && window.Lab();
   let lit = !!lab;
   if (lab) {
     root.classList.add('gl');
     // If the graphics chip drops the canvases, carry on with flat colour
-    ['dye', 'grains'].forEach(id => document.getElementById(id).addEventListener('webglcontextlost', () => { lit = false; root.classList.remove('gl'); }));
+    ['dye', 'solid'].forEach(id => document.getElementById(id).addEventListener('webglcontextlost', () => { lit = false; root.classList.remove('gl'); }));
   }
-  if (still) { document.fonts.load('800 100px Anybody').then(fitName, fitName); addEventListener('resize', fitName); $('.zinc').remove(); return; }
-
-  /* ================= Colour and grain choreography ================= */
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
   const C = { blue: rgb('#4794F4'), green: rgb('#4DBA8B'), violet: rgb('#B39AEE'), clear: rgb('#F1F4F6') };
-  const INK = rgb('#14121A'), WHITE = [1, 1, 1], PLUM = rgb('#6A3FC9'), COBALT = rgb('#1F5FD6');
-  // In the hero the liquid already shows the colour that comes next
+  // What goes in the flask: HTML is water, then CSS, JavaScript and the server settle on top of it
+  const LAYERS = { cols: ['#CFE6FF', '#1550D8', '#0E9A66', '#6A32D0'].map(rgb), codeC: ['#14121A', '#FFFFFF', '#FFFFFF', '#FFFFFF'].map(rgb), tint: [.16, 2.6, 2.6, 2.6] };
+  function filled(n) { // n layers poured on top of the HTML, as heights inside the flask
+    const lv = [lab.LV[0], lab.LV[1]]; for (let i = 1; i < 4; i++) lv.push(lv[i] + (lab.LV[i + 1] - lab.LV[i]) * clamp(n - i + 1)); return lv;
+  }
+  function flaskSpot() { // stand it between the header and the name
+    const nt = topOf(name), fs = parseFloat(name.style.fontSize) || 100, lede = $('.lede');
+    if (phone()) { const a = topOf(lede) + lede.offsetHeight + 6, b = nt + fs * .1, px = Math.min((b - a) / 1.98, innerWidth * .33); return { x: innerWidth - Math.max(px * .86, innerWidth * .27), y: (a + b) / 2 + px * .03, px }; }
+    const a = $('.bar').offsetHeight + 12, b = nt + fs * .2, px = Math.min((b - a) / 1.98, innerWidth * .2); return { x: innerWidth * .605, y: b - px * .96, px };
+  }
+  const topOf = el => el.getBoundingClientRect().top + scrollY;
+
+  if (still) { // no movement: the name, and one still picture of the full flask
+    $('.mix').remove(); if (lab) $('.hero').prepend($('#solid')); // in front of the hero's flat colour, behind its words
+    const draw = () => {
+      fitName(); if (!lit) return; lab.size(); let tries = 0;
+      (function go() {
+        lab.drawDye(C.blue, C.blue, 1, [.5, .5], 1);
+        const ready = lab.has('flask'); // asking is what starts the build, so ask first
+        if (!(lab.begin(performance.now()) && ready)) { if (tries++ < 300) requestAnimationFrame(go); return; }
+        const f = flaskSpot(); lab.flask({ ...LAYERS, x: f.x, y: f.y, px: f.px, alpha: 1, t: 3, lv: filled(3), top: lab.LV[4], stir: 0, rip: 0, fizz: 0, pour: [0, 0, 0], up: [0, 0], yaw: .3, roll: 0, tilt: .15, code: 1 });
+      })();
+    };
+    document.fonts.load('800 100px Anybody').then(draw, draw); addEventListener('resize', draw); return;
+  }
+
+  /* ================= Colour and object choreography ================= */
   const STATES = [
-    { c: 'blue', liquid: rgb('#8DF7C6'), text: 'Vanadium in acid. Blue, for now.', btn: 'Add zinc' },
-    { c: 'green', liquid: PLUM, text: 'It turned green. Zinc hands over electrons.', btn: 'Add more zinc' },
-    { c: 'violet', liquid: COBALT, text: 'Violet. That’s the last one.', btn: 'Start again' }
+    { c: 'clear', text: 'HTML in. Just the structure.', btn: 'Add CSS' },
+    { c: 'blue', text: 'CSS in. Now it has colour.', btn: 'Add JavaScript' },
+    { c: 'green', text: 'JavaScript in. Now it moves.', btn: 'Add a server' },
+    { c: 'violet', text: 'Full stack. Now it can answer you.', btn: 'Start again' }
   ];
-  const hero = { from: 0, to: 0, t0: -9, burst: 0 };
+  // t0: when the last pour began. n: how many layers were in the flask at that moment
+  const hero = { from: 0, to: 0, t0: -9, n: 0, lag: .42 };
+  const amount = t => { const p = clamp((t - hero.t0 - (hero.to ? hero.lag : 0)) / (hero.to ? 1.5 : 1.1)); return lerp(hero.n, hero.to, ease(p)); };
 
   const prints = $$('.dev').map(el => ({ el, full: $('.full', el), v: -1 }));
   let colours = [], shapes = [], m = {}, vh = innerHeight;
-  const topOf = el => el.getBoundingClientRect().top + scrollY;
   const secs = { intro: $('.intro'), me: $('.me'), story: $('.story'), fly: $('.fly'), lanes: $('.lanes'), notes: $('.notes'), kit: $('.toolkit'), rec: $('.record'), con: $('.contact') };
 
   function measure() {
@@ -152,29 +177,28 @@
     const P = phone(), st = m.story, step = (st.h - vh) / 6, u = P ? innerWidth : vh;
     // y: scroll position at which the change is complete, l: how long it takes to get there
     colours = [
-      { y: 0, l: 1, c: C.blue, a: WHITE, o: [.7, .4] },
-      { y: m.intro.top + vh * .1, l: vh * .85, c: C.clear, a: COBALT, o: [.5, 1.05] },
-      { y: st.top + vh * .05, l: vh * .8, c: C.blue, a: WHITE, o: [.8, .6] },
-      { y: st.top + step * 2.15, l: step * .75, c: C.green, a: WHITE, o: [.75, .5] },
-      { y: st.top + step * 4.15, l: step * .75, c: C.violet, a: WHITE, o: [.75, .5] },
-      { y: m.fly.top - vh * .1, l: vh * .9, c: C.clear, a: PLUM, o: [.5, 1] },
-      { y: m.kit.top - vh * .15, l: vh * .75, c: C.green, a: WHITE, o: [.1, 1] },
-      { y: m.rec.top - vh * .2, l: vh * .7, c: C.violet, a: WHITE, o: [.9, 1] },
-      { y: Math.min(m.con.top - vh * .2, m.max - 40), l: vh * .7, c: C.blue, a: WHITE, o: [.3, 1] }
+      { y: 0, l: 1, c: C.blue, o: [.7, .4] },
+      { y: m.intro.top + vh * .1, l: vh * .85, c: C.clear, o: [.5, 1.05] },
+      { y: st.top + vh * .05, l: vh * .8, c: C.blue, o: [.8, .6] },
+      { y: st.top + step * 2.15, l: step * .75, c: C.green, o: [.75, .5] },
+      { y: st.top + step * 4.15, l: step * .75, c: C.violet, o: [.75, .5] },
+      { y: m.fly.top - vh * .1, l: vh * .9, c: C.clear, o: [.5, 1] },
+      { y: m.kit.top - vh * .15, l: vh * .75, c: C.green, o: [.1, 1] },
+      { y: m.rec.top - vh * .2, l: vh * .7, c: C.violet, o: [.9, 1] },
+      { y: Math.min(m.con.top - vh * .2, m.max - 40), l: vh * .7, c: C.blue, o: [.3, 1] }
     ];
     const R = P ? { x: .5, y: .255, s: .285 } : { x: .81, y: .53, s: Math.min(.335, innerWidth * .172 / vh) };
-    // On a phone the flask fills whatever gap is left between the intro line and the name
-    const gapTop = topOf($('.lede')) + $('.lede').offsetHeight, gapEnd = topOf(name), fl = P ? { x: .69, y: (gapTop + gapEnd) / 2 / vh, s: Math.min(.34, (gapEnd - gapTop) * .47 / innerWidth) } : { x: .62, y: .425, s: .305 };
-    m.fx = fl.x; m.fy = fl.y;
+    const f = flaskSpot(); m.fx = f.x / innerWidth; m.fy = f.y / vh;
     shapes = [
-      { y: 0, l: 1, k: 'flask', x: fl.x, y0: fl.y, s: fl.s, al: 1, z: P ? 2.3 : 2.9 },
-      { y: m.intro.top + vh * .15, l: vh * .85, k: 'halo', x: .5, y0: .52, s: P ? (innerWidth > 600 ? .56 : .9) : .44, al: .75, z: 2.7 },
-      { y: m.me.top - vh * .25, l: vh * .6, k: 'halo', x: .5, y0: .52, s: P ? 1.5 : .8, al: 0, z: 2.7 },
-      ...['coins', 'molecule', 'nib', 'book', 'scale', 'browser'].map((k, i) => ({ y: st.top + step * i + (i ? step * .12 : 0), l: i ? step * .62 : vh * .8, k, ...{ x: R.x, y0: R.y, s: R.s }, al: 1, z: P ? 2.1 : 2.8 })),
-      { y: m.fly.top, l: vh * .8, k: 'dust', x: .5, y0: .5, s: P ? 1.1 : .5, al: .32, z: 2.6 },
-      { y: m.lanes.top, l: vh * .5, k: 'dust', x: .5, y0: .5, s: P ? 1.1 : .5, al: 0, z: 2.6 },
-      { y: m.kit.top, l: vh * .8, k: 'dust', x: .5, y0: .5, s: P ? 1.1 : .5, al: .13, z: 2.6 },
-      { y: Math.min(m.con.top - vh * .05, m.max - 20), l: vh * .7, k: 'handset', x: .87, y0: .3, s: .16, al: P ? 0 : 1, z: 2.3, scroll: true }
+      { y: 0, l: 1, k: 'flask', x: m.fx, y0: m.fy, s: f.px / u, al: 1 },
+      { y: m.intro.top + vh * .15, l: vh * .85, k: 'halo', x: .5, y0: .52, s: P ? (innerWidth > 600 ? .56 : .9) : .44, al: 1 },
+      { y: m.me.top - vh * .25, l: vh * .6, k: 'halo', x: .5, y0: .52, s: P ? 1.5 : .8, al: 0 },
+      ...['coins', 'molecule', 'nib', 'book', 'scale', 'browser'].map((k, i) => ({ y: st.top + step * i + (i ? step * .12 : 0), l: i ? step * .5 : vh * .8, k, x: R.x, y0: R.y, s: R.s * (k === 'browser' && !P ? .8 : .92), al: 1 })),
+      { y: m.fly.top, l: vh * .8, k: 'dust', x: .5, y0: .5, s: P ? .9 : .5, al: .8 },
+      { y: m.lanes.top, l: vh * .5, k: 'dust', x: .5, y0: .5, s: P ? .9 : .5, al: 0 },
+      { y: m.kit.top - vh * .3, l: vh * .6, k: 'dust', x: .5, y0: .5, s: P ? .9 : .5, al: .55 },
+      { y: m.rec.top - vh * .2, l: vh * .6, k: 'dust', x: .5, y0: .5, s: P ? .9 : .5, al: 0 },
+      { y: Math.min(m.con.top - vh * .05, m.max - 20), l: vh * .7, k: 'handset', x: .85, y0: .3, s: .15, al: P ? 0 : 1, scroll: true }
     ];
     shapes.forEach(k => { k.px = k.s * u; });
     const row = $('.lane-row'), closed = P ? 54 : 84, gap = P ? 6 : 8;
@@ -187,12 +211,25 @@
     return [list[Math.max(0, i - 1)], list[i], i ? clamp((s - (list[i].y - list[i].l)) / list[i].l) : 1, i];
   }
 
-  /* ---------- Zinc ---------- */
-  const zBtn = $('#zinc'), zTxt = $('#zinc-state');
-  zBtn.addEventListener('click', () => {
-    hero.from = hero.to; hero.to = (hero.to + 1) % STATES.length; hero.t0 = performance.now() / 1000;
-    const st = STATES[hero.to]; zBtn.textContent = st.btn; zTxt.textContent = st.text;
-  });
+  /* ---------- The reaction: HTML, CSS, JavaScript, server ---------- */
+  const mBtn = $('#mix'), mTxt = $('#mix-state'), heroEl = $('.hero');
+  let nameT0 = performance.now() / 1000, touched = false;
+  async function askServer() { // a real round trip to the machine this page came from
+    const a = performance.now(), stop = new AbortController(), timer = setTimeout(() => stop.abort(), 1500);
+    try { const r = await fetch(`assets/img/icon.svg?hello=${Date.now()}`, { method: 'HEAD', cache: 'no-store', signal: stop.signal }); if (r.ok) return Math.max(1, Math.round(performance.now() - a)); } catch (e) { /* offline: say nothing about speed */ } finally { clearTimeout(timer); }
+    return 0;
+  }
+  function pour() {
+    const t = performance.now() / 1000;
+    hero.n = amount(t); hero.from = hero.to; hero.to = (hero.to + 1) % STATES.length; hero.t0 = t;
+    const st = STATES[hero.to], now = hero.to; mBtn.textContent = st.btn;
+    if (hero.to === 3) askServer().then(ms => { if (hero.to === now) mTxt.textContent = ms ? `Full stack. The server answered in ${ms} ms.` : st.text; });
+    else mTxt.textContent = st.text;
+    if (!hero.to) heroEl.classList.add('raw'); // without CSS, this is what HTML looks like
+    else if (heroEl.classList.contains('raw')) setTimeout(() => { heroEl.classList.remove('raw'); ripple = .8; nameT0 = performance.now() / 1000; }, hero.lag * 1000);
+    if (hero.to === 2) setTimeout(() => { ripple = phone() ? .3 : .45; nameT0 = performance.now() / 1000 - .9; }, hero.lag * 1000 + 250); // JavaScript sends a ripple through the name
+  }
+  mBtn.addEventListener('click', () => { touched = true; pour(); });
 
   /* ---------- Words that fill in ---------- */
   const words = [];
@@ -232,7 +269,7 @@
   const on = (k, pad = 1) => sm > m[k].top - vh * pad && sm < m[k].top + m[k].h + vh * .2;
 
   /* ================= Every frame ================= */
-  let sm = scrollY, last = -1, yaw = 0, tilt = 0, hex = '';
+  let sm = scrollY, last = -1, yaw = 0, tilt = 0, hex = '', count = 0, stirred = performance.now(), px0 = 0, slosh = [0, 0], push = 0;
   const born = performance.now() / 1000;
 
   function dom(s) {
@@ -286,42 +323,84 @@
     if (on('con')) call.style.fontStretch = lerp(50, phone() ? 118 : 138, ease(clamp((s - m.con.top + vh * .75) / (vh * .7)))).toFixed(1) + '%';
   }
 
+  const POSE = { // yaw, tilt, roll
+    coins: [-.32, .34, 0], molecule: [0, .18, 0], nib: [.12, .1, 0], book: [-.22, .1, 0], scale: [-.2, .07, 0], browser: [-.42, .2, 0], handset: [.3, .3, -.62]
+  };
+  const isDrop = k => k === 'halo' || k === 'dust', mode = k => (k === 'dust' ? 1 : 0);
+
+  function scene(t, now, vx) {
+    const [sa, sb, sp] = between(shapes, sm), e = ease(sp), w = innerWidth, h = innerHeight;
+    if (!lab.begin(now)) return;
+    const mx = mouse.on ? mouse.x / w - .5 : 0, my = mouse.on ? mouse.y / h - .5 : 0;
+    yaw = lerp(yaw, mx, .06); tilt = lerp(tilt, my, .06);
+    const x = lerp(sa.x, sb.x, e) * w, y = lerp(sa.y0, sb.y0, e) * h - (sb.scroll ? sm - m.con.top : 0), px = lerp(sa.px, sb.px, e);
+    const drops = (k, k2, alpha, gather, tx, ty, X = x, Y = y, P = px) => alpha > .01 && lab.beads({ x: X, y: Y, px: P, mode: lerp(mode(k), mode(k2), e), alpha, t, gather, tx, ty, mx: mouse.x, my: mouse.y, drift: (sm - sb.y) * .35, tint: LAYERS.cols[1] });
+    const thing = (k, size, melt, open = 1, alpha = 1) => { const q = POSE[k]; lab.solid(k, { x, y, px: size, alpha, t, melt, open, yaw: q[0] + yaw * .7 + Math.sin(t * .5) * .1 + (k === 'molecule' ? t * .35 : 0) + melt * 1.1, tilt: q[1] + tilt * .3 + Math.sin(t * .37) * .03, roll: q[2] + (k === 'handset' ? Math.sin(t * 38) * .035 * Math.max(0, Math.sin(t * 1.7) - .45) : 0) }); };
+
+    if (sa.k === 'flask') {
+      const n = amount(t), lv = filled(n), age = t - hero.t0, adding = hero.to > 0 && age < 6, gone = sb.k === 'flask' ? 0 : e;
+      // The liquid leans against whatever moves the glass, then settles
+      push = lerp(push, vx * 3.2, .3); slosh[1] += (-slosh[0] * 70 - slosh[1] * 3.4) * .0166 - push * .55; slosh[0] = clamp(slosh[0] + slosh[1] * .0166, -.22, .22);
+      const f = age - .02, front = 3.3 - 15 * f * f, tail = 3.3 - 15 * Math.max(0, f - 1.35) ** 2, top = lv[4], flows = adding && f > 0 && tail > top;
+      const FX = shapes[0].x * w, FY = shapes[0].y0 * h - sm * .92, FP = shapes[0].px, roll = -gone * 1.35, stir = adding ? .13 * clamp((age - .4) / .3) * Math.pow(1 - clamp((age - .6) / 3), 2) : 0;
+      if (FY > -FP * 1.7) lab.flask({
+        ...LAYERS, x: FX, y: FY, px: FP, alpha: ease(clamp((t - shown) / .7)), t, lv, top, stir,
+        rip: adding ? clamp((age - .4) / .2) * Math.pow(1 - clamp((age - 1.4) / 2.2), 2) : Math.min(1, Math.abs(slosh[1]) * .5),
+        fizz: ease(clamp(n - 1.1)) * (hero.to ? 1 : 1 - clamp(age)), pour: flows ? [Math.max(tail, top), Math.max(front, top - .05), .036] : [0, 0, 0], pourI: hero.to,
+        up: [slosh[0], slosh[0] * .3], yaw: .32 + yaw * .5 + Math.sin(t * .4) * .05, roll, tilt: .15 + tilt * .12, code: 1
+      });
+      if (gone > 0) drops('halo', 'halo', gone, 1 - gone, FX - Math.sin(roll) * FP, FY - Math.cos(roll) * FP);
+      else if (!lab.has('flask')) shown = t;
+    } else if (isDrop(sa.k) && isDrop(sb.k)) drops(sa.k, sb.k, lerp(sa.al, sb.al, e), 0, 0, 0);
+    else if (isDrop(sa.k)) {
+      drops(sa.k, sa.k, sa.al, clamp(sp * 1.8), x, y); const q = clamp((sp - .42) / .58);
+      thing(sb.k, sb.px * ease(clamp((sp - .12) / .4)), 1 - ease(q), ease(clamp(q * 1.6 - .6)), sb.al);
+    } else if (isDrop(sb.k)) {
+      thing(sa.k, px * (1 - ease(clamp((sp - .4) / .45))), ease(clamp(sp / .45)), 1, sa.al); drops(sb.k, sb.k, sb.al * clamp(sp * 3 - 1), 1 - clamp((sp - .35) / .65), x, y);
+    } else if (sp < .5) thing(sa.k, px, ease(sp * 2)); else { const q = sp * 2 - 1; thing(sb.k, px, 1 - ease(q), ease(clamp(q * 1.7 - .7))); }
+  }
+  let shown = performance.now() / 1000;
+
   function frame(now) {
     const t = now / 1000, age = t - born;
     sm = Math.abs(scrollY - sm) < .3 ? scrollY : lerp(sm, scrollY, .15);
     if (sm !== last) dom(sm);
-    animateName(age, sm);
+    animateName(t - nameT0, sm);
+    if (!touched && !hero.to && age > .9 && (!lit || lab.has('flask') || age > 3)) pour(); // the first pour happens by itself
 
     // Colour
-    const zt = clamp((t - hero.t0) / 1.7);
-    let [ca, cb, cp, ci] = between(colours, sm), A = ca.c, B = cb.c, acc = cb.a, org = cb.o;
+    const zt = clamp((t - hero.t0 - (hero.to ? hero.lag : 0)) / 1.7);
+    let [ca, cb, cp, ci] = between(colours, sm), A = ca.c, B = cb.c, org = cb.o;
     const hc = C[STATES[hero.to].c];
-    if (ci === 0) { A = C[STATES[hero.from].c]; B = hc; cp = ease(zt); org = [m.fx, m.fy]; acc = STATES[hero.to].liquid.map((v, i) => lerp(STATES[hero.from].liquid[i], v, clamp(zt * 1.6 - .3))); }
-    else if (ci === 1) { A = hc; acc = STATES[hero.to].liquid.map((v, i) => lerp(v, cb.a[i], cp)); }
-    else acc = ca.a.map((v, i) => lerp(v, cb.a[i], cp));
+    if (ci === 0) { A = C[STATES[hero.from].c]; B = hc; cp = ease(zt); org = [m.fx, m.fy]; }
+    else if (ci === 1) A = hc;
     if (lit) lab.drawDye(A, B, cp, org, t);
     const near = cp > .5 ? B : A, h = near.join();
     if (h !== hex) { hex = h; const css = `rgb(${near.map(v => Math.round(v * 255)).join()})`; theme.content = css; document.body.style.backgroundColor = css; root.style.setProperty('--now', css); }
 
-    // Grains
-    if (lit) {
-      const [sa, sb, sp] = between(shapes, sm), e = ease(sp), w = lab.w, vhh = innerHeight;
-      const mx = mouse.on ? mouse.x / w - .5 : 0, my = mouse.on ? mouse.y / vhh - .5 : 0;
-      yaw = lerp(yaw, Math.sin(t * .45) * .3 + mx * .7, .05); tilt = lerp(tilt, .1 + my * .35, .05);
-      const pulse = zt < 1 && ci === 0 ? Math.sin(zt * Math.PI) * .34 : 0, arrive = Math.pow(1 - clamp(age / 1.5), 3) * 1.6;
-      lab.drawGrains({ a: sa.k, b: sb.k, mix: sp, t, x: lerp(sa.x, sb.x, e) * w, y: lerp(sa.y0, sb.y0, e) * vhh - (sb.scroll ? sm - m.con.top : 0), scale: lerp(sa.px, sb.px, e), alpha: lerp(sa.al, sb.al, e), size: lerp(sa.z, sb.z, e), burst: pulse + arrive, yaw, tilt, mx: mouse.x, my: mouse.y, ink: INK, white: WHITE, accent: acc });
-    }
+    // Objects. When nobody is moving anything, half the frames are enough
+    if (sm !== last || mouse.x !== px0 || t - hero.t0 < 4) stirred = now;
+    const vx = mouse.on && px0 > -999 ? clamp((mouse.x - px0) / innerWidth, -.05, .05) : 0; px0 = mouse.x;
+    count++;
+    if (lit) lab.pace(now);
+    if (lit && (now - stirred < 2500 || count & 1)) scene(t, now, vx);
     if (sm !== last) bar.classList.toggle('solid', (sm > m.intro.top + vh * .1 && sm < m.story.top - vh * .75) || (sm > m.fly.top - vh * .5 && sm < m.lanes.top) || sm > m.kit.top - 90);
     if (sm !== last) level.style.transform = `translateY(${lerp(24, 7, clamp(sm / m.max)).toFixed(2)}px)`;
     last = sm;
     requestAnimationFrame(frame);
   }
 
-  let tm; const again = () => { if (lab) lab.size(); fitName(); measure(); last = -1; };
+  let tm; const again = () => { // measure the page as designed, even while the top is stripped back to plain HTML
+    const raw = heroEl.classList.contains('raw'); heroEl.classList.remove('raw');
+    if (lab) lab.size(); fitName(); measure(); last = -1; if (raw) heroEl.classList.add('raw');
+  };
   let ww = innerWidth, hh = innerHeight;
   addEventListener('resize', () => { // ignore the small jumps a phone's address bar makes
     if (innerWidth === ww && Math.abs(innerHeight - hh) < 140) return; ww = innerWidth; hh = innerHeight; clearTimeout(tm); tm = setTimeout(again, 120);
   });
-  addEventListener('load', () => { measure(); last = -1; });
+  addEventListener('load', () => {
+    again();
+    if (lab) { const im = new Image(); im.onload = () => { if (lit) lab.shot(im); }; im.src = 'assets/img/royal-1-s.webp'; } // the laptop shows a real site
+  });
   document.fonts.load('800 100px Anybody').catch(() => {}).then(() => { again(); requestAnimationFrame(frame); });
 })();

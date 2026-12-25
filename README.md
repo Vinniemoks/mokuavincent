@@ -12,8 +12,9 @@ Then open http://localhost:4173
 
 - `index.html`: all the words, links and project details
 - `assets/css/site.css`: colours and layout
-- `assets/js/site.js`: scroll choreography, the name, the contact form
-- `assets/js/lab.js`: the dye and the grain shapes (WebGL)
+- `assets/js/site.js`: scroll choreography, the name, the HTML/CSS/JavaScript/server button, the contact form
+- `assets/js/lab.js`: the background colour, the glass flask, the drops and the lighting (WebGL2)
+- `assets/js/things.js`: the coins, molecule, pen, book, scale, laptop and phone, drawn in code
 - `assets/img/`: snapshots of the live sites. `-1` to `-3` are desktop, `-m1` to `-m3` are phone, `-s` are small copies
 
 ## Turn on email (once, after the site is live)
