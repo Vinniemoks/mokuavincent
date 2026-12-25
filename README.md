@@ -24,12 +24,9 @@ Then open http://localhost:4173
 
 Until step 2 is done, visitors see "That didn't go through" with email and WhatsApp links that already hold their message, so nothing is lost.
 
-## Moving to mokuavincent.co.ke
+## Where it lives
 
-The site is published by GitHub Pages from the `main` branch: every push updates it.
+https://mokuavincent.co.ke, published by GitHub Pages from the `main` branch: every push updates it.
 
-1. Register the domain.
-2. At the registrar, add four `A` records for `@`: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`. Add a `CNAME` for `www` pointing to `vinniemoks.github.io`.
-3. Once the domain resolves, set it under Settings > Pages > Custom domain, then turn on Enforce HTTPS. Not before: GitHub redirects the old address to the domain straight away.
-4. In `index.html`, change `og:url` and `og:image` to the new address.
-5. Send a test message through the form again. FormSubmit may ask to confirm the new address.
+- The domain is registered at HOSTAFRICA. Its DNS has four `A` records for `@` (`185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`) and a `CNAME` for `www` pointing to `vinniemoks.github.io`.
+- Keep the `CNAME` file in this folder. Without it GitHub forgets the domain.
