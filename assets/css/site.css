@@ -37,6 +37,8 @@ body {
   overflow-x: clip;
 }
 h1, h2, h3, p, ul, ol, blockquote, fieldset { margin: 0; padding: 0; }
+/* Clip here as well as on body: phones widen the page to fit anything that pokes out of it */
+main { overflow-x: clip; }
 ul, ol { list-style: none; }
 fieldset { border: 0; min-width: 0; }
 img { display: block; max-width: 100%; height: auto; }
@@ -397,6 +399,17 @@ form .btn[disabled] { opacity: .6; cursor: progress; }
 }
 @media (max-width: 480px) {
   .two { grid-template-columns: 1fr; }
+}
+@media (max-width: 379px) {
+  .bar, .bar nav { gap: 12px; }
+  .logo { gap: 7px; }
+  .logo svg { width: 22px; height: 28px; }
+  .logo span { font-size: 21px; }
+  .bar nav a { font-size: 15px; }
+  .btn-call { padding: 8px 11px; font-size: 15px; }
+}
+@media (max-width: 343px) {
+  .bar nav { display: none; }
 }
 @media (max-height: 640px) and (min-width: 821px) {
   .fold { font-size: 16px; line-height: 1.35; }
