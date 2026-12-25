@@ -139,14 +139,16 @@
   ];
   const hero = { from: 0, to: 0, t0: -9, burst: 0 };
 
+  const prints = $$('.dev').map(el => ({ el, full: $('.full', el), v: -1 }));
   let colours = [], shapes = [], m = {}, vh = innerHeight;
   const topOf = el => el.getBoundingClientRect().top + scrollY;
-  const secs = { intro: $('.intro'), story: $('.story'), fly: $('.fly'), lanes: $('.lanes'), notes: $('.notes'), kit: $('.toolkit'), rec: $('.record'), con: $('.contact') };
+  const secs = { intro: $('.intro'), me: $('.me'), story: $('.story'), fly: $('.fly'), lanes: $('.lanes'), notes: $('.notes'), kit: $('.toolkit'), rec: $('.record'), con: $('.contact') };
 
   function measure() {
     vh = innerHeight;
     for (const k in secs) m[k] = { top: topOf(secs[k]), h: secs[k].offsetHeight };
     m.max = root.scrollHeight - vh;
+    prints.forEach(p => { p.top = topOf(p.el); p.h = p.el.offsetHeight; p.v = -1; });
     const P = phone(), st = m.story, step = (st.h - vh) / 6, u = P ? innerWidth : vh;
     // y: scroll position at which the change is complete, l: how long it takes to get there
     colours = [
@@ -167,6 +169,7 @@
     shapes = [
       { y: 0, l: 1, k: 'flask', x: fl.x, y0: fl.y, s: fl.s, al: 1, z: P ? 2.3 : 2.9 },
       { y: m.intro.top + vh * .15, l: vh * .85, k: 'halo', x: .5, y0: .52, s: P ? (innerWidth > 600 ? .56 : .9) : .44, al: .75, z: 2.7 },
+      { y: m.me.top - vh * .25, l: vh * .6, k: 'halo', x: .5, y0: .52, s: P ? 1.5 : .8, al: 0, z: 2.7 },
       ...['coins', 'molecule', 'nib', 'book', 'scale', 'browser'].map((k, i) => ({ y: st.top + step * i + (i ? step * .12 : 0), l: i ? step * .62 : vh * .8, k, ...{ x: R.x, y0: R.y, s: R.s }, al: 1, z: P ? 2.1 : 2.8 })),
       { y: m.fly.top, l: vh * .8, k: 'dust', x: .5, y0: .5, s: P ? 1.1 : .5, al: .32, z: 2.6 },
       { y: m.lanes.top, l: vh * .5, k: 'dust', x: .5, y0: .5, s: P ? 1.1 : .5, al: 0, z: 2.6 },
@@ -198,6 +201,16 @@
     walk(p);
   });
 
+  /* ---------- Portraits that fill with colour ---------- */
+  function fill(p, s) {
+    const v = ease(clamp((s + vh * .82 - p.top) / Math.min(vh * .8, p.h * 1.1)));
+    if (v === p.v) return; p.v = v;
+    if (v === 1) { p.full.style.clipPath = 'none'; return; }
+    const pts = ['100% 100%', '0% 100%'], amp = 3.4 * Math.sin(v * Math.PI);
+    for (let i = 0; i <= 20; i++) pts.push(`${i * 5}% ${(100 - v * 100 + amp * Math.sin(i * .62 + v * 11)).toFixed(2)}%`);
+    p.full.style.clipPath = `polygon(${pts.join(',')})`;
+  }
+
   /* ---------- Story rooms ---------- */
   const rooms = $$('.rooms li'); let room = -1;
   rooms.forEach((li, i) => $('button', li).addEventListener('click', () => {
@@ -227,6 +240,7 @@
       const p = clamp((s - m.intro.top + vh * .12) / (m.intro.h - vh * 1.05)) * (words.length + 6);
       words.forEach((w, i) => { w.style.opacity = lerp(.2, 1, clamp((p - i) / 5)).toFixed(3); });
     }
+    if (on('me')) prints.forEach(p => fill(p, s));
     if (on('story')) {
       const r = clamp(Math.floor((s - m.story.top) / ((m.story.h - vh) / 6)), 0, 5);
       if (r !== room) { room = r; rooms.forEach((li, i) => { li.classList.toggle('on', i === r); $('button', li).setAttribute('aria-expanded', i === r); }); }
