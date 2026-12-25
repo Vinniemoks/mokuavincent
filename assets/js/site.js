@@ -90,13 +90,8 @@
       const fs = Math.min(room * .136, innerHeight * .3); name.style.fontSize = fs + 'px';
       solve(L, room - fs * .2);
     }
-    // Tell the portrait where the name stands. On a phone it stops at the foot of the first line
-    const hr = $('.hero').getBoundingClientRect(), foot = (phone() ? lines[0] : name).getBoundingClientRect().bottom;
-    $('.hero').style.setProperty('--nb', Math.round(hr.bottom - foot) + 'px');
-    $('.hero').style.setProperty('--mh', Math.round(foot - $('.lede').getBoundingClientRect().bottom - 6) + 'px');
     L.forEach(o => { const r = o.el.getBoundingClientRect(); o.cx = r.left + r.width / 2; o.cy = r.top + r.height / 2 + scrollY; });
   }
-  const me = $('.hero-me'), notes0 = [$('.lede'), $('.zinc')];
   const mouse = { x: -9999, y: -9999, on: false };
   addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = true; }, { passive: true });
   document.addEventListener('pointerleave', () => { mouse.on = false; mouse.x = mouse.y = -9999; });
@@ -119,12 +114,6 @@
         setW(o, lerp(o.w, target, open < 1 ? 1 : .16));
       });
     });
-    // Small text fades out just before it would run behind the menu
-    notes0.forEach(el => { el.style.opacity = s > 0 ? clamp((el.offsetTop - s - bar.offsetHeight + 40) / 40).toFixed(2) : ''; });
-    // The portrait lags a little, and slips under the menu instead of behind its words
-    const cut = s * .86 - me.offsetTop + bar.offsetHeight;
-    me.style.transform = out ? `translateY(${(s * .14).toFixed(1)}px)` : '';
-    me.style.clipPath = cut > 0 ? `inset(${Math.min(cut, me.offsetHeight).toFixed(1)}px 0 0 0)` : '';
     name.style.transform = out ? `translateY(${(-out * vh * .06).toFixed(1)}px)` : '';
   }
 
@@ -174,19 +163,11 @@
       { y: Math.min(m.con.top - vh * .2, m.max - 40), l: vh * .7, c: C.blue, a: WHITE, o: [.3, 1] }
     ];
     const R = P ? { x: .5, y: .255, s: .285 } : { x: .81, y: .53, s: Math.min(.335, innerWidth * .172 / vh) };
-    // The flask stands beside the portrait, below the zinc note. On a phone it takes the corner under that note
-    const zinc = $('.zinc'), zb = topOf(zinc) + zinc.offsetHeight, nt = topOf(name), fl = { al: 1 };
-    if (P) {
-      const r = Math.min(96, (nt - zb - 12) / 2), gut = parseFloat(getComputedStyle($('.hero')).paddingLeft);
-      Object.assign(fl, { x: (gut + r * .8) / innerWidth, y: (zb + nt) / 2 / vh, s: Math.max(r, 1) / innerWidth, al: r > 38 ? 1 : 0 });
-    } else {
-      const foot = .737, place = top => { fl.s = (foot - top) / 2; fl.y = (foot + top) / 2; fl.x = (me.offsetLeft + me.offsetWidth * .5 + fl.s * vh * .54) / innerWidth; };
-      place(.213); // shorter only where its neck would touch the note
-      if (fl.x * innerWidth + fl.s * vh * .24 > zinc.offsetLeft + zinc.offsetWidth - 250) place(Math.max(.213, (zb + 16) / vh));
-    }
+    // On a phone the flask fills whatever gap is left between the intro line and the name
+    const gapTop = topOf($('.lede')) + $('.lede').offsetHeight, gapEnd = topOf(name), fl = P ? { x: .69, y: (gapTop + gapEnd) / 2 / vh, s: Math.min(.34, (gapEnd - gapTop) * .47 / innerWidth) } : { x: .62, y: .425, s: .305 };
     m.fx = fl.x; m.fy = fl.y;
     shapes = [
-      { y: 0, l: 1, k: 'flask', x: fl.x, y0: fl.y, s: fl.s, al: fl.al, z: P ? 1.5 : 2.9 },
+      { y: 0, l: 1, k: 'flask', x: fl.x, y0: fl.y, s: fl.s, al: 1, z: P ? 2.3 : 2.9 },
       { y: m.intro.top + vh * .15, l: vh * .85, k: 'halo', x: .5, y0: .52, s: P ? (innerWidth > 600 ? .56 : .9) : .44, al: .75, z: 2.7 },
       { y: m.me.top - vh * .25, l: vh * .6, k: 'halo', x: .5, y0: .52, s: P ? 1.5 : .8, al: 0, z: 2.7 },
       ...['coins', 'molecule', 'nib', 'book', 'scale', 'browser'].map((k, i) => ({ y: st.top + step * i + (i ? step * .12 : 0), l: i ? step * .62 : vh * .8, k, ...{ x: R.x, y0: R.y, s: R.s }, al: 1, z: P ? 2.1 : 2.8 })),
