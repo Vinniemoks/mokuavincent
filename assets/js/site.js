@@ -1,4 +1,4 @@
-/* Vincent Mokua: scroll choreography, the name that reacts, the toolkit and the contact form. */
+/* Vincent Mokua: scroll choreography, the name that reacts and the contact form. */
 (function () {
   'use strict';
 
@@ -11,21 +11,13 @@
   const phone = () => innerWidth <= 820;
   if (still) root.classList.add('still');
 
-  /* ================= Toolkit ================= */
-  const tiles = $$('.el');
-  $$('.pick button').forEach(b => b.addEventListener('click', () => {
-    $$('.pick button').forEach(x => x.setAttribute('aria-pressed', x === b));
-    const f = b.dataset.f;
-    tiles.forEach(t => { const on = t.dataset.f.split(' ').includes(f); t.classList.toggle('hit', f !== 'all' && on); t.classList.toggle('dim', f !== 'all' && !on); });
-  }));
-
   /* ================= Contact ================= */
   const form = $('#form'), note = $('#form-note'), MAIL = 'mokua.vinny@gmail.com', WA = '254724093238';
   const field = { name: $('#f-name'), email: $('#f-email'), message: $('#f-msg') };
   const about = () => $$('input[name=about]:checked', form).map(i => i.value).join(', ');
   function letter() {
-    const a = about();
-    return `${field.message.value.trim()}\n\n${a ? `About: ${a}\n` : ''}From: ${field.name.value.trim()}, ${field.email.value.trim()}`;
+    const a = about(), money = $('#f-budget').value.trim();
+    return `${field.message.value.trim()}\n\n${a ? `I need: ${a}\n` : ''}${money ? `Rough budget: ${money}\n` : ''}From: ${field.name.value.trim()}, ${field.email.value.trim()}`;
   }
   function say(text, links) {
     note.textContent = text;
@@ -46,7 +38,7 @@
     const btn = $('button[type=submit]', form); btn.disabled = true; btn.textContent = 'Sending'; note.textContent = '';
     const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 15000);
     try {
-      const data = Object.fromEntries(new FormData(form)); data.about = about() || 'Not said';
+      const data = Object.fromEntries(new FormData(form)); data.about = about() || 'Not said'; data.budget = data.budget.trim() || 'Not said';
       const r = await fetch(`https://formsubmit.co/ajax/${MAIL}`, {
         method: 'POST', signal: stop.signal,
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data)
@@ -61,11 +53,19 @@
     } finally { clearTimeout(timer); btn.disabled = false; btn.textContent = 'Send message'; }
   });
 
+  // The availability line names a month, so it must not outlive it
+  const slots = $('#slots');
+  if (Date.now() > Date.parse(slots.dataset.until + 'T23:59:59+03:00')) slots.textContent = 'Taking on new projects.';
+
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || '', away = -new Date().getTimezoneOffset() - 180; // minutes between here and Nairobi
+  $('#book').href += '&body=' + encodeURIComponent(`Hi Vincent,\n\nThese times suit me${zone ? ` (${zone.replace(/_/g, ' ')} time)` : ''}:\n1. \n2. \n\nWhat I need: `);
+  const hour = h => { const v = ((h * 60 + away) % 1440 + 1440) % 1440, H = Math.floor(v / 60), M = v % 60; return `${H % 12 || 12}${M ? ':' + String(M).padStart(2, '0') : ''} ${H < 12 ? 'am' : 'pm'}`; };
+  const overlap = away ? ` I take calls from 8 am to 9 pm here, which is ${hour(8)} to ${hour(21)} where you are.` : '';
   const clock = $('#clock');
   function tickClock() {
     const now = new Date(), at = o => new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Nairobi', ...o }).format(now);
     const h = +at({ hour: '2-digit', hourCycle: 'h23' });
-    clock.textContent = `It’s ${at({ hour: 'numeric', minute: '2-digit', hour12: true })} in Nairobi. ` + (h >= 8 && h < 21 ? 'Good time to call.' : 'It’s late here, so a message works better.');
+    clock.textContent = `It’s ${at({ hour: 'numeric', minute: '2-digit', hour12: true })} in Nairobi. ` + (h >= 8 && h < 21 ? 'Good time to call.' : 'It’s late here, so a message works better.') + overlap;
   }
   tickClock(); setInterval(tickClock, 20000);
 
@@ -84,7 +84,7 @@
   function fitName() {
     const cs = getComputedStyle($('.hero')), room = $('.hero').clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     if (phone()) {
-      name.style.fontSize = Math.min(room * .345, innerHeight * .17) + 'px';
+      name.style.fontSize = Math.min(room * .345, innerHeight * (innerHeight > 700 ? .17 : .14)) + 'px';
       lines.forEach(ln => solve(L.filter(o => ln.contains(o.el)), room * .985));
     } else {
       const fs = Math.min(room * .136, innerHeight * .3); name.style.fontSize = fs + 'px';
@@ -134,7 +134,7 @@
     const lv = [lab.LV[0], lab.LV[1]]; for (let i = 1; i < 4; i++) lv.push(lv[i] + (lab.LV[i + 1] - lab.LV[i]) * clamp(n - i + 1)); return lv;
   }
   function flaskSpot() { // stand it between the header and the name
-    const nt = topOf(name), fs = parseFloat(name.style.fontSize) || 100, lede = $('.lede');
+    const nt = topOf(name), fs = parseFloat(name.style.fontSize) || 100, lede = $('.open');
     if (phone()) { const a = topOf(lede) + lede.offsetHeight + 6, b = nt + fs * .1, px = Math.min((b - a) / 1.98, innerWidth * .33); return { x: innerWidth - Math.max(px * .86, innerWidth * .27), y: (a + b) / 2 + px * .03, px }; }
     const a = $('.bar').offsetHeight + 12, b = nt + fs * .2, px = Math.min((b - a) / 1.98, innerWidth * .2); return { x: innerWidth * .605, y: b - px * .96, px };
   }
@@ -167,7 +167,7 @@
 
   const prints = $$('.dev').map(el => ({ el, full: $('.full', el), v: -1 }));
   let colours = [], shapes = [], m = {}, vh = innerHeight;
-  const secs = { intro: $('.intro'), me: $('.me'), story: $('.story'), fly: $('.fly'), lanes: $('.lanes'), notes: $('.notes'), kit: $('.toolkit'), rec: $('.record'), con: $('.contact') };
+  const secs = { intro: $('.intro'), me: $('.me'), story: $('.story'), fly: $('.fly'), lanes: $('.lanes'), notes: $('.notes'), kit: $('.services'), rec: $('.record'), proc: $('.process'), con: $('.contact') };
 
   function measure() {
     vh = innerHeight;
@@ -179,12 +179,12 @@
     colours = [
       { y: 0, l: 1, c: C.blue, o: [.7, .4] },
       { y: m.intro.top + vh * .1, l: vh * .85, c: C.clear, o: [.5, 1.05] },
+      { y: m.kit.top - vh * .15, l: vh * .75, c: C.green, o: [.1, 1] },
+      { y: m.me.top - vh * .1, l: vh * .75, c: C.clear, o: [.5, 1] },
       { y: st.top + vh * .05, l: vh * .8, c: C.blue, o: [.8, .6] },
       { y: st.top + step * 2.15, l: step * .75, c: C.green, o: [.75, .5] },
       { y: st.top + step * 4.15, l: step * .75, c: C.violet, o: [.75, .5] },
-      { y: m.fly.top - vh * .1, l: vh * .9, c: C.clear, o: [.5, 1] },
-      { y: m.kit.top - vh * .15, l: vh * .75, c: C.green, o: [.1, 1] },
-      { y: m.rec.top - vh * .2, l: vh * .7, c: C.violet, o: [.9, 1] },
+      { y: m.proc.top - vh * .2, l: vh * .7, c: C.clear, o: [.9, 1] },
       { y: Math.min(m.con.top - vh * .2, m.max - 40), l: vh * .7, c: C.blue, o: [.3, 1] }
     ];
     const R = P ? { x: .5, y: .255, s: .285 } : { x: .81, y: .53, s: Math.min(.335, innerWidth * .172 / vh) };
@@ -192,12 +192,13 @@
     shapes = [
       { y: 0, l: 1, k: 'flask', x: m.fx, y0: m.fy, s: f.px / u, al: 1 },
       { y: m.intro.top + vh * .15, l: vh * .85, k: 'halo', x: .5, y0: .52, s: P ? (innerWidth > 600 ? .56 : .9) : .44, al: 1 },
-      { y: m.me.top - vh * .25, l: vh * .6, k: 'halo', x: .5, y0: .52, s: P ? 1.5 : .8, al: 0 },
-      ...['coins', 'molecule', 'nib', 'book', 'scale', 'browser'].map((k, i) => ({ y: st.top + step * i + (i ? step * .12 : 0), l: i ? step * .5 : vh * .8, k, x: R.x, y0: R.y, s: R.s * (k === 'browser' && !P ? .8 : .92), al: 1 })),
       { y: m.fly.top, l: vh * .8, k: 'dust', x: .5, y0: .5, s: P ? .9 : .5, al: .8 },
       { y: m.lanes.top, l: vh * .5, k: 'dust', x: .5, y0: .5, s: P ? .9 : .5, al: 0 },
       { y: m.kit.top - vh * .3, l: vh * .6, k: 'dust', x: .5, y0: .5, s: P ? .9 : .5, al: .55 },
-      { y: m.rec.top - vh * .2, l: vh * .6, k: 'dust', x: .5, y0: .5, s: P ? .9 : .5, al: 0 },
+      { y: m.me.top - vh * .3, l: vh * .5, k: 'dust', x: .5, y0: .5, s: P ? .9 : .5, al: 0 },
+      ...['coins', 'molecule', 'nib', 'book', 'scale', 'browser'].map((k, i) => ({ y: st.top + step * i + (i ? step * .12 : 0), l: i ? step * .5 : vh * .8, k, x: R.x, y0: R.y, s: R.s * (k === 'browser' && !P ? .8 : .92), al: 1 })),
+      { y: m.rec.top - vh * .1, l: vh * .75, k: 'dust', x: .5, y0: .5, s: P ? .9 : .5, al: .6 },
+      { y: m.rec.top + vh * .4, l: vh * .45, k: 'dust', x: .5, y0: .5, s: P ? .9 : .5, al: 0 },
       { y: Math.min(m.con.top - vh * .05, m.max - 20), l: vh * .7, k: 'handset', x: .85, y0: .3, s: .15, al: P ? 0 : 1, scroll: true }
     ];
     shapes.forEach(k => { k.px = k.s * u; });
@@ -264,8 +265,8 @@
     const x = [-29, 25, 15, -30, 33, 7, -13, 32, 26, -23][i]; return { el, x, y: (i % 2 ? 1 : -1) * (27 + (i * 7) % 5), at: i / 10, r: (i % 2 ? 1 : -1) * (2 + i % 4) };
   });
   const cards = $$('.card'), call = $('.contact h2 .wide');
-  const scatter = tiles.map((el, i) => ({ el, x: (Math.sin(i * 12.9) * 43758.5 % 1) * 70, y: 40 + Math.abs(Math.sin(i * 7.7)) * 70, r: Math.sin(i * 3.3) * 50, d: (i * .37) % 1 }));
-  const jobs = $$('.jobs h3'), level = $('#level'), theme = $('meta[name=theme-color]'), bar = $('.bar');
+  const scatter = $$('.el').map((el, i) => ({ el, x: (Math.sin(i * 12.9) * 43758.5 % 1) * 70, y: 40 + Math.abs(Math.sin(i * 7.7)) * 70, r: Math.sin(i * 3.3) * 50, d: (i * .37) % 1 }));
+  const jobs = $$('.jobs h3'), run = $('.run'), tube = $('.tube'), steps = $$('.steps h3'), level = $('#level'), theme = $('meta[name=theme-color]'), bar = $('.bar');
   const on = (k, pad = 1) => sm > m[k].top - vh * pad && sm < m[k].top + m[k].h + vh * .2;
 
   /* ================= Every frame ================= */
@@ -320,6 +321,11 @@
       scatter.forEach(t => { const q = 1 - ease(clamp(p * 1.6 - t.d * .6)); t.el.style.transform = q > .001 ? `translate(${(t.x * q).toFixed(1)}vw,${(t.y * q).toFixed(1)}vh) rotate(${(t.r * q).toFixed(1)}deg)` : ''; });
     }
     if (on('rec')) jobs.forEach(j => { const t = clamp((vh * .98 - j.getBoundingClientRect().top) / (vh * .5)); j.style.fontStretch = lerp(52, 92, ease(t)).toFixed(1) + '%'; });
+    if (on('proc')) {
+      const r = run.getBoundingClientRect(), p = clamp((vh * .85 - r.top) / (r.height + vh * .25));
+      tube.style.setProperty('--p', p.toFixed(4));
+      steps.forEach((h, i) => { h.style.fontStretch = lerp(56, 104, ease(clamp((p * 4 - i) / .9))).toFixed(1) + '%'; });
+    }
     if (on('con')) call.style.fontStretch = lerp(50, phone() ? 118 : 138, ease(clamp((s - m.con.top + vh * .75) / (vh * .7)))).toFixed(1) + '%';
   }
 
@@ -384,7 +390,7 @@
     count++;
     if (lit) lab.pace(now);
     if (lit && (now - stirred < 2500 || count & 1)) scene(t, now, vx);
-    if (sm !== last) bar.classList.toggle('solid', (sm > m.intro.top + vh * .1 && sm < m.story.top - vh * .75) || (sm > m.fly.top - vh * .5 && sm < m.lanes.top) || sm > m.kit.top - 90);
+    if (sm !== last) bar.classList.toggle('solid', (sm > m.intro.top + vh * .1 && sm < m.lanes.top) || (sm > m.kit.top - 90 && sm < m.story.top - vh * .75) || sm > m.rec.top - vh + 10);
     if (sm !== last) level.style.transform = `translateY(${lerp(24, 7, clamp(sm / m.max)).toFixed(2)}px)`;
     last = sm;
     requestAnimationFrame(frame);
@@ -398,6 +404,7 @@
   addEventListener('resize', () => { // ignore the small jumps a phone's address bar makes
     if (innerWidth === ww && Math.abs(innerHeight - hh) < 140) return; ww = innerWidth; hh = innerHeight; clearTimeout(tm); tm = setTimeout(again, 120);
   });
+  $('.stack').addEventListener('toggle', again); // opening the list moves everything below it
   addEventListener('load', () => {
     again();
     if (lab) { const im = new Image(); im.onload = () => { if (lit) lab.shot(im); }; im.src = 'assets/img/royal-1-s.webp'; } // the laptop shows a real site

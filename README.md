@@ -17,6 +17,11 @@ Then open http://localhost:4173
 - `assets/js/things.js`: the coins, molecule, pen, book, scale, laptop and phone, drawn in code
 - `assets/img/`: snapshots of the live sites. `-1` to `-3` are desktop, `-m1` to `-m3` are phone, `-s` are small copies
 
+## Keep it current
+
+- Availability: search `index.html` for `id="slots"`. Change the sentence and the `data-until` date together. After that date the page says "Taking on new projects." by itself.
+- Booking link: when you have a Cal.com or Calendly page, put its address in the `id="book"` link in `index.html`, and delete the `$('#book').href` line in `assets/js/site.js`.
+
 ## Turn on email (once, after the site is live)
 
 1. Open the live site and send yourself a message through the form.
