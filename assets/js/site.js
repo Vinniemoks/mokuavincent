@@ -57,8 +57,7 @@
   const slots = $('#slots');
   if (Date.now() > Date.parse(slots.dataset.until + 'T23:59:59+03:00')) slots.textContent = 'Taking on new projects.';
 
-  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || '', away = -new Date().getTimezoneOffset() - 180; // minutes between here and Nairobi
-  $('#book').href += '&body=' + encodeURIComponent(`Hi Vincent,\n\nThese times suit me${zone ? ` (${zone.replace(/_/g, ' ')} time)` : ''}:\n1. \n2. \n\nWhat I need: `);
+  const away = -new Date().getTimezoneOffset() - 180; // minutes between here and Nairobi
   const hour = h => { const v = ((h * 60 + away) % 1440 + 1440) % 1440, H = Math.floor(v / 60), M = v % 60; return `${H % 12 || 12}${M ? ':' + String(M).padStart(2, '0') : ''} ${H < 12 ? 'am' : 'pm'}`; };
   const overlap = away ? ` I take calls from 8 am to 9 pm here, which is ${hour(8)} to ${hour(21)} where you are.` : '';
   const clock = $('#clock');

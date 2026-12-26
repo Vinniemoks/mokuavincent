@@ -20,7 +20,7 @@ Then open http://localhost:4173
 ## Keep it current
 
 - Availability: search `index.html` for `id="slots"`. Change the sentence and the `data-until` date together. After that date the page says "Taking on new projects." by itself.
-- Booking link: when you have a Cal.com or Calendly page, put its address in the `id="book"` link in `index.html`, and delete the `$('#book').href` line in `assets/js/site.js`.
+- Booking link: "Book a call" opens https://cal.com/vincentmokua/30min. Call hours are changed inside Cal.com, not here.
 
 ## Turn on email (once, after the site is live)
 
