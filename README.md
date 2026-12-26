@@ -2,6 +2,8 @@
 
 Plain HTML, CSS and JavaScript. No build step, no libraries, no tracking.
 
+Headings are set in Hedvig Letters Serif, everything else in Atkinson Hyperlegible Next.
+
 ## Run it
 
     python3 -m http.server 4173
@@ -11,11 +13,18 @@ Then open http://localhost:4173
 ## Where things are
 
 - `index.html`: all the words, links and project details
-- `assets/css/site.css`: colours and layout
-- `assets/js/site.js`: scroll choreography, the name, the HTML/CSS/JavaScript/server button, the contact form
-- `assets/js/lab.js`: the background colour, the glass flask, the drops and the lighting (WebGL2)
-- `assets/js/things.js`: the coins, molecule, pen, book, scale, laptop and phone, drawn in code
-- `assets/img/`: snapshots of the live sites. `-1` to `-3` are desktop, `-m1` to `-m3` are phone, `-s` are small copies
+- `assets/css/site.css`: colours and layout. The colours are at the top: `--deep` (navy), `--paper`, `--steel`. If you change `--deep` or `--pool`, change the four in-between blues in `.about` and `.sign` too
+- `assets/js/site.js`: the header, the contact form and the Nairobi clock
+- `assets/js/motion.js`: everything that moves: the opening, the hall on the first screen, the headings, My Portfolio, the counting figures, the line through the four steps. The opening plays once per visit; a scroll, tap or key skips it
+- `assets/js/mark.js`: the VM in steel, drawn live with WebGL2: standing in the hall between the four sites on the first screen, and on its own at the end of the page
+- `assets/js/flask.js`: the glass flask in About, also WebGL2. Loaded only when someone scrolls near it
+- `assets/img/`: snapshots of the live sites. `-1` to `-3` are desktop, `-m1` to `-m3` are phone, `-s` are small copies. `hall.webp` and `hall-tall.webp` are still pictures of the first screen, shown when WebGL or JavaScript is off. `vm-steel.webp` is the logo in the header
+
+A project in My Portfolio is one `<article class="case">`. Its `data-key` is the start of its picture names, `--tone` and `--lamp` are its background colours. The first screen shows the `-1-s` pictures of the four names listed in `hall()` in `motion.js`.
+
+The VM logo is one outline, written in three places: the `#vm` symbol at the top of `index.html`, `assets/img/icon.svg`, and `EDGE` in `mark.js`.
+
+People whose device is set to reduce motion get the same page, still. Without JavaScript everything is visible too.
 
 ## Keep it current
 
