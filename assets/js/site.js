@@ -13,6 +13,22 @@
     const clear = under === hero || under.classList.contains('pin'), dark = under.classList.contains('dark');
     bar.classList.toggle('past', !clear && !dark); bar.classList.toggle('over', !clear && dark);
   }
+  // The menu marks the part of the page you are in
+  const links = $$('.bar nav a'), named = links.map(a => $(a.getAttribute('href')));
+  function here() {
+    const y = innerHeight * .4, i = named.findIndex(s => { const r = s.getBoundingClientRect(); return r.top <= y && r.bottom > y; });
+    links.forEach((a, k) => { if (k === i) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
+  }
+  addEventListener('scroll', here, { passive: true }); addEventListener('resize', here); here();
+  // On small screens it opens under the header
+  const menu = $('.menu'), show = on => { bar.classList.toggle('open', on); menu.setAttribute('aria-expanded', on); menu.textContent = on ? 'Close' : 'Menu'; };
+  menu.addEventListener('click', () => show(!bar.classList.contains('open')));
+  links.forEach(a => a.addEventListener('click', () => show(false)));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && bar.classList.contains('open')) { show(false); menu.focus(); } });
+  document.addEventListener('pointerdown', e => { if (!bar.contains(e.target)) show(false); });
+  bar.addEventListener('focusout', e => { if (e.relatedTarget && !bar.contains(e.relatedTarget)) show(false); });
+  let from = 0; menu.addEventListener('click', () => { from = scrollY; });
+  addEventListener('scroll', () => { if (Math.abs(scrollY - from) > 60) show(false); }, { passive: true });
   addEventListener('scroll', tone, { passive: true }); addEventListener('resize', tone); tone();
 
   /* ================= Contact ================= */

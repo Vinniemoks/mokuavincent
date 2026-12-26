@@ -19,6 +19,7 @@
 <link rel="preload" href="assets/fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" href="https://fonts.gstatic.com/s/hedviglettersserif/v7/OD5cuN2I2mekHmyoU1Kj2AXOd5_7v7gIDn_wghc3fdc5.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hedvig+Letters+Serif:opsz@12..24&display=swap">
 <link rel="stylesheet" href="assets/css/site.css">
 <script>
@@ -51,13 +52,14 @@
 
 <header class="bar">
   <a class="name" href="#top" aria-label="Vincent Mokua, back to the top"><img class="vm" src="assets/img/vm-steel.webp" width="190" height="110" alt=""> <span>Vincent Mokua</span></a>
-  <nav aria-label="Main">
+  <button class="menu" type="button" aria-expanded="false" aria-controls="main-menu">Menu</button>
+  <nav id="main-menu" aria-label="Main">
     <a href="#work">Portfolio</a>
     <a href="#services">Services</a>
     <a href="#about">About</a>
     <a href="#contact">Contact</a>
   </nav>
-  <a class="btn btn-line" href="https://cal.com/vincentmokua/30min" target="_blank" rel="noopener">Book a call</a>
+  <a class="btn book" href="https://cal.com/vincentmokua/30min" target="_blank" rel="noopener">Book a call</a>
 </header>
 
 <main>
@@ -65,13 +67,13 @@
 <section class="hero dark">
   <canvas id="hall" aria-hidden="true"></canvas>
   <div class="hero-text">
-    <p class="role">Full-stack web developer and UI/UX designer, Nairobi</p>
-    <h1><span><i>Vincent</i></span> <span><i>Mokua</i></span></h1>
+    <p class="role">Vincent Mokua, full-stack web developer and UI/UX designer, Nairobi</p>
+    <h1><span><i>Get found,</i></span> <span><i>booked and</i></span> <span><i>paid online.</i></span></h1>
   </div>
   <div class="hero-side">
-    <p class="offer">Websites, online shops and web apps, designed and built end to end.</p>
+    <p class="offer">I design and build websites, online shops and web apps, with <span class="whole">M-Pesa</span> and card payments built in.</p>
     <div class="act">
-      <a class="btn" href="https://cal.com/vincentmokua/30min" target="_blank" rel="noopener">Book a call</a>
+      <a class="btn book" href="https://cal.com/vincentmokua/30min" target="_blank" rel="noopener">Book a call</a>
       <a class="link" href="#work">See my portfolio</a>
     </div>
   </div>
@@ -206,7 +208,7 @@
       <p><b>You’ll talk to me.</b> <span id="slots" data-until="2027-01-31">Taking new projects for January 2027.</span> <span>I reply within 24 hours.</span></p>
     </div>
     <div class="act">
-      <a class="btn" href="https://cal.com/vincentmokua/30min" target="_blank" rel="noopener">Book a call</a>
+      <a class="btn book" href="https://cal.com/vincentmokua/30min" target="_blank" rel="noopener">Book a call</a>
       <a class="btn btn-line" href="tel:+254724093238">Call +254 724 093 238</a>
     </div>
     <ul class="ways">

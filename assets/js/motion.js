@@ -7,7 +7,7 @@
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t);
   const moving = root.classList.contains('motion');
   window.moving = true;
-  const give = e => { root.classList.remove('motion', 'opening', 'flying'); dispatchEvent(new Event('opened')); console.warn('Movement is off:', e && e.message); };
+  const give = e => { root.classList.remove('motion', 'opening'); console.warn('Movement is off:', e && e.message); };
 
   const rgb = h => [1, 3, 5].map(i => parseInt(h.trim().slice(i, i + 2), 16) / 255), colour = k => rgb(getComputedStyle(root).getPropertyValue(k));
   const hero = $('.hero'), work = $('#work'), mouse = { x: 0, y: 0 };
@@ -20,7 +20,8 @@
   const place = {}; // k: how many pixels one unit is (the mark is 1.79 wide and 1 high). x, y: where its middle is
   function measure() {
     const w = hero.clientWidth, h = hero.clientHeight, top = $('.bar').offsetHeight, foot = Math.min($('.hero-text').offsetTop, $('.hero-side').offsetTop), room = foot - top, tall = w < h;
-    Object.assign(place, { tall, x: w / 2, y: top + room * (tall ? .56 : .5), k: tall ? Math.min(w * .46, room * .56) : Math.min(w * .275, room * .72) });
+    hero.classList.toggle('tight', room < 96); // no room for the mark: the words matter more
+    Object.assign(place, { tall, x: w / 2, y: top + room * (tall ? .56 : .5), k: Math.max(24, tall ? Math.min(w * .46, room * .56) : Math.min(w * .275, room * .72)) });
   }
   function hall(early) { // early: the opening is still drawing the mark, and says when to switch the lights on
     const canvas = $('#hall'), scene = window.Steel && window.Steel(canvas, true), poster = () => { canvas.remove(); hero.classList.add('poster'); };
@@ -28,7 +29,7 @@
     let lost = false; canvas.addEventListener('webglcontextlost', () => { lost = true; poster(); });
     ['royal', 'butchery', 'tours', 'nyumba'].forEach((key, i) => { const m = new Image(); m.src = `assets/img/${key}-1-s.webp`; m.decode().then(() => { if (!lost) { scene.picture(i, m); if (!moving) still(); } }).catch(() => {}); });
     const page = colour('--deep'), pool = colour('--pool');
-    const shot = o => { const list = place.tall ? TALL : WIDE; scene.draw({ ...place, page, pool, alpha: 1, card: .84, screens: list.map((s, i) => ({ ...s, lit: o.lit(i) * (i === 3 ? .36 : i === 2 ? .44 : .52) })), ...o }); };
+    const shot = o => { const list = place.tall ? TALL : WIDE; scene.draw({ ...place, page, pool, alpha: 1, card: .84, screens: list.map((s, i) => ({ ...s, lit: o.lit(i) * (i === 3 ? .2 : i === 2 ? .27 : .33) })), ...o }); };
     function still() { if (lost || scene.bad) { if (scene.bad) poster(); return; } if (!scene.ready()) { requestAnimationFrame(still); return; } measure(); scene.size(); shot({ yaw: -.12, tilt: 0, sweep: -.1, lean: .07, glow: 1, eye: [0, 0, 0], lit: () => 1 }); canvas.classList.add('on'); }
     if (!moving) { still(); addEventListener('resize', still); document.fonts.ready.then(still); return null; }
 
@@ -40,16 +41,16 @@
       if (scene.bad) { running = false; poster(); return; }
       requestAnimationFrame(frame); if (!scene.ready() || held) return; scene.pace(now);
       if (!born) { born = now; canvas.classList.add('on'); }
-      const t = (now - born) / 1000, come = 1 - Math.pow(1 - clamp(t / 3.4), 4); // the lights come up, the sites switch on one by one, the camera draws back
+      const t = (now - born) / 1000, come = 1 - Math.pow(1 - clamp(t / 1.6), 4); // the lights come up and the camera draws back
       if (px !== mouse.x) { px = mouse.x; busy = now; }
-      if (t > 5 && now - busy > 2500 && ++count & 1) return; // when nobody is moving anything, half the frames are enough
-      const idle = clamp((t - 1.2) / 3), f = .05;
-      yaw = lerp(yaw, (mouse.x * .62 + Math.sin(t * .34) * .15) * idle + away * .7, f); ex = lerp(ex, mouse.x * 1.1 + Math.sin(t * .23) * .2 * idle, f); ey = lerp(ey, .02 - mouse.y * .34 + away * .5, f);
-      shot({ yaw, tilt: 0, sweep: lerp(-2.7, .1 + yaw * 1.7 + Math.sin(t * .3) * .45 * idle, come), lean: lerp(.07, -.07, ease(clamp((Math.abs(yaw) - .1) / .25))), glow: lerp(.05, 1, ease(clamp(t / 1.8))), eye: [ex, Math.max(ey, -.4), lerp(-2.3, 0, come) - away * 1.4], lit: i => ease(clamp((t - .45 - [0, .2, .4, .6][i]) / .9)) });
+      if (t > 3 && now - busy > 2500 && ++count & 1) return; // when nobody is moving anything, half the frames are enough
+      const idle = clamp((t - .8) / 3), f = .05;
+      yaw = lerp(yaw, (mouse.x * .62 + Math.sin(t * .34) * .1) * idle + away * .7, f); ex = lerp(ex, mouse.x * 1.1 + Math.sin(t * .23) * .08 * idle, f); ey = lerp(ey, .02 - mouse.y * .34 + away * .5, f);
+      shot({ yaw, tilt: 0, sweep: lerp(-2.7, .1 + yaw * 1.7 + Math.sin(t * .3) * .3 * idle, come), lean: lerp(.07, -.07, ease(clamp((Math.abs(yaw) - .1) / .25))), glow: lerp(.25, 1, ease(clamp(t / .7))), eye: [ex, Math.max(ey, -.4), lerp(-1.1, 0, come) - away * 1.4], lit: () => ease(clamp(t / .7)) });
     }
     let timer; addEventListener('resize', () => { scene.size(); measure(); busy = performance.now(); clearTimeout(timer); timer = setTimeout(measure, 250); });
     addEventListener('scroll', covered, { passive: true }); measure(); scene.size(); document.fonts.ready.then(measure); covered(); wake();
-    return { ready: () => scene.ready(), get bad() { return scene.bad || lost; }, light() { held = false; }, hurry() { if (born) born = Math.min(born, performance.now() - 3400); } };
+    return { ready: () => scene.ready(), get bad() { return scene.bad || lost; }, light() { held = false; }, hurry() { if (born) born = Math.min(born, performance.now() - 1600); } };
   }
 
   /* ================= The mark on its own, at the end of the page ================= */
@@ -86,29 +87,28 @@
     const nth = (list, from = 0) => list.forEach((el, i) => el.style.setProperty('--i', i + from));
 
     /* ================= The opening ================= */
-    const go = () => { hero.classList.add('go'); root.classList.remove('opening'); dispatchEvent(new Event('opened')); };
-    try { sessionStorage.setItem('opened', 1); } catch (e) { /* private window */ } // the mark is drawn once a visit, not on every page load
-    const font = Promise.race([document.fonts.load('400 40px "Hedvig Letters Serif"').catch(() => {}), new Promise(r => setTimeout(r, 900))]);
+    // The words are there from the start. While the hall is being made ready, the logo is drawn where the steel one will stand
+    try { sessionStorage.setItem('opened', 1); } catch (e) { /* private window */ } // once a visit, not on every page load
     const first = root.classList.contains('opening') && scrollY < 40, room = hall(first);
-    if (!first || !room) font.then(() => requestAnimationFrame(go));
-    else { // the logo is drawn where the steel one stands, then the lights come on and it is the steel one
+    if (first && room) {
       measure();
       const big = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), size = () => { const u = place.k * 1.0235; big.style.cssText = `width:${1.79 * u}px;left:${place.x - .895 * u}px;top:${place.y - .5 * u}px`; };
       big.setAttribute('viewBox', '0 0 179 100'); big.setAttribute('class', 'vm opening-mark'); big.setAttribute('aria-hidden', 'true');
-      big.append($('#vm path').cloneNode()); hero.append(big); size(); document.fonts.ready.then(() => { measure(); size(); }); addEventListener('resize', size);
+      big.append($('#vm path').cloneNode()); hero.prepend(big); size(); document.fonts.ready.then(() => { measure(); size(); }); addEventListener('resize', size);
       const path = $('path', big), len = path.getTotalLength(), runs = []; path.style.strokeDasharray = len;
       const play = (frames, o) => { const a = path.animate(frames, { fill: 'both', ...o }); runs.push(a); return a; };
-      play({ strokeDashoffset: [len, 0] }, { duration: 820, easing: 'cubic-bezier(.6,0,.2,1)' });
-      const full = play({ fillOpacity: [0, 1] }, { duration: 300, delay: 580, easing: 'ease-out' });
-      const skip = () => { runs.forEach(a => a.finish()); font.then(go); room.hurry(); }, hurry = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+      play({ strokeDashoffset: [len, 0] }, { duration: 480, easing: 'cubic-bezier(.6,0,.2,1)' });
+      const full = play({ fillOpacity: [0, 1] }, { duration: 200, delay: 320, easing: 'ease-out' });
+      const skip = () => { runs.forEach(a => a.finish()); room.hurry(); }, hurry = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
       hurry.forEach(k => addEventListener(k, skip, { passive: true })); // anyone in a hurry goes straight in
       const swap = () => {
         if (!room.bad && !room.ready()) { requestAnimationFrame(swap); return; }
         room.light(); hurry.forEach(k => removeEventListener(k, skip)); removeEventListener('resize', size);
-        big.animate({ opacity: [1, 0] }, { duration: 650, delay: 260, fill: 'both', easing: 'ease-in' }).finished.then(() => big.remove(), () => big.remove());
+        big.animate({ opacity: [1, 0] }, { duration: 400, delay: 120, fill: 'both', easing: 'ease-in' }).finished.then(() => big.remove(), () => big.remove());
       };
-      full.finished.then(() => { swap(); setTimeout(() => font.then(go), 340); }, () => { swap(); go(); });
+      full.finished.then(swap, swap);
     }
+    root.classList.remove('opening');
 
     /* ================= Uncovering things as they arrive ================= */
     const eye = new IntersectionObserver(es => es.forEach(e => {
