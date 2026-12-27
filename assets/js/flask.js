@@ -257,6 +257,7 @@ in vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
   const LEVELS = [-.9, -.52, -.2, .09, .34]; // where each layer ends, in flask units
 
   function start(canvas) {
+    if (window.Pace.weak) return null;
     const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true });
     if (!gl) return null;
     const par = gl.getExtension('KHR_parallel_shader_compile');
@@ -301,7 +302,7 @@ in vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
       gl.bindTexture(gl.TEXTURE_2D, shot); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, shot, 0);
     }
 
-    let W = 1, H = 1, dpr = 1, q = small() ? .8 : 1, slow = 0, quick = 0, prev = 0, off = false;
+    let W = 1, H = 1, dpr = 1, off = false; const pace = window.Pace(small() ? .8 : 1, .36);
     const lin = c => c.map(v => Math.pow(v, 2.2));
     const turn = (tilt, roll) => { // object to world, row by row
       const cx = Math.cos(tilt), sx = Math.sin(tilt), cz = Math.cos(roll), sz = Math.sin(roll);
@@ -318,16 +319,13 @@ in vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
         canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
       },
       pace(now) { // slower chip, fewer pixels; if even that is too much, leave the flask out
-        const d = now - prev; prev = now; if (d > 250 || d <= 0) return;
-        if (d > 23) { slow += d > 45 ? 3 : 1; quick = 0; } else { quick++; slow = Math.max(0, slow - .34); }
-        if (slow > 14) { slow = 0; if (q > .36) q *= .8; else if (d > 60) off = true; }
-        else if (quick > 400 && q < 1) { q = Math.min(1, q * 1.12); quick = 0; }
+        if (pace.step(now)) off = true;
       },
       clear() { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); },
       draw(s) { // x, y, px: where and how big. levels, top: how full. lean: which way the liquid tips
         const k = s.px, x0 = Math.max(0, Math.floor(s.x - k * 1.25)), y0 = Math.max(0, Math.floor(s.y - k * 1.3)), x1 = Math.min(W, Math.ceil(s.x + k * 1.7)), y1 = Math.min(H, Math.ceil(s.y + k * 1.6));
         this.clear(); if (x1 - x0 < 4 || y1 - y0 < 4) return;
-        const dens = Math.min(dpr, 1.7) * q, w = Math.round((x1 - x0) * dens), h = Math.round((y1 - y0) * dens);
+        const dens = Math.min(dpr, 1.7) * pace.q, w = Math.round((x1 - x0) * dens), h = Math.round((y1 - y0) * dens);
         fit(w, h); gl.viewport(0, 0, w, h); gl.useProgram(glass.p);
         const u = glass.u, m = turn(s.tilt, s.roll), a = [m[3] + s.lean, m[4], m[5] + s.lean * .3], n = Math.hypot(...a);
         gl.uniform2f(u.uReg, x0, y0); gl.uniform2f(u.uRes, w, h); gl.uniform1f(u.uDens, w / (x1 - x0)); gl.uniform2f(u.uPos, s.x, s.y); gl.uniform1f(u.uScale, k);
@@ -393,7 +391,7 @@ in vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
     speed += (-lean * 70 - speed * 3.4) * .0166 - push * .5; lean = clamp(lean + speed * .0166, -.16, .16);
     yaw = lerp(yaw, mouse.x, .05); tilt = lerp(tilt, mouse.y, .05);
     if (age < 6 || Math.abs(speed) > .004 || Math.abs(yaw - mouse.x) > .002) stirred = now;
-    if (now - stirred > 1500 && ++count & 1) return; // when nobody is moving anything, half the frames are enough
+    if (now - stirred > 1500 && !window.Pace.saving() && ++count & 1) return; // when nobody is moving anything, half the frames are enough
     flask.draw({
       ...LOOK, ...at, t, levels: filled(fill * 3), lean, alpha: ease(clamp(age / .9)), stir: .1 * Math.sin(pour * Math.PI),
       ripple: Math.max(.7 * Math.sin(pour * Math.PI), Math.min(.6, Math.abs(speed) * .4)), fizz: .55 * fill,

@@ -76,7 +76,6 @@
   <canvas id="hall" aria-hidden="true"></canvas>
   <p class="heard">Healing the world, one code at a time.</p>
   <div class="hero-text">
-    <p class="role">Vincent Mokua, full-stack web developer and UI/UX designer, Nairobi</p>
     <h1><span><i>Websites</i></span> <span><i>that stand out.</i></span></h1>
   </div>
   <div class="hero-side">
@@ -101,10 +100,10 @@
   <div class="gems">
   <canvas id="gems" aria-hidden="true"></canvas>
   <ul class="tiles">
-    <li class="tile t-new"><img class="shot" src="assets/img/service-new.webp" width="720" height="620" loading="lazy" alt=""><div><h3>New websites</h3><p>Designed from a blank page to look like nobody else’s.</p></div></li>
-    <li class="tile t-revamp"><img class="shot" src="assets/img/service-revamp.webp" width="720" height="620" loading="lazy" alt=""><div><h3>Website revamps</h3><p>Your old site goes in. One worth showing off comes out.</p></div></li>
-    <li class="tile t-shop"><img class="shot" src="assets/img/service-shop.webp" width="720" height="620" loading="lazy" alt=""><div><h3>Online shops</h3><p>Your products, looking as good as they do in your hands.</p></div></li>
-    <li class="tile t-app"><img class="shot" src="assets/img/service-app.webp" width="720" height="620" loading="lazy" alt=""><div><h3>Custom web apps</h3><p>Bookings, accounts and dashboards that work the way you do.</p></div></li>
+    <li class="tile t-new"><img class="shot" src="assets/img/service-new.webp" width="720" height="620" loading="lazy" alt=""><div><h3>New websites</h3><p>Designed from a blank page to look like nobody else’s.</p><a class="need" href="#start" data-need="A new website">I need this</a></div></li>
+    <li class="tile t-revamp"><img class="shot" src="assets/img/service-revamp.webp" width="720" height="620" loading="lazy" alt=""><div><h3>Website revamps</h3><p>Your old site goes in. One worth showing off comes out.</p><a class="need" href="#start" data-need="A website revamp">I need this</a></div></li>
+    <li class="tile t-shop"><img class="shot" src="assets/img/service-shop.webp" width="720" height="620" loading="lazy" alt=""><div><h3>Online shops</h3><p>Your products, looking as good as they do in your hands.</p><a class="need" href="#start" data-need="An online shop">I need this</a></div></li>
+    <li class="tile t-app"><img class="shot" src="assets/img/service-app.webp" width="720" height="620" loading="lazy" alt=""><div><h3>Custom web apps</h3><p>Bookings, accounts and dashboards that work the way you do.</p><a class="need" href="#start" data-need="A web app">I need this</a></div></li>
   </ul>
   </div>
   <details class="more">
@@ -172,6 +171,50 @@
 </div>
 </section>
 
+<section id="start" class="start" aria-labelledby="start-title">
+  <div class="start-top">
+    <h2 id="start-title">Start Your Project</h2>
+    <p class="fit">Three quick questions.</p>
+  </div>
+  <div class="parcel"><img class="shot" src="assets/img/brief.webp" width="720" height="640" loading="lazy" alt=""><canvas id="brief" aria-hidden="true"></canvas></div>
+  <form id="form" action="https://formsubmit.co/mokua.vinny@gmail.com" method="POST" novalidate>
+    <div class="count" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="asks">
+      <fieldset class="ask">
+        <legend tabindex="-1">What do you need?</legend>
+        <div class="chips">
+          <label style="--g:#7430d8"><input type="checkbox" name="about" value="A new website"><span>A new website</span></label>
+          <label style="--g:#08795a"><input type="checkbox" name="about" value="A website revamp"><span>A website revamp</span></label>
+          <label style="--g:#cf1f45"><input type="checkbox" name="about" value="An online shop"><span>An online shop</span></label>
+          <label style="--g:#1f5bdc"><input type="checkbox" name="about" value="A web app"><span>A web app</span></label>
+          <label style="--g:#bb2380"><input type="checkbox" name="about" value="UI/UX design"><span>UI/UX design</span></label>
+          <label style="--g:#c2411f"><input type="checkbox" name="about" value="Something else"><span>Something else</span></label>
+          <label style="--g:#1c4166"><input type="checkbox" name="about" value="A job or contract role"><span>A job or contract role</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="ask">
+        <legend tabindex="-1">What do you have in mind?</legend>
+        <p><label class="heard" for="f-msg">What do you have in mind?</label><textarea id="f-msg" name="message" rows="4" required maxlength="4000" placeholder="A line or two is enough"></textarea></p>
+        <p><label for="f-budget">Rough budget <span class="opt">(optional, any currency)</span></label><input id="f-budget" name="budget" type="text" enterkeyhint="next" autocomplete="off" maxlength="80"></p>
+      </fieldset>
+      <fieldset class="ask">
+        <legend tabindex="-1">Where do I reply?</legend>
+        <p><label for="f-name">Your name</label><input id="f-name" name="name" type="text" autocapitalize="words" autocorrect="off" spellcheck="false" autocomplete="name" required maxlength="100"></p>
+        <p><label for="f-email">Your email</label><input id="f-email" name="email" type="email" enterkeyhint="send" autocomplete="email" required maxlength="200"></p>
+      </fieldset>
+    </div>
+    <p class="trap" aria-hidden="true"><label>Leave this empty <input name="_honey" tabindex="-1" autocomplete="off"></label></p>
+    <input type="hidden" name="_subject" value="New message from your website">
+    <input type="hidden" name="_template" value="table">
+    <div class="go">
+      <button class="btn next" type="button" hidden>Next</button>
+      <button class="btn send" type="submit">Send message</button>
+      <button class="btn btn-line back" type="button" hidden>Back</button>
+    </div>
+    <div id="form-note" class="note" role="status"></div>
+  </form>
+</section>
+
 <section id="about" class="about dark">
   <div class="lab" aria-hidden="true"><canvas id="flask"></canvas></div>
   <div class="creed">
@@ -232,8 +275,8 @@
 </section>
 
 <section id="contact" class="contact dark">
+  <h2>Contact Me</h2>
   <div class="direct">
-    <h2>Tell me what your business needs.</h2>
     <div class="person">
       <img src="assets/img/me.webp" width="456" height="472" loading="lazy" alt="Vincent Mokua, smiling at the camera">
       <p><b>You’ll talk to me.</b> <span id="slots" data-until="2027-01-31">Taking new projects for January 2027.</span> <span>I reply within 24 hours.</span></p>
@@ -242,39 +285,16 @@
       <a class="btn book" href="https://cal.com/vincentmokua/30min" target="_blank" rel="noopener">Book a call</a>
       <a class="btn btn-line" href="tel:+254724093238">Call +254 724 093 238</a>
     </div>
+  </div>
+  <div class="reach">
     <ul class="ways">
       <li><a href="https://wa.me/254724093238" target="_blank" rel="noopener"><b>WhatsApp</b><span>+254 724 093 238</span></a></li>
       <li><a href="mailto:mokua.vinny@gmail.com"><b>Email</b><span>mokua.vinny@gmail.com</span></a></li>
+      <li><a href="#start"><b>Project form</b><span>Three quick questions</span></a></li>
     </ul>
     <p id="clock" class="small">I’m in Nairobi, three hours ahead of UTC.</p>
     <p class="small"><b>Outside Kenya?</b> You can pay in dollars, euros or pounds. The source code and handover guide are yours at the end.</p>
   </div>
-
-  <form id="form" action="https://formsubmit.co/mokua.vinny@gmail.com" method="POST" novalidate>
-    <fieldset>
-      <legend>I need</legend>
-      <div class="chips">
-        <label><input type="checkbox" name="about" value="A new website"><span>A new website</span></label>
-        <label><input type="checkbox" name="about" value="An online shop or bookings"><span>An online shop or bookings</span></label>
-        <label><input type="checkbox" name="about" value="A web app"><span>A web app</span></label>
-        <label><input type="checkbox" name="about" value="A website revamp"><span>A website revamp</span></label>
-        <label><input type="checkbox" name="about" value="UI/UX design"><span>UI/UX design</span></label>
-        <label><input type="checkbox" name="about" value="Something else"><span>Something else</span></label>
-        <label><input type="checkbox" name="about" value="A job or contract role"><span>A job or contract role</span></label>
-      </div>
-    </fieldset>
-    <div class="two">
-      <p><label for="f-name">Your name</label><input id="f-name" name="name" type="text" autocomplete="name" required maxlength="100"></p>
-      <p><label for="f-email">Your email</label><input id="f-email" name="email" type="email" autocomplete="email" required maxlength="200"></p>
-    </div>
-    <p><label for="f-msg">What do you have in mind?</label><textarea id="f-msg" name="message" rows="4" required maxlength="4000"></textarea></p>
-    <p><label for="f-budget">Rough budget <span class="opt">(optional, any currency)</span></label><input id="f-budget" name="budget" type="text" autocomplete="off" maxlength="80"></p>
-    <p class="trap" aria-hidden="true"><label>Leave this empty <input name="_honey" tabindex="-1" autocomplete="off"></label></p>
-    <input type="hidden" name="_subject" value="New message from your website">
-    <input type="hidden" name="_template" value="table">
-    <button class="btn" type="submit">Send message</button>
-    <div id="form-note" class="note" role="status"></div>
-  </form>
 
   <div class="strip">
     <h3>Follow Me</h3>

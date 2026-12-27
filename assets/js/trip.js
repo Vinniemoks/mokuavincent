@@ -179,14 +179,15 @@ void main(){
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t);
 
   function start(canvas) {
+    if (window.Pace.weak) return null;
     const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true }); if (!gl) return null;
     const par = gl.getExtension('KHR_parallel_shader_compile'), p = gl.createProgram();
     const parts = [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]].map(([type, src]) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); return s; });
     gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    let u = null, bad = false, q = innerWidth <= 820 ? .85 : 1, slow = 0, quick = 0, prev = 0, W = 0, H = 0;
+    let u = null, bad = false, W = 0, H = 0; const pace = window.Pace(innerWidth <= 820 ? .85 : 1);
     return {
-      get bad() { return bad; }, get quality() { return q; },
+      get bad() { return bad; }, get quality() { return pace.q; },
       ready() {
         if (u) return true; if (bad) return false;
         if (par && !gl.getProgramParameter(p, par.COMPLETION_STATUS_KHR)) return false;
@@ -194,12 +195,9 @@ void main(){
         u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const nm = gl.getActiveUniform(p, i).name.replace('[0]', ''); u[nm] = gl.getUniformLocation(p, nm); } return true;
       },
       size() { W = canvas.clientWidth; H = canvas.clientHeight; },
-      pace(now) { // slower chip, fewer pixels
-        const d = now - prev; prev = now; if (d > 250 || d <= 0) return;
-        if (d > 23) { slow += d > 45 ? 3 : 1; quick = 0; } else { quick++; slow = Math.max(0, slow - .34); }
-        if (slow > 12 && q > .4) { slow = 0; q *= .82; } else if (quick > 500 && q < 1) { q = Math.min(1, q * 1.1); quick = 0; }
-      },
+      pace(now) { pace.step(now); }, // slower chip, fewer pixels
       draw(s) { // at: how far along, 0 is the first stop and 6 the last. x, y, k: where the thing stands, and how many pixels one unit is
+        const q = pace.q;
         const r = Math.min(devicePixelRatio || 1, 1.6) * q, w = Math.max(2, Math.round(W * r)), h = Math.max(2, Math.round(H * r)), k = w / W;
         if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
         const i = Math.min(6, Math.floor(s.at)), f = s.at - i, go = i < 6 ? ease(clamp((f - .44) / .56)) : 0, X = S * (i + go), on = Array.from({ length: 7 }, (_, n) => n ? clamp((s.at - n + .22) / .58) : 1), t = s.t % 1000;
@@ -237,7 +235,7 @@ void main(){
   const stops = ['Call', 'Talk', 'Agree', 'Sign', 'Design', 'Ship', 'Launch'].map((name, i) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<span>${name}</span>`; b.addEventListener('click', () => scrollTo({ top: scrollY + top() + length() * (i + (i ? .16 : 0)) / END, behavior: 'smooth' })); rail.append(b); return b; });
   stage.append(rail);
 
-  let place = {}, near = false, running = false, at = 0, now = -1, yaw = 0, ex = 0, ey = 0, born = 0;
+  let place = {}, near = false, running = false, at = 0, now = -1, yaw = 0, ex = 0, ey = 0, born = 0, skipped = 0;
   function measure() {
     trip.size(); const w = stage.clientWidth, h = stage.clientHeight, head = $('.trip-stage h2').getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
     const text = stage.querySelector('.steps').getBoundingClientRect().top - stage.getBoundingClientRect().top;
@@ -252,7 +250,7 @@ void main(){
     const i = Math.min(6, Math.floor(at)), here = i < 6 && at - i > .62 ? i + 1 : i;
     if (here !== now) { now = here; li.forEach((l, k) => { l.classList.toggle('now', k === now); l.classList.toggle('gone', k < now); if (k === now) stops[k].setAttribute('aria-current', 'step'); else stops[k].removeAttribute('aria-current'); }); }
     stops.forEach((b, k) => b.style.setProperty('--p', clamp(at - k + (k ? .28 : 1)).toFixed(3)));
-    if (!trip.ready()) return; trip.pace(ms); if (!born) { born = ms; measure(); canvas.classList.add('on'); }
+    if (!trip.ready()) return; trip.pace(ms); /* too slow: fewer pictures. Taking it away mid-journey would move the page */ if (window.Pace.weak && ++skipped % 3) return; if (!born) { born = ms; measure(); canvas.classList.add('on'); }
     const t = ms / 1000, age = (ms - born) / 1000, idle = Math.sin(t * .5) * .1;
     yaw = lerp(yaw, mouse.x * .7, .05); ex = lerp(ex, mouse.x * .7, .05); ey = lerp(ey, mouse.y * .35, .05);
     trip.draw({ ...LOOK, ...place, at, t, yaw: yaw + idle, sweep: .1 + yaw * 1.7 + Math.sin(t * .4) * .6, ex, ey, glow: ease(clamp(age / 1.1)), ring: Math.max(0, Math.sin(t * 1.9)) > .25 ? 1 : 0 });

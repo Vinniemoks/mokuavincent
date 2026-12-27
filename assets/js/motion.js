@@ -7,6 +7,29 @@
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t);
   const moving = root.classList.contains('motion');
   window.moving = true;
+
+  /* Every scene asks this how sharp it may be. A slow chip draws fewer pixels. But a phone or laptop that is saving power
+     shows 30 pictures a second however little there is to draw, so when fewer pixels change nothing, the sharpness comes back.
+     If a scene still crawls with the fewest pixels, its still picture takes over and the scenes further down do not start. */
+  let allowed = 23; // milliseconds one picture may take
+  window.Pace = (q = 1, low = .4) => {
+    let prev = 0, usual = 16, slow = 0, quick = 0, brisk = 0, tries = 0, dire = 0, gaps = 0, from = q, was = 0;
+    return {
+      get q() { return q; },
+      step(now) { // returns true when even the fewest pixels are far too many
+        const d = now - prev; prev = now; gaps = d > 250 ? gaps + 1 : 0; if (d <= 0 || d > 3000 || (gaps && gaps < 4)) return false; // one long gap is only a pause
+        usual += (d - usual) * .12; brisk = d < 20 ? brisk + 1 : 0; if (brisk > 40) allowed = 23;
+        if (d > allowed) { slow += d > 150 ? 13 : d > 45 ? 3 : 1; quick = 0; } else { quick++; slow = Math.max(0, slow - .34); }
+        if (slow > 12) {
+          slow = 0; if (tries && usual > was * .9) tries++; else { tries = 1; from = q; } was = usual;
+          if (tries > 2 && usual > 29 && usual < 38) { allowed = 44; tries = 0; q = from; return false; }
+          if (q > low) { q *= .82; dire = 0; } else if (usual > 60 && ++dire > 3) return window.Pace.weak = true;
+        } else if (quick > 500 && q < 1) { q = Math.min(1, q * 1.1); quick = tries = 0; }
+        return false;
+      }
+    };
+  };
+  window.Pace.saving = () => allowed > 23;
   const give = e => { root.classList.remove('motion', 'opening'); console.warn('Movement is off:', e && e.message); };
 
   const rgb = h => [1, 3, 5].map(i => parseInt(h.trim().slice(i, i + 2), 16) / 255), colour = k => rgb(getComputedStyle(root).getPropertyValue(k));
@@ -43,7 +66,7 @@
       if (!born) { born = now; canvas.classList.add('on'); }
       const t = (now - born) / 1000, come = 1 - Math.pow(1 - clamp(t / 1.6), 4); // the lights come up and the camera draws back
       if (px !== mouse.x) { px = mouse.x; busy = now; }
-      if (t > 3 && now - busy > 2500 && ++count & 1) return; // when nobody is moving anything, half the frames are enough
+      if (t > 3 && now - busy > 2500 && !window.Pace.saving() && ++count & 1) return; // when nobody is moving anything, half the frames are enough
       const idle = clamp((t - .8) / 3), f = .05;
       yaw = lerp(yaw, (mouse.x * .62 + Math.sin(t * .34) * .1) * idle + away * .7, f); ex = lerp(ex, mouse.x * 1.1 + Math.sin(t * .23) * .08 * idle, f); ey = lerp(ey, .02 - mouse.y * .34 + away * .5, f);
       shot({ yaw, tilt: 0, sweep: lerp(-2.7, .1 + yaw * 1.7 + Math.sin(t * .3) * .3 * idle, come), lean: lerp(.07, -.07, ease(clamp((Math.abs(yaw) - .1) / .25))), glow: lerp(.25, 1, ease(clamp(t / .7))), eye: [ex, Math.max(ey, -.4), lerp(-1.1, 0, come) - away * 1.4], lit: () => ease(clamp(t / .7)), dip: .25 + Math.sin(t * .21) * .035, roll: -.05 + Math.sin(t * .17) * .03, spin: .32 + t / 13, words: ease(clamp((t - .35) / .9)) });
@@ -56,7 +79,7 @@
   /* ================= The mark on its own, at the end of the page ================= */
   const sign = $('.sign'), plate = $('#steel');
   function light() {
-    const mark = window.Steel && window.Steel(plate); if (!mark) return;
+    const mark = !window.Pace.weak && window.Steel && window.Steel(plate); if (!mark) return;
     let lost = false, near = false, running = false, yaw = -1.25, tilt = 0;
     plate.addEventListener('webglcontextlost', () => { lost = true; sign.classList.remove('lit'); });
     const show = () => { if (!sign.classList.contains('lit')) { sign.classList.add('lit'); mark.size(); } };
@@ -66,7 +89,7 @@
     }
     addEventListener('resize', () => mark.size());
     function frame(now) {
-      if (!near || lost || mark.bad) { running = false; return; }
+      if (mark.bad) sign.classList.remove('lit'); if (!near || lost || mark.bad) { running = false; return; }
       requestAnimationFrame(frame); if (!mark.ready()) return; show(); mark.pace(now);
       // It comes in edge-on and turns to face you as it is scrolled up
       const r = sign.getBoundingClientRect(), into = ease(clamp((innerHeight - r.top) / (r.height * .95))), t = now / 1000;
@@ -149,13 +172,14 @@
     document.fonts.ready.then(() => $$('h2').forEach(h => watch(h, h.matches('.mend') ? mend(h) : rows(h))));
     const lines = $$('.ways li a, .contact .strip'); lines.forEach(el => { el.classList.add('line'); nth([...el.children]); });
     lines.forEach(el => watch(el));
-    [['.fit'], ['.services .more'], ['.creed p'], ['.values .background'], ['.person, .direct .act'], ['.direct .small'], ['#form > *:not(.trap):not([type=hidden]):not(.note)']]
+    [['.fit'], ['.services .more'], ['.creed p'], ['.values .background'], ['.person, .direct .act'], ['.direct .small'], ['.start .fit, #form']]
       .forEach(([s]) => { const l = $$(s); nth(l); l.forEach(el => { el.classList.add('rise'); watch(el); }); });
 
     ['.tile > div', '.floor li > div'].forEach(s => { const says = $$(s); nth(says); says.forEach(el => { el.classList.add('rise'); watch(el.parentNode, () => el.classList.add('in')); }); }); // the words come with their picture
     watch($('.roll'), () => roll($('.roll')));
     // The four services perform on their own small stages: gems.js, fetched when they are near
     if (room) soon($('.gems'), () => { const s = document.createElement('script'); s.src = 'assets/js/gems.js'; document.head.append(s); });
+    if (room) soon($('#start'), () => { const s = document.createElement('script'); s.src = 'assets/js/brief.js'; document.head.append(s); }); // the parcel beside the form
     if (room) soon($('.floor'), () => { const s = document.createElement('script'); s.src = 'assets/js/values.js'; document.head.append(s); }); // and so do the three values
 
     /* ================= The journey ================= */

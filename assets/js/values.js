@@ -138,14 +138,15 @@ void main(){
   const ORDER = ['fit', 'answer', 'lock'];
 
   function start(canvas) {
+    if (window.Pace.weak) return null;
     const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, failIfMajorPerformanceCaveat: true }); if (!gl) return null;
     const par = gl.getExtension('KHR_parallel_shader_compile'), p = gl.createProgram();
     const parts = [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]].map(([type, src]) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); return s; });
     gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    let u = null, bad = false, q = 1, slow = 0, quick = 0, prev = 0, W = 0, H = 0;
+    let u = null, bad = false, W = 0, H = 0; const pace = window.Pace();
     return {
-      get bad() { return bad; }, get quality() { return q; },
+      get bad() { return bad; }, get quality() { return pace.q; },
       ready() {
         if (u) return true; if (bad) return false;
         if (par && !gl.getProgramParameter(p, par.COMPLETION_STATUS_KHR)) return false;
@@ -153,12 +154,9 @@ void main(){
         u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const nm = gl.getActiveUniform(p, i).name.replace('[0]', ''); u[nm] = gl.getUniformLocation(p, nm); } return true;
       },
       size(w, h) { W = w; H = h; },
-      pace(now) { // slower chip, fewer pixels
-        const d = now - prev; prev = now; if (d > 250 || d <= 0) return;
-        if (d > 23) { slow += d > 45 ? 3 : 1; quick = 0; } else { quick++; slow = Math.max(0, slow - .34); }
-        if (slow > 12 && q > .4) { slow = 0; q *= .82; } else if (quick > 500 && q < 1) { q = Math.min(1, q * 1.1); quick = 0; }
-      },
+      pace(now) { if (pace.step(now) || window.Pace.weak) bad = true; }, // slower chip, fewer pixels; if even that is too much, the still picture
       draw(stages) { // name, t, clock: which act and how far. x, y, w, h: its part of the canvas. cx, cy: its middle, k: pixels to a unit. run: pixels the spark covers in GAP
+        const q = pace.q;
         const r = Math.min(devicePixelRatio || 1, 1.6) * q, w = Math.max(2, Math.round(W * r)), h = Math.max(2, Math.round(H * r)), f = w / W;
         if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
         gl.useProgram(p); gl.enable(gl.SCISSOR_TEST);

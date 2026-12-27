@@ -188,9 +188,9 @@ void main(){
       };
       write(); document.fonts.load('100px "Hedvig Letters Serif"', say).then(write, () => {});
     }
-    let u = null, bad = false, q = 1, slow = 0, quick = 0, prev = 0, W = 0, H = 0;
+    let u = null, bad = false, W = 0, H = 0; const pace = window.Pace();
     return {
-      on, get bad() { return bad; }, get quality() { return q; },
+      on, get bad() { return bad; }, get quality() { return pace.q; },
       picture(i, img) { gl.activeTexture(gl.TEXTURE1); gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, 800, 500, 1, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); on[i] = 1; },
       ready() {
         if (u) return true; if (bad) return false;
@@ -199,12 +199,9 @@ void main(){
         u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const nm = gl.getActiveUniform(p, i).name.replace('[0]', ''); u[nm] = gl.getUniformLocation(p, nm); } return true;
       },
       size() { W = canvas.clientWidth; H = canvas.clientHeight; },
-      pace(now) { // slower chip, fewer pixels
-        const d = now - prev; prev = now; if (d > 250 || d <= 0) return;
-        if (d > 23) { slow += d > 45 ? 3 : 1; quick = 0; } else { quick++; slow = Math.max(0, slow - .34); }
-        if (slow > 12 && q > .4) { slow = 0; q *= .82; } else if (quick > 500 && q < 1) { q = Math.min(1, q * 1.1); quick = 0; }
-      },
+      pace(now) { if (pace.step(now) || window.Pace.weak) bad = true; }, // slower chip, fewer pixels; if even that is too much, the still picture
       draw(s) { // yaw, tilt: how it is turned. sweep: where the travelling light is
+        const q = pace.q;
         const r = Math.min(devicePixelRatio || 1, hall ? 1.6 : 2) * q, w = Math.max(2, Math.round(W * r)), h = Math.max(2, Math.round(H * r)), k = w / W;
         if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
         const cy = Math.cos(s.yaw), sy = Math.sin(s.yaw), cx = Math.cos(s.tilt), sx = Math.sin(s.tilt), K = hall ? s.k * k : w / (s.wide || 2.5);
