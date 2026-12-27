@@ -6,12 +6,12 @@
   const hero = $('.hero'), bar = $('.bar');
 
   /* ================= Header ================= */
-  // It takes the tone of whatever is under it: clear over the hall, the pinned portfolio and the journey, dark or light elsewhere
+  // It takes the tone of whatever is under it: clear over the first screen and the journey, dark or light elsewhere
   const parts = $$('main > section, .end');
   let foot = null; // the part at the bottom edge
   function tone() {
     const y = bar.offsetHeight + 1, under = parts.filter(s => s.getBoundingClientRect().top <= y).pop() || hero;
-    const clear = under === hero || under.matches('.pin, .ride'), dark = under.classList.contains('dark');
+    const clear = under === hero || under.matches('.ride'), dark = under.classList.contains('dark');
     bar.classList.toggle('past', !clear && !dark); bar.classList.toggle('over', !clear && dark);
     // An iPhone paints the strip behind its address bar in the colour of the page itself, so that follows too
     const low = parts.filter(s => s.getBoundingClientRect().top < innerHeight - 2).pop() || hero;
@@ -35,6 +35,48 @@
   addEventListener('scroll', () => { if (Math.abs(scrollY - from) > 60) show(false); }, { passive: true });
   addEventListener('scroll', tone, { passive: true }); addEventListener('resize', tone); tone();
 
+  /* ================= My Portfolio: one project at a time ================= */
+  const work = $('#work'), list = $('.cases', work), cases = $$('.case', work);
+  if (cases.length > 1) {
+    const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#${k}"/></svg>`, make = (tag, o) => Object.assign(document.createElement(tag), o);
+    const index = make('div', { className: 'index' }), pager = make('div', { className: 'pager' }), count = make('span', {}); index.setAttribute('role', 'tablist'); index.setAttribute('aria-label', 'Projects');
+    let on = -1;
+    const tabs = cases.map((c, i) => {
+      const k = c.dataset.key, b = make('button', { type: 'button', id: 'tab-' + k, textContent: $('h3', c).textContent }); b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', c.id = 'case-' + k);
+      c.setAttribute('role', 'tabpanel'); c.setAttribute('aria-labelledby', b.id); b.addEventListener('click', () => open(i)); index.append(b); return b;
+    });
+    const step = d => open((on + d + cases.length) % cases.length, d);
+    [['Previous project', 'i-prev', -1], ['Next project', 'i-next', 1]].forEach(([t, k, d]) => { const b = make('button', { type: 'button', innerHTML: icon(k) }); b.setAttribute('aria-label', t); b.addEventListener('click', () => step(d)); pager.append(b); });
+    pager.firstChild.after(count);
+    function open(i, way = i - on) {
+      if (i === on) return; const first = on < 0; on = i; const c = cases[i], look = getComputedStyle(c);
+      cases.forEach((o, k) => o.classList.toggle('now', k === i)); tabs.forEach((b, k) => { b.setAttribute('aria-selected', k === i); b.tabIndex = k === i ? 0 : -1; });
+      c.style.setProperty('--from', way < 0 ? '-40px' : '40px'); c.style.setProperty('--turn', way < 0 ? -1 : 1); count.textContent = `${i + 1} of ${cases.length}`;
+      ['--tone', '--lamp'].forEach(k => work.style.setProperty(k, look.getPropertyValue(k)));
+      if (!first) { const b = tabs[i]; index.scrollTo({ left: b.offsetLeft - (index.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); }
+      work.dispatchEvent(new CustomEvent('project', { detail: i }));
+    }
+    index.addEventListener('keydown', e => {
+      const to = { ArrowRight: on + 1, ArrowLeft: on - 1, Home: 0, End: cases.length - 1 }[e.key]; if (to === undefined) return;
+      e.preventDefault(); const i = (to + cases.length) % cases.length; open(i, e.key === 'ArrowLeft' ? -1 : 1); tabs[i].focus({ preventScroll: true });
+    });
+    let x = 0, y = 0; // a swipe across the pictures
+    list.addEventListener('touchstart', e => { x = e.touches[0].clientX; y = e.touches[0].clientY; }, { passive: true });
+    list.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.6) step(dx < 0 ? 1 : -1); }, { passive: true });
+    $('.stage-top', work).append(index, pager); list.classList.add('tabbed'); open(0);
+  }
+
+  /* ================= Before and after ================= */
+  const pics = $('.ba-pics'), line = $('input', pics), drag = () => pics.parentNode.style.setProperty('--x', line.value + '%');
+  line.addEventListener('input', drag); drag();
+
+  /* ================= The story behind the button ================= */
+  const story = $('#story'), read = $('#read-story'); read.setAttribute('role', 'button'); read.setAttribute('aria-controls', 'story'); read.setAttribute('aria-expanded', 'false');
+  const unfold = on => { story.open = on; read.setAttribute('aria-expanded', on); read.textContent = on ? 'Close my story' : 'Read my story and credentials'; };
+  const toggle = e => { e.preventDefault(); unfold(!story.open); if (story.open) story.scrollIntoView({ block: innerWidth > 820 ? 'nearest' : 'start' }); };
+  read.addEventListener('click', toggle); read.addEventListener('keydown', e => { if (e.key === ' ') toggle(e); });
+  if (location.hash === '#story') unfold(true);
+
   /* ================= Start your project ================= */
   const form = $('#form'), note = $('#form-note'), MAIL = 'mokua.vinny@gmail.com', WA = '254724093238';
   const field = { name: $('#f-name'), email: $('#f-email'), message: $('#f-msg') };
@@ -53,21 +95,29 @@
     email: v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : 'Check your email address, so my reply reaches you.',
     message: v => v ? '' : 'Write a line or two about what you need.'
   };
-  // One question at a time. Without this script they simply follow each other. brief.js listens to "brief" and packs the parcel
-  const asks = $$('.ask', form), next = $('.next', form), back = $('.back', form), send = $('.send', form), tell = type => form.dispatchEvent(new CustomEvent('brief', { detail: type }));
+  // One question at a time. Without this script they simply follow each other. Every step tells the brief beside it what to show
+  const asks = $$('.ask', form), next = $('.next', form), back = $('.back', form), send = $('.send', form), tell = type => fill(type);
   let at = 0;
-  const parcel = $('.parcel'), single = () => form.offsetTop >= parcel.offsetTop + parcel.offsetHeight - 4, above = (quick, el = asks[at]) => { // brings the parcel, or where it stands beside the question the question, under the header
-    const one = single(), y = (one ? parcel : el).getBoundingClientRect().top - bar.offsetHeight - (one ? 0 : 20);
+  // The brief beside the form: what is ticked, who it is from, and the message
+  function fill(type) {
+    const on = $$('input[name=about]:checked', form).map(i => i.value), who = field.name.value.trim();
+    if (type === 'sent') { brief.classList.replace('sending', 'sent'); return; } // it keeps what it says
+    $$('.needs [data-for]', brief).forEach(li => li.classList.toggle('on', on.includes(li.dataset.for)));
+    $('.who', brief).textContent = who || 'You'; $('.words', brief).textContent = field.message.value.trim();
+    brief.classList.toggle('sending', type === 'sending'); brief.classList.remove('sent');
+  }
+  form.addEventListener('input', () => fill()); form.addEventListener('change', () => fill());
+  const brief = $('.brief'), single = () => form.offsetTop >= brief.offsetTop + brief.offsetHeight - 4, above = (quick, el = asks[at]) => { // brings the question under the header; the brief itself, when it is being sent
+    const one = el === brief && single(), y = (el === brief && !one ? asks[at] : el).getBoundingClientRect().top - bar.offsetHeight - 20;
     if (one || y < 0 || y > innerHeight * .6) scrollBy({ top: y, behavior: quick ? 'instant' : 'auto' });
   };
   function ask(i, focus) {
-    const held = single() && Math.abs(parcel.getBoundingClientRect().top - bar.offsetHeight) < 2; // it was standing under the header: leave it there
-    form.style.setProperty('--from', i < at ? '-40px' : '40px'); at = i; form.dataset.at = i; parcel.classList.toggle('stay', !i);
+    form.style.setProperty('--from', i < at ? '-40px' : '40px'); at = i;
     asks.forEach((a, k) => { a.classList.toggle('now', k === i); $$('.count i', form)[k].classList.toggle('on', k <= i); });
     back.hidden = !i; next.hidden = i === asks.length - 1; send.hidden = !next.hidden; note.textContent = ''; tell('step');
     // On a phone the keyboard stays away until a field is tapped
     if (focus) ((matchMedia('(pointer: fine)').matches && $('textarea, input:not([type=checkbox])', asks[i])) || $('legend', asks[i])).focus({ preventScroll: true });
-    if (focus) above(held);
+    if (focus) above();
   }
   asks.forEach((a, i) => { const s = document.createElement('span'); s.className = 'heard'; s.textContent = `Question ${i + 1} of ${asks.length}: `; $('legend', a).prepend(s); });
   function check(keys) { // the first thing missing, or nothing
@@ -89,7 +139,7 @@
     if (at < asks.length - 1) { onward(); return; } // Enter, in a question that is not the last
     if (!check(['message', 'name', 'email'])) return;
     send.disabled = back.disabled = true; send.textContent = 'Sending'; note.textContent = ''; tell('sending');
-    if (matchMedia('(pointer: coarse)').matches) document.activeElement.blur(); above(); // the keyboard goes, the parcel is seen leaving
+    if (matchMedia('(pointer: coarse)').matches) document.activeElement.blur(); above(false, brief); // the keyboard goes, the brief is seen leaving
     const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 15000);
     try {
       const data = Object.fromEntries(new FormData(form)); data.about = about() || 'Not said'; data.budget = data.budget.trim() || 'Not said';
@@ -121,7 +171,8 @@
   function tickClock() {
     const now = new Date(), at = o => new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Nairobi', ...o }).format(now);
     const h = +at({ hour: '2-digit', hourCycle: 'h23' });
-    clock.textContent = `It’s ${at({ hour: 'numeric', minute: '2-digit', hour12: true })} in Nairobi. ` + (h >= 8 && h < 21 ? 'Good time to call.' : 'It’s late here, so a message works better.') + overlap;
+    const open = h >= 8 && h < 21; $$('.call .now').forEach(e => { e.hidden = !open; }); // “Call me now” only while it is daytime here
+    clock.textContent = `It’s ${at({ hour: 'numeric', minute: '2-digit', hour12: true })} in Nairobi. ` + (open ? 'Good time to call.' : 'It’s late here, so a message works better.') + overlap;
   }
   tickClock(); setInterval(tickClock, 20000);
 })();
