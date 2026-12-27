@@ -1,5 +1,5 @@
 /* From first call to launch: seven steel things on one polished floor, and a line of light that runs past them all.
-   The camera travels along it as the page is scrolled. Worked out live on the graphics chip: no models, no video, no libraries.
+   The camera travels along it by itself, or to the step you choose. Worked out live on the graphics chip: no models, no video, no libraries.
    motion.js fetches this file when the section is near. */
 (function () {
   'use strict';
@@ -222,39 +222,42 @@ void main(){
   /* ================= On the page ================= */
   const $ = s => document.querySelector(s), box = $('#process'), stage = $('.trip-stage'), canvas = $('#trip'); if (!box || !box.classList.contains('ride')) return;
   const trip = window.Trip(canvas), li = [...document.querySelectorAll('.steps li')], END = 6.8;
-  const off = () => { canvas.remove(); if (rail) rail.remove(); box.classList.remove('ride'); li.forEach(l => l.classList.remove('now', 'gone')); };
-  let rail = null, lost = false; if (!trip) { off(); return; }
+  const off = () => { canvas.remove(); if (rail) rail.remove(); if (key) key.remove(); box.classList.remove('ride'); stage.classList.remove('lit'); li.forEach(l => l.classList.remove('now', 'gone')); };
+  let rail = null, key = null, lost = false; if (!trip) { off(); return; }
   canvas.addEventListener('webglcontextlost', () => { lost = true; off(); });
   const css = getComputedStyle(document.documentElement), colour = k => { const h = css.getPropertyValue(k).trim(); return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255); };
   const LOOK = { page: colour('--deep'), pool: colour('--pool') }, mouse = { x: 0, y: 0 };
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mouse.x = e.clientX / innerWidth - .5; mouse.y = e.clientY / innerHeight - .5; } }, { passive: true });
 
-  // The seven stops, to jump between
-  rail = document.createElement('nav'); rail.className = 'stops'; rail.setAttribute('aria-label', 'Steps');
-  const length = () => box.offsetHeight - stage.offsetHeight, top = () => box.getBoundingClientRect().top;
-  const stops = ['Call', 'Talk', 'Agree', 'Sign', 'Design', 'Ship', 'Launch'].map((name, i) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<span>${name}</span>`; b.addEventListener('click', () => scrollTo({ top: scrollY + top() + length() * (i + (i ? .16 : 0)) / END, behavior: 'smooth' })); rail.append(b); return b; });
-  stage.append(rail);
-
-  let place = {}, near = false, running = false, at = 0, now = -1, yaw = 0, ex = 0, ey = 0, born = 0, skipped = 0;
+  // The seven stops, to go to, and a button to stop and start it
+  const make = (tag, o) => Object.assign(document.createElement(tag), o), name = i => li[i].querySelector('h3').textContent.replace('.', '');
+  rail = make('nav', { className: 'stops' }); rail.setAttribute('aria-label', 'Steps');
+  const stops = li.map((l, i) => { const b = make('button', { type: 'button' }); b.setAttribute('aria-label', `Step ${i + 1}: ${name(i)}`); b.addEventListener('click', () => { chosen = i; play(false); wake(); }); rail.append(b); return b; });
+  key = make('button', { type: 'button', className: 'play' }); stage.append(rail, key);
+  const STAY = [.04, 1.4, 2.4, 3.4, 4.4, 5.4, END]; // where the camera rests when a step is chosen
+  let place = {}, near = false, seen = false, running = false, going = true, chosen = -1, at = 0, last = 0, now = -1, yaw = 0, ex = 0, ey = 0, born = 0, skipped = 0;
+  function play(on) { going = on; if (on) { chosen = -1; if (at >= END) at = 0; } key.textContent = on ? 'Pause' : chosen < 0 && at >= END ? 'Play again' : 'Play'; }
+  key.addEventListener('click', () => { play(!going); wake(); }); play(true);
   function measure() {
-    trip.size(); const w = stage.clientWidth, h = stage.clientHeight, head = $('.trip-stage h2').getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
-    const text = stage.querySelector('.steps').getBoundingClientRect().top - stage.getBoundingClientRect().top;
-    if (w > 820) place = { x: w * .665, y: h * .5, k: Math.min(w * .27, h * .44) };
-    else { const room = text - head; place = { x: w / 2, y: head + room * .5, k: Math.min(w * .56, room * .66), low: (h - text) / h * 1.45 }; }
+    trip.size(); const box = stage.getBoundingClientRect(), w = box.width, h = box.height, head = stage.querySelector('h2').getBoundingClientRect().bottom - box.top;
+    const steps = stage.querySelector('.steps').getBoundingClientRect(), text = steps.top - box.top, room = text - head;
+    place = { x: w / 2, y: head + room * .42, k: Math.min(w * .5, room * .53), // the line of light stays above the words
+      low: (h - text) / h * 1.3 }; rail.style.setProperty('--tall', steps.height + 'px');
   }
-  const wake = () => { if (!running && !lost && !trip.bad) { running = true; requestAnimationFrame(frame); } };
+  const wake = () => { if (!running && !lost && !trip.bad) { running = true; last = 0; requestAnimationFrame(frame); } };
   function frame(ms) {
     if (!near || lost) { running = false; return; } if (trip.bad) { running = false; off(); return; }
-    requestAnimationFrame(frame);
-    const want = clamp(-top() / length(), 0, 1) * END; at = Math.abs(want - at) > 1.5 ? want : lerp(at, want, .12); if (Math.abs(want - at) < .0004) at = want;
-    const i = Math.min(6, Math.floor(at)), here = i < 6 && at - i > .62 ? i + 1 : i;
+    requestAnimationFrame(frame); const dt = last ? Math.min(.1, (ms - last) / 1000) : 0; last = ms;
+    if (chosen >= 0) { const far = STAY[chosen] - at; at = Math.abs(far) < .002 ? STAY[chosen] : at + far * Math.min(1, dt * 2.4); }
+    else if (going && seen && born) { at = Math.min(END, at + dt * .3); if (at >= END) play(false); } // about three seconds for each step
+    const i = Math.min(6, Math.floor(at)), here = chosen >= 0 ? chosen : i < 6 && at - i > .62 ? i + 1 : i;
     if (here !== now) { now = here; li.forEach((l, k) => { l.classList.toggle('now', k === now); l.classList.toggle('gone', k < now); if (k === now) stops[k].setAttribute('aria-current', 'step'); else stops[k].removeAttribute('aria-current'); }); }
-    stops.forEach((b, k) => b.style.setProperty('--p', clamp(at - k + (k ? .28 : 1)).toFixed(3)));
-    if (!trip.ready()) return; trip.pace(ms); /* too slow: fewer pictures. Taking it away mid-journey would move the page */ if (window.Pace.weak && ++skipped % 3) return; if (!born) { born = ms; measure(); canvas.classList.add('on'); }
+    stops.forEach((b, k) => b.style.setProperty('--p', chosen >= 0 ? +(k <= now) : clamp(at - k + .38).toFixed(3)));
+    if (!trip.ready()) return; trip.pace(ms); /* too slow: fewer pictures. Taking it away in the middle would move the page */ if (window.Pace.weak && ++skipped % 3) return; if (!born) { born = ms; measure(); stage.classList.add('lit'); }
     const t = ms / 1000, age = (ms - born) / 1000, idle = Math.sin(t * .5) * .1;
     yaw = lerp(yaw, mouse.x * .7, .05); ex = lerp(ex, mouse.x * .7, .05); ey = lerp(ey, mouse.y * .35, .05);
     trip.draw({ ...LOOK, ...place, at, t, yaw: yaw + idle, sweep: .1 + yaw * 1.7 + Math.sin(t * .4) * .6, ex, ey, glow: ease(clamp(age / 1.1)), ring: Math.max(0, Math.sin(t * 1.9)) > .25 ? 1 : 0 });
   }
   addEventListener('resize', measure); measure(); document.fonts.ready.then(measure);
-  new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) wake(); }).observe(stage);
+  new IntersectionObserver(es => { const e = es.pop(); near = e.isIntersecting; seen = e.intersectionRatio > .45; if (near) wake(); }, { threshold: [0, .45, .5] }).observe(stage);
 })();

@@ -20,7 +20,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="https://fonts.gstatic.com/s/hedviglettersserif/v7/OD5cuN2I2mekHmyoU1Kj2AXOd5_7v7gIDn_wghc3fdc5.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hedvig+Letters+Serif:opsz@12..24&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hedvig+Letters+Serif:opsz@12..24&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hedvig+Letters+Serif:opsz@12..24&display=swap"></noscript>
 <link rel="stylesheet" href="assets/css/site.css">
 <script>
 (function (c) { // things only wait to be revealed when they can be: movement is wanted, and motion.js arrives
@@ -124,7 +125,7 @@
     <summary>My story and credentials</summary>
     <div class="tale">
       <p>I didn’t start in tech. I served customers at a bank counter, studied industrial chemistry, wrote for software companies, tutored, and kept the records at a meat company. Then I started building websites for places like those.</p>
-      <p>What drives me is simple: <b>healing the world, one code at a time.</b> A booking lost in a chat, a shop nobody can find. Small things like these hurt a business every day, and code can cure them.</p>
+      <p>Small things cost a business money every day: <b>a booking lost in a chat, a shop nobody can find.</b> Those are the problems I build for.</p>
     </div>
     <ul class="jobs">
       <li><h3>Independent web developer and UI/UX designer</h3><p class="at"><span>Self-employed</span> <span>Nairobi and remote</span></p><p>Royal Home School, Elite Butchery, Elite Tours and NyumbaSync: designed, built, launched and live today.</p></li>
@@ -147,10 +148,10 @@
     </div>
   </details>
   <dl class="proof">
-    <div><dt>4 sites</dt><dd>designed, built and live today</dd></div>
+    <div><dt>4 sites</dt><dd>designed, built and live today. <a href="#work">See them</a></dd></div>
+    <div><dt>Under 2.5 s</dt><dd>typical time for each site to appear on a mobile connection</dd></div>
     <div><dt>About 35%</dt><dd>faster pages at Nyacheki Suppliers</dd></div>
-    <div><dt>5+ time zones</dt><dd>worked across remotely since 2020</dd></div>
-    <div><dt>Nairobi</dt><dd>in person here, on video abroad</dd></div>
+    <div><dt>Over 70%</dt><dd>of the critical code there under automatic tests</dd></div>
   </dl>
 </section>
 
@@ -179,14 +180,27 @@
   </ul>
   <p class="terms"><b>One fixed price, in writing, before any work starts.</b> Pay in shillings, dollars, euros or pounds.</p>
   <figure class="ba">
-    <figcaption><h3>Before and after</h3><p>This website: the version I started with, and the one you are on now. <span class="drag">Drag the line.</span></p></figcaption>
+    <figcaption>
+      <h3>Before and after</h3>
+      <p>I revamped this website too. <span class="drag">Drag the line.</span></p>
+      <table>
+        <thead><tr><td></td><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">The headline says</th><td>My name</td><td>What you get</td></tr>
+          <tr><th scope="row">“Book a call” is</th><td>31 screens down</td><td>On the first screen</td></tr>
+          <tr><th scope="row">Length on a phone</th><td>32 screens</td><td>11 screens</td></tr>
+        </tbody>
+      </table>
+    </figcaption>
+    <div>
+    <p class="ends" aria-hidden="true"><b>Before</b> <b>After</b></p>
     <div class="ba-pics">
       <picture class="was"><source media="(max-width: 639px)" srcset="assets/img/before-m.webp" width="780" height="1200"><img src="assets/img/before.webp" width="1440" height="796" loading="lazy" alt="Before: a flat blue page with a very large name and no clear offer."></picture>
-      <picture class="is"><source media="(max-width: 639px)" srcset="assets/img/after-m.webp" width="780" height="1200"><img src="assets/img/after.webp" width="1440" height="796" loading="lazy" alt="After: a deep navy scene with the headline Websites that win clients and one clear button."></picture>
+      <picture class="is"><source media="(max-width: 639px)" srcset="assets/img/after-m.webp" width="780" height="1200"><img src="assets/img/after.webp" width="1440" height="796" loading="lazy" alt="After: the headline Websites that win clients, with a clear button to book a call."></picture>
       <i class="line-x" aria-hidden="true"></i>
       <input type="range" min="0" max="100" value="50" aria-label="Move the line between the before and after pictures">
     </div>
-    <p class="ends" aria-hidden="true"><b>Before</b> <b>After</b></p>
+    </div>
   </figure>
 </section>
 
@@ -205,6 +219,7 @@
           <li><b>Problem</b> <span>Parents compare several tuition centres before they call one.</span></li>
           <li><b>Solution</b> <span>A WordPress site that opens on exam boards, courses and the next intake.</span></li>
           <li><b>Result</b> <span>A free assessment is one tap away, day or night, for all four programmes.</span></li>
+          <li><b>Speed</b> <span>On screen in about 1.9 seconds on a mobile connection.</span></li>
         </ul>
         <a class="btn btn-line" href="https://royalhomeschool.co.ke/" target="_blank" rel="noopener">Visit royalhomeschool.co.ke</a>
       </div>
@@ -221,6 +236,7 @@
           <li><b>Problem</b> <span>Meat sells by weight, and the prices keep changing.</span></li>
           <li><b>Solution</b> <span>A JavaScript and Supabase shop: set the weight, watch the price, check out on WhatsApp.</span></li>
           <li><b>Result</b> <span>20 cuts on sale online. The owner changes prices from a phone, with no developer.</span></li>
+          <li><b>Speed</b> <span>On screen in about 1.4 seconds on a mobile connection.</span></li>
         </ul>
         <a class="btn btn-line" href="https://elitebutchery.co.ke/" target="_blank" rel="noopener">Visit elitebutchery.co.ke</a>
       </div>
@@ -237,6 +253,7 @@
           <li><b>Problem</b> <span>Travellers want a price before they send a message.</span></li>
           <li><b>Solution</b> <span>A trip builder in JavaScript and Node.js that draws the route and adds up the cost.</span></li>
           <li><b>Result</b> <span>10 trips and transfers priced live, in shillings or dollars, and sent over ready to quote.</span></li>
+          <li><b>Speed</b> <span>On screen in about 0.7 seconds on a mobile connection.</span></li>
         </ul>
         <a class="btn btn-line" href="https://elitetours.co.ke/" target="_blank" rel="noopener">Visit elitetours.co.ke</a>
       </div>
@@ -253,6 +270,7 @@
           <li><b>Problem</b> <span>Rent, repairs and leases get lost between notebooks and chats.</span></li>
           <li><b>Solution</b> <span>A React, Node.js and MongoDB app with its own view for each kind of user.</span></li>
           <li><b>Result</b> <span>Landlords, tenants, agents and vendors in one system. Invoices go out and reports fill in by themselves.</span></li>
+          <li><b>Speed</b> <span>On screen in about 2.3 seconds on a mobile connection.</span></li>
         </ul>
         <a class="btn btn-line" href="https://nyumbasync.co.ke/" target="_blank" rel="noopener">Visit nyumbasync.co.ke</a>
       </div>
@@ -323,6 +341,22 @@
   </form>
 </section>
 
+<section id="process" class="process dark">
+  <div class="trip-stage">
+    <canvas id="trip" aria-hidden="true"></canvas>
+    <h2>From first call to launch</h2>
+    <ol class="steps">
+      <li><img class="still" src="assets/img/step-1.webp" width="720" height="560" loading="lazy" alt=""><h3>You call.</h3><p>Or send a message. Tell me what is slowing your business down.</p></li>
+      <li><img class="still" src="assets/img/step-2.webp" width="720" height="560" loading="lazy" alt=""><h3>We talk.</h3><p>I listen first, then tell you what it takes.</p></li>
+      <li><img class="still" src="assets/img/step-3.webp" width="720" height="560" loading="lazy" alt=""><h3>We agree.</h3><p>On what I build, by when, and for how much.</p></li>
+      <li><img class="still" src="assets/img/step-4.webp" width="720" height="560" loading="lazy" alt=""><h3>We sign.</h3><p>I draft a short agreement, so nothing is left to memory.</p></li>
+      <li><img class="still" src="assets/img/step-5.webp" width="720" height="560" loading="lazy" alt=""><h3>I design.</h3><p>You click through it and change what you like.</p></li>
+      <li><img class="still" src="assets/img/step-6.webp" width="720" height="560" loading="lazy" alt=""><h3>I ship.</h3><p>Built, then tested on phones and computers.</p></li>
+      <li><img class="still" src="assets/img/step-7.webp" width="720" height="560" loading="lazy" alt=""><h3>You launch.</h3><p>It goes live, and I am still a call away.</p></li>
+    </ol>
+  </div>
+</section>
+
 <section class="values" aria-labelledby="values-title">
   <h2 id="values-title">My Values</h2>
   <ul class="vals">
@@ -359,22 +393,6 @@
         <a class="need" href="#start" data-need="A job or contract role">Offer a role or contract</a>
       </div>
     </div>
-  </div>
-</section>
-
-<section id="process" class="process dark">
-  <div class="trip-stage">
-    <canvas id="trip" aria-hidden="true"></canvas>
-    <h2>From first call to launch</h2>
-    <ol class="steps">
-      <li><img class="still" src="assets/img/step-1.webp" width="720" height="560" loading="lazy" alt=""><h3>You call.</h3><p>Or send a message. Tell me what is slowing your business down.</p></li>
-      <li><img class="still" src="assets/img/step-2.webp" width="720" height="560" loading="lazy" alt=""><h3>We talk.</h3><p>I listen first, then tell you what it takes.</p></li>
-      <li><img class="still" src="assets/img/step-3.webp" width="720" height="560" loading="lazy" alt=""><h3>We agree.</h3><p>On what I build, by when, and for how much.</p></li>
-      <li><img class="still" src="assets/img/step-4.webp" width="720" height="560" loading="lazy" alt=""><h3>We sign.</h3><p>I draft a short agreement, so nothing is left to memory.</p></li>
-      <li><img class="still" src="assets/img/step-5.webp" width="720" height="560" loading="lazy" alt=""><h3>I design.</h3><p>You click through it and change what you like.</p></li>
-      <li><img class="still" src="assets/img/step-6.webp" width="720" height="560" loading="lazy" alt=""><h3>I ship.</h3><p>Built, then tested on phones and computers.</p></li>
-      <li><img class="still" src="assets/img/step-7.webp" width="720" height="560" loading="lazy" alt=""><h3>You launch.</h3><p>It goes live, and I am still a call away.</p></li>
-    </ol>
   </div>
 </section>
 

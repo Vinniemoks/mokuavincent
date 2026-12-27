@@ -6,12 +6,12 @@
   const hero = $('.hero'), bar = $('.bar');
 
   /* ================= Header ================= */
-  // It takes the tone of whatever is under it: clear over the first screen and the journey, dark or light elsewhere
+  // It takes the tone of whatever is under it: clear over the first screen, dark or light elsewhere
   const parts = $$('main > section, .end');
   let foot = null; // the part at the bottom edge
   function tone() {
     const y = bar.offsetHeight + 1, under = parts.filter(s => s.getBoundingClientRect().top <= y).pop() || hero;
-    const clear = under === hero || under.matches('.ride'), dark = under.classList.contains('dark');
+    const clear = under === hero, dark = under.classList.contains('dark');
     bar.classList.toggle('past', !clear && !dark); bar.classList.toggle('over', !clear && dark);
     // An iPhone paints the strip behind its address bar in the colour of the page itself, so that follows too
     const low = parts.filter(s => s.getBoundingClientRect().top < innerHeight - 2).pop() || hero;

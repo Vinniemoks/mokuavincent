@@ -30,8 +30,10 @@ in vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
   /* ================= The steel, shared by both pictures ================= */
   const HEAD = `#version 300 es
 precision highp float;precision highp sampler2DArray;out vec4 frag;
-uniform vec2 uRes;uniform float uK,uSweep,uAlpha,uCard,uLean;uniform mat3 uM;uniform sampler2D uD;uniform int uN;
-const vec2 HALF=vec2(${HX.toFixed(2)},${HY.toFixed(2)});const float CAM=5.,H=.115,C=.024;
+uniform vec2 uRes;uniform float uK,uSweep,uAlpha,uCard,uLean;uniform mat3 uM;uniform vec4 uAt;uniform sampler2D uD;uniform int uN; // uAt: where on the floor the mark stands, and how big it is
+const vec2 HALF=vec2(${HX.toFixed(2)},${HY.toFixed(2)});const float CAM=5.,H=.115,C=.024,FOOT=-.503;
+vec3 to(vec3 p){return uM*((p-uAt.xyz)/uAt.w+vec3(0.,FOOT,0.));}
+vec3 from(vec3 p){return (p*uM-vec3(0.,FOOT,0.))*uAt.w+uAt.xyz;}
 float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float line(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
 float flat2(vec2 p){vec2 uv=p/(2.*HALF)+.5,c=clamp(uv,.003,.997);return texture(uD,c).r+length((uv-c)*2.*HALF);}
@@ -65,10 +67,10 @@ vec3 steel(vec3 p,vec3 rd){
   if(fb>=fa&&fb>=fc){ // brushed across, so what it reflects smears up and down
     float w=line(vec2(p.x*3.,p.y*420.))*.6+line(vec2(p.x*9.+7.,p.y*900.))*.4-.5;
     for(int i=0;i<5;i++){vec3 q=normalize(vec3(0.,(float(i)-2.)*.085+w*.09+uLean,side));col+=room(reflect(rd,q)*uM);}
-    col*=.2*(1.+w*.2);col+=around(p*uM,reflect(rd,normalize(vec3(0.,w*.05,side)))*uM,1.8)*(.62+w*.4);
+    col*=.2*(1.+w*.2);col+=around(from(p),reflect(rd,normalize(vec3(0.,w*.05,side)))*uM,1.8)*(.62+w*.4);
   }else{
     float w=line(vec2(p.z*300.,dot(p.xy,vec2(-gr.y,gr.x))*4.))-.5;vec3 q=reflect(rd,normalize(nr+vec3(0.,0.,w*.05)))*uM;
-    col=room(q)+around(p*uM,q,.8)*1.6;if(fa>fc)col*=.62;
+    col=room(q)+around(from(p),q,.8)*1.6;if(fa>fc)col*=.62;
   }
   return col*mix(vec3(.66,.72,.78),vec3(1.),pow(1.-clamp(-dot(nr,rd),0.,1.),5.));
 }
@@ -97,7 +99,7 @@ void main(){
   const PAIRS = [['7c3aed', 'ff4fa3'], ['0fa97a', '38d3ff'], ['f0305a', 'ff7ab8'], ['2f7bff', '38d3ff'], ['c026d3', '7c3aed'], ['1d4ed8', '8fd2ff']].map(q => q.map(h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255)));
   const vec = c => `vec3(${c.map(v => v.toFixed(3)).join()})`;
   const AMONG = HEAD + `
-uniform vec2 uMid,uGrid;uniform vec3 uEye,uPage,uPool;uniform float uGlow,uBack;uniform sampler2D uT;
+uniform vec2 uMid,uGrid;uniform vec3 uEye,uPage,uPool;uniform float uGlow,uBack,uSide;uniform sampler2D uT;
 const float FLOOR=${FLOOR},Z0=${Z0},R1=${R1};
 vec3 around(vec3 p,vec3 d,float blur){ // the wave as the steel sees it: the part behind it, and as much again behind whoever is looking
   if(d.z>0.){d.z=-d.z;p.z=-p.z;}float t=(Z0-R1-p.z)/min(d.z,-.06),y=p.y+d.y*t,s;
@@ -105,9 +107,9 @@ vec3 around(vec3 p,vec3 d,float blur){ // the wave as the steel sees it: the par
   vec2 q=vec2((p.x+d.x*t)/${CW.toFixed(3)}/uGrid.x+.5,(s/${CH.toFixed(4)}+${FRONT.toFixed(1)})/uGrid.y),e=smoothstep(vec2(-.04),vec2(.08),q)*smoothstep(vec2(1.04),vec2(.92),q);
   vec3 k=textureLod(uT,q,blur).rgb;return (k*mix(k,vec3(1.),min(blur*.4,1.))*2.6+vec3(.008,.02,.045))*e.x*e.y*uGlow;
 }
-float pool(vec2 o){vec2 w=vec2(o.x*.5,(o.y-.18)*.72);return exp(-dot(w,w)*.95);}
+float pool(vec2 o){vec2 w=vec2((o.x-uAt.x*.6)*.5,(o.y-.18)*.72);return exp(-dot(w,w)*.95);}
 vec3 done(vec3 c){ // calm ground for the words, and for the header
-  float low=gl_FragCoord.y/uRes.y;c=mix(uPage*.9,show(c),smoothstep(-.02,.44,low));
+  vec2 v=gl_FragCoord.xy/uRes;float low=v.y;c=mix(uPage*.9,show(c),smoothstep(-.02,.44,low)*mix(1.,mix(.2,1.,smoothstep(.26,.7,v.x+(low-.5)*.22)),uSide));
   return c*mix(1.,.42,smoothstep(.86,1.,low))+(hash(gl_FragCoord.xy)-.5)*.007;
 }
 `;
@@ -170,8 +172,8 @@ void main(){
   vec3 r=reflect(rd,n);c*=mix(.34+1.15*up*shade,.62+.62*up*mix(1.,shade,.6),lit);
   c+=(c*5.+vec3(.05))*glow*(1.-lit)+room(r)*vec3(.6,.8,1.)*(.007+.14*face)*mix(1.,shade,.5);
   if(vS.w<.02&&n.y>.7){ // the floor: the mark stands on it and shows in it
-    vec3 l=uM*vP;vec2 b=max(abs(l.xz)-vec2(.88,H),0.);float near=dot(b,b);
-    if(near<2.2){vec3 q=normalize(vec3(r.x,abs(r.y),r.z)),qo=uM*vP,qd=uM*q;float v=meet(qo,qd,36);if(v>0.){float h=vP.y+q.y*v-FLOOR;c=mix(c,steel(qo+qd*v,qd)*.75,.42*uAlpha*exp(-h*1.9));}}
+    vec3 l=to(vP);vec2 b=max(abs(l.xz)-vec2(.88,H),0.);float near=dot(b,b);
+    if(near<2.2){vec3 q=normalize(vec3(r.x,abs(r.y),r.z)),qo=l,qd=uM*q;float v=meet(qo,qd,36);if(v>0.){float h=vP.y+q.y*v*uAt.w-FLOOR;c=mix(c,steel(qo+qd*v,qd)*.75,.42*uAlpha*exp(-h*1.9));}}
     c*=1.-uAlpha*(.66*exp(-near*46.)+.3*exp(-near*5.));
   }
   if(n.y>.45)c+=around(vP,r,.4)*(.07+.6*face)*(1.-lit); // colour lying on the floor
@@ -182,8 +184,8 @@ void main(){
 }`;
   const MARK_FS = AMONG + `
 vec4 look(vec2 o,out float z){
-  vec3 ro=vec3(uEye.xy,CAM+uEye.z),rd=normalize(vec3(o,0.)-ro);float t=meet(uM*ro,uM*rd,64);if(t<0.){z=1.;return vec4(0.);}
-  float w=ro.z-(ro.z+rd.z*t);z=${DEPTH}*.5+.5;return vec4(show(steel(uM*ro+uM*rd*t,uM*rd)),1.);
+  vec3 ro=vec3(uEye.xy,CAM+uEye.z),rd=normalize(vec3(o,0.)-ro);vec3 qo=to(ro),qd=uM*rd;float t=meet(qo,qd,64);if(t<0.){z=1.;return vec4(0.);}
+  float w=-rd.z*t*uAt.w;z=${DEPTH}*.5+.5;return vec4(show(steel(qo+qd*t,qd)),1.);
 }
 void main(){
   vec2 o=(gl_FragCoord.xy-uMid)/uK;vec4 c=vec4(0.);float z=1.,q;
@@ -193,7 +195,7 @@ void main(){
   const AIR_FS = AMONG + `void main(){float p=pool((gl_FragCoord.xy-uMid)/uK);frag=vec4(done(pow(mix(uPage*.55,uPool*.8,p*p),vec3(2.2))*uGlow),1.);gl_FragDepth=1.;}`;
 
   // Where every page lies, and what each is doing. seen(tile) tells whether it is worth lighting up
-  function pages(cols) {
+  function pages(cols, at) {
     let seed = 7; const rnd = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
     const n = cols * ROWS, fixed = new Float32Array(n * 8), live = new Float32Array(n * 4), map = new Uint8Array(n * 4), list = [], s1 = R1 * A1, y1 = FLOOR + R1 * (1 - Math.cos(A1)), z1 = Z0 - R1 * Math.sin(A1);
     for (let j = 0; j < ROWS; j++) for (let i = 0; i < cols; i++) {
@@ -201,7 +203,7 @@ void main(){
       if (s > s1) { a = A1 + (s - s1) / R2; y = y1 + R2 * (Math.cos(A1) - Math.cos(a)); z = z1 - R2 * (Math.sin(a) - Math.sin(A1)); } else if (s > 0) { a = s / R1; y = FLOOR + R1 * (1 - Math.cos(a)); z = Z0 - R1 * Math.sin(a); }
       const bow = BEND * Math.sin(Math.min(a, 1.5708)); z += bow * x * x; const look = rnd(), k = list.length;
       fixed.set([x, y, z, Math.atan(2 * bow * x), a, i, j, look], k * 8);
-      list.push({ x, y, z, i, j, two: PAIRS[Math.floor(look * 6)], still: a === 0 && (z > 1.05 || (Math.abs(x) < 1.45 && z > -.45)), join: rnd() < .93, lag: rnd() * .2, far: .26 + rnd() ** 2 * .75, turn: 0, tv: 0, lift: 0, lv: 0, hold: 0, star: 0, up: 0, uv: 0, px: 0, py: 0 });
+      list.push({ x, y, z, i, j, two: PAIRS[Math.floor(look * 6)], still: a === 0 && (z > 1.05 || (Math.abs(x - at[0]) < 1.45 * at[1] && z > -.45)), join: rnd() < .93, lag: rnd() * .2, far: .26 + rnd() ** 2 * .75, turn: 0, tv: 0, lift: 0, lv: 0, hold: 0, star: 0, up: 0, uv: 0, px: 0, py: 0 });
     }
     const waves = []; let clock = 0, next = 0, stars = 0;
     return {
@@ -211,7 +213,7 @@ void main(){
       step(dt, view) { // view: the camera in pixels, and where the pointer is
         clock += dt; const roz = 5 + view.eye[2], near = view.reach * view.reach;
         if (clock > next) { // now and then another page decides to stand out
-          next = clock + .03; for (let go = 0; go < 5; go++) { const t = list[Math.floor(rnd() * n)], open = t.px > 0 && t.px < view.w && t.py > view.top + view.k * .09 && t.py < view.foot && (Math.abs(t.px - view.x) > view.k * .98 || Math.abs(t.py - view.y) > view.k * .57);
+          next = clock + .03; for (let go = 0; go < 5; go++) { const t = list[Math.floor(rnd() * n)], open = t.px > 0 && t.px < view.w && t.py > view.top + view.k * .09 && t.py < view.foot && !(t.px < view.words[0] && t.py > view.words[1]) && (Math.abs(t.px - view.mx) > view.k * view.size * .98 || Math.abs(t.py - view.my) > view.k * view.size * .57);
           if (open && !t.still && !t.star && stars < view.stars && !list.some(o => o.star && (t.j < FRONT + 8 ? Math.abs(o.i - t.i) < 2 && Math.abs(o.j - t.j) < 4 : Math.abs(o.i - t.i) + Math.abs(o.j - t.j) < 2))) { t.star = clock + 4 + rnd() * 9; stars++; } }
         }
         list.forEach((t, k) => {
@@ -252,8 +254,8 @@ void main(){
       liveBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, liveBuf); gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 4, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(4, 1);
       map = gl.createTexture();
     }
-    function gather(cols) { // as many columns as this screen is wide
-      crowd = pages(cols); gl.bindBuffer(gl.ARRAY_BUFFER, fixedBuf); gl.bufferData(gl.ARRAY_BUFFER, crowd.fixed, gl.STATIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, liveBuf); gl.bufferData(gl.ARRAY_BUFFER, crowd.live, gl.DYNAMIC_DRAW);
+    function gather(cols, at) { // as many columns as this screen is wide
+      crowd = Object.assign(pages(cols, at), { at: at.join() }); gl.bindBuffer(gl.ARRAY_BUFFER, fixedBuf); gl.bufferData(gl.ARRAY_BUFFER, crowd.fixed, gl.STATIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, liveBuf); gl.bufferData(gl.ARRAY_BUFFER, crowd.live, gl.DYNAMIC_DRAW);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, map); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, cols, ROWS, 0, gl.RGBA, gl.UNSIGNED_BYTE, crowd.map); gl.generateMipmap(gl.TEXTURE_2D); tame(gl.TEXTURE_2D, gl.LINEAR_MIPMAP_LINEAR);
     }
     let known = false, bad = false, W = 0, H = 0; const pace = window.Pace();
@@ -266,7 +268,7 @@ void main(){
         all.forEach(a => { const n = gl.getProgramParameter(a.p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const nm = gl.getActiveUniform(a.p, i).name; a.u[nm] = gl.getUniformLocation(a.p, nm); } }); return known = true;
       },
       size() { W = canvas.clientWidth; H = canvas.clientHeight; },
-      gather(k) { const cols = Math.min(37, Math.ceil(W / k * 1.72 / CW / 2) * 2 + 3); if (!crowd || crowd.cols !== cols) gather(cols); },
+      gather(k, at) { const cols = Math.min(37, Math.ceil(W / k * 1.72 / CW / 2) * 2 + 3); if (!crowd || crowd.cols !== cols || crowd.at !== at.join()) gather(cols, at); },
       pace(now) { if (pace.step(now) || window.Pace.weak) bad = true; }, // slower chip, fewer pixels; if even that is too much, the still picture
       draw(s) { // yaw, tilt: how it is turned. sweep: where the travelling light is
         const q = pace.q;
@@ -274,17 +276,17 @@ void main(){
         if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
         const cy = Math.cos(s.yaw), sy = Math.sin(s.yaw), cx = Math.cos(s.tilt), sx = Math.sin(s.tilt), K = hall ? s.k * k : w / (s.wide || 2.5), mx = hall ? s.x * k : 0, my = hall ? h - s.y * k : 0;
         gl.viewport(0, 0, w, h);
-        const use = a => { const u = a.u; gl.useProgram(a.p); gl.uniform2f(u.uRes, w, h); gl.uniform1f(u.uK, K); gl.uniform1f(u.uSweep, s.sweep); gl.uniform1f(u.uCard, s.card || 1); gl.uniform1f(u.uLean, s.lean || 0); gl.uniform1f(u.uAlpha, s.alpha);
+        const use = a => { const u = a.u; gl.useProgram(a.p); gl.uniform2f(u.uRes, w, h); gl.uniform1f(u.uK, K); gl.uniform1f(u.uSweep, s.sweep); gl.uniform1f(u.uCard, s.card || 1); gl.uniform1f(u.uLean, s.lean || 0); gl.uniform1f(u.uAlpha, s.alpha); gl.uniform4f(u.uAt, s.dx || 0, FLOOR, 0, s.size || 1);
           gl.uniformMatrix3fv(u.uM, false, [cy, 0, sy, sx * sy, cx, -sx * cy, -cx * sy, sx, cx * cy]); // world to object
           gl.uniform1i(u.uD, 0); gl.uniform1i(u.uN, q < .6 ? 1 : w * h < 1.1e6 ? 4 : r > 1.5 || (hall && q < .8) ? 2 : 4);
-          if (hall) { gl.uniform2f(u.uMid, mx, my); gl.uniform2f(u.uGrid, crowd.cols, ROWS); gl.uniform3fv(u.uEye, s.eye); gl.uniform3fv(u.uPage, s.page); gl.uniform3fv(u.uPool, s.pool); gl.uniform1f(u.uGlow, s.glow); gl.uniform1f(u.uBack, s.back || 0); gl.uniform1i(u.uT, 1); }
+          if (hall) { gl.uniform2f(u.uMid, mx, my); gl.uniform2f(u.uGrid, crowd.cols, ROWS); gl.uniform3fv(u.uEye, s.eye); gl.uniform3fv(u.uPage, s.page); gl.uniform3fv(u.uPool, s.pool); gl.uniform1f(u.uGlow, s.glow); gl.uniform1f(u.uBack, s.back || 0); gl.uniform1f(u.uSide, s.side ? 1 : 0); gl.uniform1i(u.uT, 1); }
           else gl.uniform1f(u.uShade, s.shade === undefined ? .5 : s.shade); };
         if (!hall) { use(all[0]); gl.drawArrays(gl.TRIANGLES, 0, 3); return; }
         gl.bindBuffer(gl.ARRAY_BUFFER, liveBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, crowd.live); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, map); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, crowd.cols, ROWS, gl.RGBA, gl.UNSIGNED_BYTE, crowd.map); gl.generateMipmap(gl.TEXTURE_2D);
         gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
         gl.bindVertexArray(flat); use(all[0]); gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.enable(gl.CULL_FACE); gl.bindVertexArray(tiles); use(all[1]); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, crowd.n); gl.disable(gl.CULL_FACE);
-        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.SCISSOR_TEST); gl.scissor(Math.floor(mx - 1.2 * K), Math.floor(my - .74 * K), Math.ceil(2.4 * K), Math.ceil(1.48 * K)); // only where the mark is
+        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.SCISSOR_TEST); const z = s.size || 1, cx0 = mx + (s.dx || 0) * K, cy0 = my + (FLOOR + .503 * z) * K; gl.scissor(Math.max(0, Math.floor(cx0 - 1.3 * z * K)), Math.max(0, Math.floor(cy0 - .8 * z * K)), Math.ceil(2.6 * z * K), Math.ceil(1.6 * z * K)); // only where the mark is
         gl.bindVertexArray(flat); use(all[2]); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND);
       }
     };

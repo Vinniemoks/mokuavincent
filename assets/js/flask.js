@@ -398,6 +398,9 @@ in vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
       yaw: .32 + yaw * .5 + Math.sin(t * .3) * .05, tilt: .15 + tilt * .1
     });
   }
+  // Until someone scrolls, a filled one stands there; then it is poured as it comes into view
+  const wait = shown => { if (born || lost || flask.off) return; if (!flask.ready()) { if (shown) setTimeout(() => wait(!scrollY), 200); return; } place(); flask.draw({ ...LOOK, ...at, t: 3, levels: filled(3), lean: 0, alpha: +shown, stir: 0, ripple: 0, fizz: .55, yaw: .32, tilt: .15 }); };
+  if (!scrollY) { wait(true); addEventListener('scroll', () => wait(false), { passive: true, once: true }); }
   let timer; const later = () => { clearTimeout(timer); timer = setTimeout(place, 100); };
   addEventListener('resize', later); $('.background').addEventListener('toggle', later); place(); document.fonts.ready.then(place);
   new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) wake(); }, { threshold: .15 }).observe(lab);
