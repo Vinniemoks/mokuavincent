@@ -92,7 +92,7 @@ void main(){
 
   /* ================= In the hall ================= */
   const HALL = HEAD + `
-uniform vec2 uMid;uniform vec3 uEye,uPage,uPool;uniform vec3 uPc[4],uPx[4],uPy[4];uniform float uLit[4],uGlow,uFoot;uniform sampler2DArray uS;
+uniform vec2 uMid;uniform vec3 uEye,uPage,uPool;uniform vec3 uPc[4],uPx[4],uPy[4];uniform float uLit[4],uGlow,uFoot,uR,uSpin,uRing;uniform mat3 uT;uniform sampler2DArray uS;uniform sampler2D uW;
 const float FLOOR=-.503;
 // The nearest screen along a ray: its picture, and how much of it this ray sees
 vec4 screens(vec3 o,vec3 d,float blur,float foot,out float far){
@@ -116,18 +116,33 @@ vec3 air(vec3 d,vec2 o){ // a wall of haze with one pool of light in it
   vec2 w=vec2(o.x*.62,(o.y-.12)*.9);vec3 c=mix(uPage,uPool,exp(-dot(w,w)*.95)*uGlow);
   return pow(c,vec3(2.2))*mix(.62,1.,uGlow);
 }
+// The words that go round the mark: a ring of letters with some thickness. side -1 is the half nearest to you, 1 the far half
+vec4 words(vec3 o,vec3 d,float end,float side,out float dark){
+  dark=0.;vec3 p=uT*(o-vec3(0.,.13,0.)),q=uT*d;float a=dot(q.xz,q.xz),b=dot(p.xz,q.xz),h=uR*.19635*.5;vec4 r=vec4(0.);if(uRing<.004)return r;
+  for(int i=0;i<4;i++){
+    float k=side<0.?float(i):float(3-i),R=uR-k*.011,e=b*b-a*(dot(p.xz,p.xz)-R*R);if(e<=0.)continue;
+    float t=(-b+side*sqrt(e))/a;if(t<.05||t>end)continue;vec3 s=p+q*t;float y=s.y/h;if(abs(y)>1.)continue;
+    float face=abs(dot(normalize(s.xz),normalize(q.xz))),lod=max(log2(uFoot*t/(uR*3.14159/float(textureSize(uW,0).x))),0.)+.4*log2(1./max(face,.12));
+    vec2 uv=vec2(atan(s.x,s.z)*.31831+uSpin,.5-y*.5);float m=textureLod(uW,uv,lod).r*smoothstep(.06,.3,face);
+    if(i==0)dark=textureLod(uW,uv,lod+3.6).r*smoothstep(.06,.3,face);
+    vec3 c=i==0?mix(vec3(.62,.84,1.),vec3(1.),smoothstep(-.5,.6,y))*1.25:vec3(.05,.17,.34);
+    r.rgb+=(1.-r.a)*m*c;r.a+=(1.-r.a)*m;
+  }
+  dark*=uRing;return r*uRing;
+}
 vec3 view(vec2 o,bool fine){
   vec3 ro=vec3(uEye.xy,CAM+uEye.z),rd=normalize(vec3(o,0.)-ro);
   float t=meet(uM*ro,uM*rd,64);vec3 back=air(rd,o);
-  if(t>0.)return mix(back,steel(uM*ro+uM*rd*t,uM*rd),uAlpha);
-  float far;vec4 s=screens(ro,rd,1.05,uFoot,far);float fl=rd.y<0.?(FLOOR-ro.y)/rd.y:1e3;vec3 c=back;
-  if(fl<far&&fl<40.){
+  float far;vec4 s=screens(ro,rd,1.05,uFoot,far);float fl=rd.y<0.?(FLOOR-ro.y)/rd.y:1e3,sh;vec3 c=back;
+  if(t>0.)c=mix(back,steel(uM*ro+uM*rd*t,uM*rd),uAlpha);
+  else if(fl<far&&fl<40.){
     vec3 p=ro+rd*fl,up=vec3(rd.x,-rd.y,rd.z);float g=pow(1.-min(abs(rd.y)*2.2,1.),3.),mirror=mix(.16,.62,g);
     vec3 m=vec3(0.);float f2;
     for(int i=0;i<3;i++){vec3 q=normalize(up+vec3(0.,(float(i)-1.)*.012,0.));vec4 k=screens(p,q,2.6,uFoot*2.,f2);m+=mix(back*.55,k.rgb,k.a);}
     m/=3.;
     vec3 qo=uM*p,qd=uM*up;float v=meet(qo,qd,40);
     if(v>0.){float h=(p+up*v).y-FLOOR;m=mix(m,steel(qo+qd*v,qd)*.8,uAlpha*exp(-h*1.5));}
+    for(int i=0;i<2;i++){vec4 z=words(p,up,v>0.?v:1e3,i==0?1.:-1.,sh);m=m*(1.-z.a*.25)+z.rgb*.14;}
     c=back*.36+m*mirror;
     // Light falling from each screen, and the dark under the letters
     for(int i=0;i<4;i++){vec3 z=p-vec3(uPc[i].x,FLOOR,uPc[i].z);c+=pow(textureLod(uS,vec3(.5,.5,float(i)),7.).rgb,vec3(2.2))*uLit[i]*uGlow*.09*exp(-dot(z,z)*.8);}
@@ -135,7 +150,8 @@ vec3 view(vec2 o,bool fine){
     c*=1.-uAlpha*(.62*exp(-dot(b,b)*46.)+.25*exp(-dot(b,b)*6.));
     c=mix(c,back,smoothstep(5.5,17.,fl));
   }else if(s.a>0.){c=mix(back,mix(s.rgb*uGlow,back,1.-exp(-max(far-4.,0.)*.055)),s.a);}
-  return c;
+  float end=t>0.?t:fl;vec4 w=words(ro,rd,end,1.,sh);c=c*(1.-w.a*.75)+w.rgb*.55; // behind the mark, seen from the inside
+  w=words(ro,rd,end,-1.,sh);c*=1.-min(sh*1.5,.72);return c*(1.-w.a)+w.rgb;
 }
 void main(){
   vec2 o=(gl_FragCoord.xy-uMid)/uK;vec3 c=vec3(0.);
@@ -160,6 +176,18 @@ void main(){
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, TW, TH, 0, gl.RED, gl.FLOAT, field()); tame(gl.TEXTURE_2D, gl.LINEAR);
     const on = [0, 0, 0, 0];
     if (hall) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D_ARRAY, gl.createTexture()); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 10, gl.RGBA8, 800, 500, 4); tame(gl.TEXTURE_2D_ARRAY, gl.LINEAR_MIPMAP_LINEAR); }
+    // The words for the ring, once around half of it, so they go round twice. Standing still, they are set smaller so all of them face you
+    if (hall) {
+      const say = 'Healing the world, one code at a time', w = innerWidth <= 820 ? 2048 : 4096, h = w / 16, sheet = document.createElement('canvas'), g = sheet.getContext('2d'), tex = gl.createTexture(), sharp = gl.getExtension('EXT_texture_filter_anisotropic'); sheet.width = w; sheet.height = h;
+      const write = () => {
+        if (gl.isContextLost()) return; const face = n => `${n}px "Hedvig Letters Serif", Georgia, serif`;
+        g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = face(100); const n = Math.min(h * .84, 100 * w * (matchMedia('(prefers-reduced-motion: reduce)').matches ? .62 : .9) / g.measureText(say).width); g.font = face(n); g.fillText(say, w / 2, h * .5 + n * .25);
+        [0, w].forEach(x => { g.beginPath(); g.arc(x, h * .52, h * .07, 0, 7); g.fill(); });
+        gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, sheet); gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); if (sharp) gl.texParameterf(gl.TEXTURE_2D, sharp.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+      };
+      write(); document.fonts.load('100px "Hedvig Letters Serif"', say).then(write, () => {});
+    }
     let u = null, bad = false, q = 1, slow = 0, quick = 0, prev = 0, W = 0, H = 0;
     return {
       on, get bad() { return bad; }, get quality() { return q; },
@@ -186,6 +214,8 @@ void main(){
         if (hall) {
           gl.uniform2f(u.uMid, s.x * k, h - s.y * k); gl.uniform3fv(u.uEye, s.eye); gl.uniform3fv(u.uPage, s.page); gl.uniform3fv(u.uPool, s.pool); gl.uniform1f(u.uGlow, s.glow); gl.uniform1f(u.uFoot, 1 / (K * 5));
           gl.uniform3fv(u.uPc, s.screens.flatMap(a => a.c)); gl.uniform3fv(u.uPx, s.screens.flatMap(a => a.x)); gl.uniform3fv(u.uPy, s.screens.flatMap(a => a.y)); gl.uniform1fv(u.uLit, s.screens.map((a, i) => a.lit * on[i])); gl.uniform1i(u.uS, 1);
+          const ct = Math.cos(s.dip), st = Math.sin(s.dip), c = Math.cos(s.roll), d = Math.sin(s.roll); // the ring dips towards you and leans a little
+          gl.uniformMatrix3fv(u.uT, false, [c, -ct * d, st * d, d, ct * c, -st * c, 0, st, ct]); gl.uniform1i(u.uW, 2); gl.uniform1f(u.uR, s.ring); gl.uniform1f(u.uSpin, s.spin % 1); gl.uniform1f(u.uRing, s.words);
         } else gl.uniform1f(u.uShade, s.shade === undefined ? .5 : s.shade);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       }

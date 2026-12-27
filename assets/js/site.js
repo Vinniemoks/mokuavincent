@@ -6,11 +6,11 @@
   const hero = $('.hero'), bar = $('.bar');
 
   /* ================= Header ================= */
-  // It takes the tone of whatever is under it: clear over the hall and the pinned portfolio, dark or light elsewhere
+  // It takes the tone of whatever is under it: clear over the hall, the pinned portfolio and the journey, dark or light elsewhere
   const parts = $$('main > section, .end');
   function tone() {
     const y = bar.offsetHeight + 1, under = parts.filter(s => s.getBoundingClientRect().top <= y).pop() || hero;
-    const clear = under === hero || under.classList.contains('pin'), dark = under.classList.contains('dark');
+    const clear = under === hero || under.matches('.pin, .ride'), dark = under.classList.contains('dark');
     bar.classList.toggle('past', !clear && !dark); bar.classList.toggle('over', !clear && dark);
   }
   // The menu marks the part of the page you are in

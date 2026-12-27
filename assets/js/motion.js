@@ -10,7 +10,7 @@
   const give = e => { root.classList.remove('motion', 'opening'); console.warn('Movement is off:', e && e.message); };
 
   const rgb = h => [1, 3, 5].map(i => parseInt(h.trim().slice(i, i + 2), 16) / 255), colour = k => rgb(getComputedStyle(root).getPropertyValue(k));
-  const hero = $('.hero'), work = $('#work'), mouse = { x: 0, y: 0 };
+  const hero = $('.hero'), work = $('#work'), next = hero.nextElementSibling, ride = $('#process'), mouse = { x: 0, y: 0 };
   if (moving) addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mouse.x = e.clientX / innerWidth - .5; mouse.y = e.clientY / innerHeight - .5; } }, { passive: true });
 
   /* ================= The hall: the steel mark on a polished floor, between the four live sites ================= */
@@ -21,7 +21,7 @@
   function measure() {
     const w = hero.clientWidth, h = hero.clientHeight, top = $('.bar').offsetHeight, foot = Math.min($('.hero-text').offsetTop, $('.hero-side').offsetTop), room = foot - top, tall = w < h;
     hero.classList.toggle('tight', room < 96); // no room for the mark: the words matter more
-    Object.assign(place, { tall, x: w / 2, y: top + room * (tall ? .56 : .5), k: Math.max(24, tall ? Math.min(w * .46, room * .56) : Math.min(w * .275, room * .72)) });
+    Object.assign(place, { tall, x: w / 2, y: top + room * (tall ? .5 : .46), k: Math.max(24, tall ? Math.min(w * .43, room * .6) : Math.min(w * .275, room * .74)), ring: tall ? 1.02 : 1.3 });
   }
   function hall(early) { // early: the opening is still drawing the mark, and says when to switch the lights on
     const canvas = $('#hall'), scene = window.Steel && window.Steel(canvas, true), poster = () => { canvas.remove(); hero.classList.add('poster'); };
@@ -30,12 +30,12 @@
     ['royal', 'butchery', 'tours', 'nyumba'].forEach((key, i) => { const m = new Image(); m.src = `assets/img/${key}-1-s.webp`; m.decode().then(() => { if (!lost) { scene.picture(i, m); if (!moving) still(); } }).catch(() => {}); });
     const page = colour('--deep'), pool = colour('--pool');
     const shot = o => { const list = place.tall ? TALL : WIDE; scene.draw({ ...place, page, pool, alpha: 1, card: .84, screens: list.map((s, i) => ({ ...s, lit: o.lit(i) * (i === 3 ? .2 : i === 2 ? .27 : .33) })), ...o }); };
-    function still() { if (lost || scene.bad) { if (scene.bad) poster(); return; } if (!scene.ready()) { requestAnimationFrame(still); return; } measure(); scene.size(); shot({ yaw: -.12, tilt: 0, sweep: -.1, lean: .07, glow: 1, eye: [0, 0, 0], lit: () => 1 }); canvas.classList.add('on'); }
+    function still() { if (lost || scene.bad) { if (scene.bad) poster(); return; } if (!scene.ready()) { requestAnimationFrame(still); return; } measure(); scene.size(); shot({ yaw: -.12, tilt: 0, sweep: -.1, lean: .07, glow: 1, eye: [0, 0, 0], lit: () => 1, dip: .25, roll: -.05, spin: .5, words: 1 }); canvas.classList.add('on'); }
     if (!moving) { still(); addEventListener('resize', still); document.fonts.ready.then(still); return null; }
 
     let near = true, running = false, born = 0, held = early, count = 0, busy = 0, yaw = 0, ex = 0, ey = 0, away = 0, px = 0;
     const wake = () => { if (!running && !lost && !scene.bad) { running = true; requestAnimationFrame(frame); } };
-    const covered = () => { const y = work.getBoundingClientRect().top; near = y > 0; away = clamp(1 - y / innerHeight); busy = performance.now(); if (near) wake(); };
+    const covered = () => { const y = next.getBoundingClientRect().top; near = y > 0; away = clamp(1 - y / innerHeight); busy = performance.now(); if (near) wake(); };
     function frame(now) {
       if (!near || lost) { running = false; return; }
       if (scene.bad) { running = false; poster(); return; }
@@ -46,7 +46,7 @@
       if (t > 3 && now - busy > 2500 && ++count & 1) return; // when nobody is moving anything, half the frames are enough
       const idle = clamp((t - .8) / 3), f = .05;
       yaw = lerp(yaw, (mouse.x * .62 + Math.sin(t * .34) * .1) * idle + away * .7, f); ex = lerp(ex, mouse.x * 1.1 + Math.sin(t * .23) * .08 * idle, f); ey = lerp(ey, .02 - mouse.y * .34 + away * .5, f);
-      shot({ yaw, tilt: 0, sweep: lerp(-2.7, .1 + yaw * 1.7 + Math.sin(t * .3) * .3 * idle, come), lean: lerp(.07, -.07, ease(clamp((Math.abs(yaw) - .1) / .25))), glow: lerp(.25, 1, ease(clamp(t / .7))), eye: [ex, Math.max(ey, -.4), lerp(-1.1, 0, come) - away * 1.4], lit: () => ease(clamp(t / .7)) });
+      shot({ yaw, tilt: 0, sweep: lerp(-2.7, .1 + yaw * 1.7 + Math.sin(t * .3) * .3 * idle, come), lean: lerp(.07, -.07, ease(clamp((Math.abs(yaw) - .1) / .25))), glow: lerp(.25, 1, ease(clamp(t / .7))), eye: [ex, Math.max(ey, -.4), lerp(-1.1, 0, come) - away * 1.4], lit: () => ease(clamp(t / .7)), dip: .25 + Math.sin(t * .21) * .035, roll: -.05 + Math.sin(t * .17) * .03, spin: .32 + t / 13, words: ease(clamp((t - .35) / .9)) });
     }
     let timer; addEventListener('resize', () => { scene.size(); measure(); busy = performance.now(); clearTimeout(timer); timer = setTimeout(measure, 250); });
     addEventListener('scroll', covered, { passive: true }); measure(); scene.size(); document.fonts.ready.then(measure); covered(); wake();
@@ -83,7 +83,7 @@
   if (!moving) { hall(false); return; }
 
   try {
-    const stage = $('.stage'), cases = $$('.case'), steps = $('.steps');
+    const stage = $('.stage'), cases = $$('.case');
     const nth = (list, from = 0) => list.forEach((el, i) => el.style.setProperty('--i', i + from));
 
     /* ================= The opening ================= */
@@ -113,8 +113,10 @@
     /* ================= Uncovering things as they arrive ================= */
     const eye = new IntersectionObserver(es => es.forEach(e => {
       if (!e.isIntersecting && e.boundingClientRect.top > 0) return;
-      eye.unobserve(e.target); e.target.classList.add('in'); const f = arrive.get(e.target); if (f) f();
+      uncover(e.target);
     }), { rootMargin: '0px 0px -11% 0px', threshold: .01 });
+    const uncover = el => { eye.unobserve(el); el.classList.add('in'); const f = arrive.get(el); arrive.delete(el); if (f) f(); };
+    document.addEventListener('focusin', e => { const el = e.target.closest('.rise, .line'); if (el && !el.classList.contains('in')) uncover(el); });
     const arrive = new Map(), watch = (el, f) => { if (f) arrive.set(el, f); eye.observe(el); };
 
     // A heading is cut into the lines it has fallen into, and put back in one piece once they have risen
@@ -126,23 +128,43 @@
       h.classList.add('set', 'cut'); return () => setTimeout(() => { h.textContent = text; h.classList.remove('cut'); }, 1500 + lines.length * 110);
     }
 
-    // The figures roll into place, like the wheels of a counter
-    function wheels(dt) {
-      const text = dt.textContent; if (!/\d/.test(text)) return null; dt.textContent = ''; let n = 0; const reels = [];
-      for (const ch of text) {
-        if (!/\d/.test(ch)) { dt.append(ch); continue; }
-        const w = document.createElement('span'), real = document.createElement('span'), box = document.createElement('b'), reel = document.createElement('i');
-        w.className = 'wheel'; real.textContent = ch; box.setAttribute('aria-hidden', 'true'); const turns = 10 * (n ? 1 : 0) + +ch;
-        reel.textContent = Array.from({ length: turns + 1 }, (_, i) => i % 10).join('\n'); reel.style.setProperty('--i', n++); box.append(reel); w.append(real, box); dt.append(w); reels.push([reel, turns]);
-      }
-      return () => { reels.forEach(([r, t]) => { r.style.transform = `translateY(${-t * 100 / (t + 1)}%)`; }); setTimeout(() => { dt.textContent = text; }, 2900); };
+    // The promise in About arrives cracked in two, and heals
+    function mend(h) {
+      const text = h.textContent; rows(h); const lines = [...h.children].map(l => l.textContent); h.textContent = '';
+      lines.forEach((l, i) => { const row = document.createElement('span'); row.className = 'crack'; row.style.setProperty('--i', i); for (const half of ['upper', 'lower']) { const s = document.createElement('span'); s.className = half; s.textContent = l; if (half === 'lower') s.setAttribute('aria-hidden', 'true'); row.append(s); } h.append(row); });
+      return () => setTimeout(() => { h.textContent = text; h.classList.remove('cut'); }, 3400 + lines.length * 160);
     }
 
-    document.fonts.ready.then(() => $$('h2').forEach(h => { const back = rows(h); watch(h, back); }));
-    const lines = $$('.offers li, .facts div, .ways li a, .contact .strip'); lines.forEach(el => { el.classList.add('line'); nth([...el.children]); });
-    $$('.facts div').forEach(d => watch(d, wheels($('dt', d)))); $$('.offers li, .ways li a, .contact .strip').forEach(el => watch(el));
-    [['.services .more'], ['.about h2 ~ p'], ['.about .background'], ['.person, .direct .act'], ['.direct .small'], ['#form > *:not(.trap):not([type=hidden]):not(.note)']]
+    // "Tailored to your ...": one business after another, ending where it began
+    function roll(el) {
+      const word = el.textContent, list = ['school', 'clinic', 'hotel', 'shop', 'farm', 'salon', 'law firm', word], real = document.createElement('span'), show = document.createElement('b');
+      real.className = 'heard'; real.textContent = word; show.setAttribute('aria-hidden', 'true'); show.textContent = word; el.textContent = ''; el.append(real, show); let i = 0;
+      const step = () => {
+        const old = show.offsetWidth; show.textContent = list[i++]; const now = show.offsetWidth, o = { duration: 520, easing: 'cubic-bezier(.16,1,.3,1)' };
+        show.animate({ transform: ['translateY(70%)', 'none'], opacity: [0, 1] }, o); el.animate({ width: [old + 'px', now + 'px'] }, o); if (i < list.length) setTimeout(step, 1150);
+      };
+      setTimeout(step, 1300);
+    }
+
+    document.fonts.ready.then(() => $$('h2').forEach(h => watch(h, h.matches('.mend') ? mend(h) : rows(h))));
+    const lines = $$('.ways li a, .contact .strip'); lines.forEach(el => { el.classList.add('line'); nth([...el.children]); });
+    lines.forEach(el => watch(el));
+    [['.fit'], ['.services .more'], ['.creed p'], ['.values .background'], ['.person, .direct .act'], ['.direct .small'], ['#form > *:not(.trap):not([type=hidden]):not(.note)']]
       .forEach(([s]) => { const l = $$(s); nth(l); l.forEach(el => { el.classList.add('rise'); watch(el); }); });
+
+    ['.tile > div', '.floor li > div'].forEach(s => { const says = $$(s); nth(says); says.forEach(el => { el.classList.add('rise'); watch(el.parentNode, () => el.classList.add('in')); }); }); // the words come with their picture
+    watch($('.roll'), () => roll($('.roll')));
+    // The four services perform on their own small stages: gems.js, fetched when they are near
+    if (room) soon($('.gems'), () => { const s = document.createElement('script'); s.src = 'assets/js/gems.js'; document.head.append(s); });
+    if (room) soon($('.floor'), () => { const s = document.createElement('script'); s.src = 'assets/js/values.js'; document.head.append(s); }); // and so do the three values
+
+    /* ================= The journey ================= */
+    // Pinned while the camera travels; trip.js, fetched when it is near, does the rest. Without it, it is a list with pictures
+    if (room && innerHeight >= 480) {
+      ride.classList.add('ride'); $('.steps li').classList.add('now');
+      const fail = () => ride.classList.remove('ride');
+      soon(ride, () => { const s = document.createElement('script'); s.src = 'assets/js/trip.js'; s.onerror = fail; document.head.append(s); });
+    }
 
     /* ================= My Portfolio ================= */
     const roomy = matchMedia('(min-width: 1100px) and (min-height: 620px) and (min-aspect-ratio: 5/4)'), STEP = .95; // of a screen, for each project
@@ -170,17 +192,17 @@
     }
     // Reaching a project's link with the keyboard brings that project forward
     work.addEventListener('focusin', e => { const i = cases.findIndex(c => c.contains(e.target)); if (pinned && i >= 0 && i !== now) jump(i, 'instant'); });
-    hero.addEventListener('focusin', () => { if (hero.classList.contains('hold') && work.getBoundingClientRect().top < innerHeight * .75) scrollTo({ top: 0, behavior: 'instant' }); });
+    hero.addEventListener('focusin', () => { if (hero.classList.contains('hold') && next.getBoundingClientRect().top < innerHeight * .75) scrollTo({ top: 0, behavior: 'instant' }); });
 
     /* ================= What follows the scroll ================= */
-    const li = $$('li', steps), set = (el, k, v) => el.style.setProperty(k, v.toFixed(4)); steps.classList.add('line4');
+    const set = (el, k, v) => el.style.setProperty(k, v.toFixed(4));
     // Within its turn, a project opens, then its second and third views are wiped over the first; the phone keeps half a step behind
     const turn = (c, p) => { set(c, '--v2', ease(clamp((p - .1) / .2))); set(c, '--v3', ease(clamp((p - .4) / .2))); set(c, '--m2', ease(clamp((p - .17) / .2))); set(c, '--m3', ease(clamp((p - .47) / .2))); };
-    let busy = false, last = 0, line = 0;
+    let busy = false, last = 0;
     function tick(t) {
       const dt = Math.min(.05, (t - last) / 1000 || .016); last = t; let rest = true;
       const h = innerHeight, w = work.getBoundingClientRect();
-      if (w.top > -h) hero.style.setProperty('--cover', (clamp(1 - w.top / h) * .7).toFixed(3));
+      const n = next.getBoundingClientRect().top; if (n > -h) hero.style.setProperty('--cover', (clamp(1 - n / h) * .7).toFixed(3));
       if (w.top < h * .97) views(0);
       if (pinned && w.top < h && w.bottom > 0) {
         const want = clamp(-w.top / h / STEP, 0, 3.75); at = lerp(at, want, 1 - Math.exp(-dt * 9)); if (Math.abs(at - want) > .0008) rest = false; else at = want;
@@ -191,11 +213,6 @@
         });
         if (front !== now) { now = front; views(now); views(now + 1); cases.forEach((c, i) => { c.classList.toggle('now', i === now); c.classList.toggle('gone', i < now); tabs[i].classList.toggle('now', i <= now); if (i === now) tabs[i].setAttribute('aria-current', 'true'); else tabs[i].removeAttribute('aria-current'); }); }
       } else if (!pinned && w.top < h && w.bottom > 0) cases.forEach(c => { const b = c.getBoundingClientRect(); if (b.top < h && b.bottom > 0) { set(c, '--in', ease(clamp((h * 1.02 - b.top) / (h * .62)))); turn(c, clamp((h * .5 - b.top) / b.height) * .72); } });
-      const s = steps.getBoundingClientRect(), one = innerWidth <= 820;
-      if (s.top < h && s.bottom > -h) {
-        const want = clamp(one ? (h * .8 - s.top) / s.height : (h * .86 - s.top) / (h * .5)); line = lerp(line, Math.max(line, want), 1 - Math.exp(-dt * 6)); if (want - line > .001) rest = false;
-        li.forEach((el, i) => { const p = clamp(line * 4 - i); el.style.setProperty('--p', p.toFixed(3)); if (p > .02) el.classList.add('in'); });
-      } else if (s.top < 0) { line = 1; li.forEach(el => { el.style.setProperty('--p', 1); el.classList.add('in'); }); }
       if (rest) busy = false; else requestAnimationFrame(tick);
     }
     const wake = () => { if (!busy) { busy = true; last = performance.now(); requestAnimationFrame(tick); } };
