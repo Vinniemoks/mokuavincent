@@ -96,7 +96,7 @@
     $('#' + el.getAttribute('aria-describedby').split(' ')[0]).textContent = text;
     if (text) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid');
   }
-  // Sends the answers by FormSubmit. It counts as sent only when FormSubmit says so. It can take 15 seconds to answer, so there is time for that
+  // Sends the answers by FormSubmit. It counts as sent only when FormSubmit says so. When it never answers, nobody knows: on 28 December 2026 a message arrived two minutes after it was sent. So: true, false or null for unsure
   async function post(form, data) {
     const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 45000), slow = setTimeout(() => { $('.note', form).textContent = 'Still sending. Please keep this page open.'; }, 6000);
     try {
@@ -106,12 +106,12 @@
       const j = await r.json().catch(() => ({}));
       if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || r.status);
       return true;
-    } catch (e) { console.warn('Form:', e.message); return false; } finally { clearTimeout(timer); clearTimeout(slow); }
+    } catch (e) { console.warn('Form:', e.message); return e.name === 'AbortError' ? null : false; } finally { clearTimeout(timer); clearTimeout(slow); }
   }
   const inbox = form => form.action.split('/').pop();
-  function sorry(note, form, subject, text) { // nothing typed is lost: it can be tried again, or go another way with the words filled in
+  function sorry(note, form, subject, text, unsure) { // nothing typed is lost: it can be tried again, or go another way with the words filled in
     const link = (t, href, blank) => { const a = Object.assign(document.createElement('a'), { textContent: t, href }); if (blank) { a.target = '_blank'; a.rel = 'noopener'; } return a; }, body = encodeURIComponent(text);
-    note.replaceChildren('Your message hasn’t gone through. Your answers are still here. Try again or contact me on ', link('WhatsApp', `https://wa.me/${WA}?text=${body}`, true), ' or by ', link('email', `mailto:${inbox(form)}?subject=${encodeURIComponent(subject)}&body=${body}`), ', with your answers already filled in.');
+    note.replaceChildren(unsure ? 'I can’t tell whether your message arrived, because the mail service is slow to answer. To be sure, send it on ' : 'Your message hasn’t gone through. Your answers are still here. Try again or contact me on ', link('WhatsApp', `https://wa.me/${WA}?text=${body}`, true), ' or by ', link('email', `mailto:${inbox(form)}?subject=${encodeURIComponent(subject)}&body=${body}`), ', with your answers already filled in.');
   }
 
   /* ================= The project form ================= */
@@ -187,7 +187,7 @@
       const raw = Object.fromEntries(new FormData(form)), data = { needs: about().join(', '), message: raw.message, budget: raw.budget_other || raw.budget || 'Not said', timing: raw.timing || 'Not said', name: raw.name, email: raw.email, business: raw.business || 'Not said', website: raw.website || 'Not said', _honey: raw._honey, _subject: raw._subject, _template: raw._template };
       const ok = await post(form, data);
       busy = false; send.disabled = back.disabled = false; send.textContent = 'Request a proposal'; brief.classList.remove('sending');
-      if (!ok) { sorry(note, form, 'My project brief', letter()); above(false, note); return; }
+      if (!ok) { sorry(note, form, 'My project brief', letter(), ok === null); above(false, note); return; }
       track('submit_project_enquiry'); store.set(KEY, null); brief.classList.add('sent');
       const more = Object.assign(document.createElement('button'), { type: 'button', className: 'btn btn-line', textContent: 'Send another' });
       form.style.minHeight = form.offsetHeight + 'px'; note.replaceChildren(`Thank you, ${firstName(raw.name)}. I’ve received your project brief and will reply by email with the next steps.`, more);
@@ -207,7 +207,7 @@
       const miss = Object.entries(f).filter(([k, el]) => { const m = wrong[k](el.value.trim()); mark(el, m); return m; }); if (miss.length) { miss[0][1].focus(); return; }
       send.disabled = true; send.textContent = 'Sending'; note.textContent = '';
       const data = Object.fromEntries(new FormData(role)), ok = await post(role, data); send.disabled = false; send.textContent = 'Send enquiry';
-      if (!ok) { sorry(note, role, 'A role or contract', `${data.message}\n\nFrom: ${[data.name, data.company, data.email].filter(Boolean).join(', ')}`); return; }
+      if (!ok) { sorry(note, role, 'A role or contract', `${data.message}\n\nFrom: ${[data.name, data.company, data.email].filter(Boolean).join(', ')}`, ok === null); return; }
       role.reset(); role.classList.add('done'); note.textContent = `Thank you, ${firstName(data.name)}. I’ve received your message and will reply by email.`;
     });
   }
