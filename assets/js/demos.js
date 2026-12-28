@@ -23,7 +23,7 @@
 
   /* ================= A repair, and who may change it. The people and the flat are made up ================= */
   const STAGES = ['Submitted', 'Acknowledged', 'Scheduled', 'In progress', 'Completed', 'Closed'];
-  const ROLES = { tenant: { name: 'Tenant in D4', sees: 'Their own repair, and every step it takes.' }, manager: { name: 'Property manager', sees: 'Every repair on the properties they look after.' }, other: { name: 'Another tenant', sees: 'Only their own repairs, so this one doesn’t exist for them.' } };
+  const ROLES = { tenant: { name: 'Tenant in D4', sees: 'Their own repair, and every step it takes.' }, manager: { name: 'Property manager', sees: 'Every repair on the properties they look after.' }, other: { name: 'Another tenant', sees: 'Only the repairs they reported themselves.' } };
   const MOVES = [{ from: 0, to: 1, who: 'manager', say: 'Acknowledge it' }, { from: 1, to: 2, who: 'manager', say: 'Assign a plumber for Tuesday' }, { from: 2, to: 3, who: 'manager', say: 'Start the work' }, { from: 3, to: 4, who: 'manager', say: 'Mark it completed' }, { from: 4, to: 5, who: 'tenant', say: 'Confirm the tap is fixed' }];
   function Repair() {
     const past = [{ stage: 0, who: 'tenant' }];
@@ -64,12 +64,12 @@
 
   const DRAW = {
     cart(box) {
-      const cart = Cart(CUTS), total = el('output', { className: 'total' }); cart.step('beef', 1);
+      const cart = Cart(CUTS), total = el('output', { className: 'total' }), echo = document.querySelector('[data-echo=cart]'); cart.step('beef', 1);
       const rows = Object.keys(CUTS).map(id => {
         const c = CUTS[id], price = el('span', { className: 'amount' }), s = stepper(c.name, () => { cart.step(id, -1); draw(); }, () => { cart.step(id, 1); draw(); });
         return { id, s, price, row: el('li', {}, el('div', { className: 'what' }, el('b', {}, c.name), el('small', {}, `${kes(c.price)} per kg`)), s.box, price) };
       });
-      function draw() { rows.forEach(r => { const w = cart.weight(r.id); r.s.out.textContent = w ? kg(w) : 'None'; r.s.box.firstChild.disabled = !w; r.price.textContent = w ? kes(cart.line(r.id)) : ''; r.row.classList.toggle('in', !!w); }); total.textContent = kes(cart.total()); }
+      function draw() { rows.forEach(r => { const w = cart.weight(r.id); r.s.out.textContent = w ? kg(w) : 'None'; r.s.box.firstChild.disabled = !w; r.price.textContent = w ? kes(cart.line(r.id)) : ''; r.row.classList.toggle('in', !!w); }); total.textContent = kes(cart.total()); if (echo) echo.replaceChildren(...(cart.ids().length ? [...cart.ids().map(id => el('span', {}, `${CUTS[id].name}, ${kg(cart.weight(id))}: ${kes(cart.line(id))}`)), el('b', {}, `Total: ${kes(cart.total())}`)] : ['Nothing yet. Add a cut to start the order.'])); }
       box.append(el('p', { className: 'demo-top' }, 'Your order'), el('ul', {}, ...rows.map(r => r.row)), el('p', { className: 'sum' }, el('span', {}, 'Total before delivery'), total)); draw();
     },
     trip(box) {
@@ -83,12 +83,12 @@
       box.append(el('div', { className: 'demo-top' }, el('span', {}, 'Your trip'), s.box), el('ul', {}, ...rows.map(r => r.row)), el('p', { className: 'sum' }, el('span', {}, 'Estimate'), total)); draw();
     },
     repair(box) {
-      let repair = Repair(), who = 'tenant'; const body = el('div', { className: 'repair' });
+      let repair = Repair(), who = 'tenant'; const engineers = box.closest('.decision'), body = el('div', { className: 'repair' });
       const tabs = Object.keys(ROLES).map(k => button(ROLES[k].name, () => { who = k; draw(); }, { data: { role: k } }));
       function act(m) { repair.move(who, m.to); draw(); const b = body.querySelector('.act button'); if (b) b.focus(); else tabs.find(t => t.dataset.role === who).focus(); }
       function draw() {
         tabs.forEach(t => t.setAttribute('aria-pressed', t.dataset.role === who)); const sees = el('p', { className: 'sees' }, ROLES[who].sees);
-        if (repair.ask(who) === 404) { body.replaceChildren(sees, el('p', { className: 'none' }, el('b', {}, '404'), ' Repair not found.')); return; }
+        if (repair.ask(who) === 404) { body.replaceChildren(sees, engineers ? el('p', { className: 'none' }, el('b', {}, '404'), ' Repair not found.') : el('p', { className: 'none' }, 'This repair is private to the tenant and their property team.')); return; }
         const moves = repair.moves(who), next = MOVES.find(m => m.from === repair.stage), done = repair.stage === 5;
         body.replaceChildren(sees, el('p', { className: 'job' }, el('b', {}, 'Leaking kitchen tap'), el('small', {}, 'Flat D4. Water is dripping into the cupboard.')),
           el('ol', { className: 'stages' }, ...STAGES.map((s, i) => { const li = el('li', { className: i < repair.stage ? 'was' : i === repair.stage ? 'is' : '' }, el('span', {}, s), repair.past[i] ? el('small', {}, `by ${ROLES[repair.past[i].who].name.toLowerCase().replace('d4', 'D4')}`) : null); if (i === repair.stage) li.setAttribute('aria-current', 'step'); return li; })),

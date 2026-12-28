@@ -5,30 +5,45 @@
     <h1><span><i>Websites and software</i></span> <span><i>for the way your</i></span> <span><i>business works.</i></span></h1>
   </div>
   <div class="hero-side">
-    <p class="offer">I build tools that let customers price a trip, order by weight or request an assessment. Tell me what your customers need to do.</p>
+    <p class="offer">Your customers can price a trip or order by weight. Your team can track a repair from start to finish. What should your software do?</p>
     <div class="act">
       <a class="btn book" href="#start">Discuss your project</a>
       <a class="btn second" href="#work">Explore case studies</a>
-      <p class="quicks"><a class="quick" href="tel:+254724093238"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-tel"/></svg> +254 724 093 238</a> <a class="quick" href="https://wa.me/254724093238" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg> WhatsApp</a></p>
     </div>
   </div>
 </section>
 
+<section id="services" class="services">
+  <h2>What do you need to build?</h2>
+  <p class="lead">Pick the closest match, or tell me where customers or staff get stuck.</p>
+  <ul class="tiles">
+{{tiles}}  </ul>
+</section>
+
 <section id="selected" class="selected" aria-labelledby="selected-title">
-  <h2 id="selected-title">Selected work</h2>
+  <h2 id="selected-title">Selected case studies</h2>
   <ul class="picks">
-    <li><a href="/work/elite-tours/"><img src="/assets/img/tours-1-s.webp" width="800" height="500" alt=""><b>Elite Tours</b> <span>Price a safari for your group</span></a></li>
-    <li><a href="/work/elite-butchery/"><img src="/assets/img/butchery-1-s.webp" width="800" height="500" alt=""><b>Elite Butchery</b> <span>Order fresh meat by weight</span></a></li>
-    <li><a href="/work/royal-home-school/"><img src="/assets/img/royal-1-s.webp" width="800" height="500" alt=""><b>Royal Home School</b> <span>Request a free assessment</span></a></li>
-    <li><a href="/work/nyumbasync/"><img src="/assets/img/nyumba-1-s.webp" width="800" height="500" alt=""><b>NyumbaSync</b> <span>Follow a repair to the end</span></a></li>
+    <li><a href="/work/elite-tours/"><img src="/assets/img/tours-1-s.webp" width="800" height="500" alt=""><b>Elite Tours</b> <span>Safari price calculator</span></a></li>
+    <li><a href="/work/elite-butchery/"><img src="/assets/img/butchery-1-s.webp" width="800" height="500" alt=""><b>Elite Butchery</b> <span>Ordering by weight</span></a></li>
+    <li><a href="/work/royal-home-school/"><img src="/assets/img/royal-1-s.webp" width="800" height="500" alt=""><b>Royal Home School</b> <span>Assessment request form</span></a></li>
+    <li><a href="/work/nyumbasync/"><img src="/assets/img/nyumba-1-s.webp" width="800" height="500" alt=""><b>NyumbaSync</b> <span>Repair tracking for tenants and managers</span></a></li>
   </ul>
 </section>
 
-<section id="services" class="services">
-  <h2>What do you need to build?</h2>
-  <p class="lead">Choose the task that brings you here. If you’re unsure where to start, describe where your customers or team get stuck.</p>
-  <ul class="tiles">
-{{tiles}}  </ul>
+<section id="example" class="example" aria-labelledby="example-title">
+  <div class="halves trial">
+    <div>
+      <p class="kind">Working example</p>
+      <h2 id="example-title">Build an order by weight</h2>
+      <p class="lead">Change a weight. The price follows, and the shop gets a complete order instead of a string of messages.</p>
+    </div>
+    <div class="demo" data-demo="cart"></div>
+    <div class="after">
+      <p class="lbl">What the shop receives</p>
+      <p class="bubble" data-echo="cart"></p>
+      <p class="fine">A small copy of the Elite Butchery basket, with prices from 28 December 2026. <a href="/work/elite-butchery/">See how I built it</a>.</p>
+    </div>
+  </div>
 </section>
 
 <section id="work" class="work dark">
@@ -42,14 +57,13 @@
   <div class="creed">
     <h2>Why I ask to see how your team works</h2>
     <p>I’m Vincent Mokua, a software engineer based in Nairobi. I build websites and business applications for organisations in Kenya and abroad.</p>
-    <p>Before I wrote software, I served customers at a bank counter and kept business records. I know how easily a request gets lost when one person takes a call and someone else has to act on it.</p>
-    <p>Studying industrial chemistry taught me to test an idea before trusting it. That’s why I ask to see a real task, build a version you can try and check the result with you.</p>
+    <p>At the bank counter, I saw how easily a request could get lost between two people. That’s why I start by asking you to walk me through one real task.</p>
+    <p>Studying industrial chemistry taught me to test an idea before trusting it, so you try a working version before we launch.</p>
     <a class="btn btn-line" id="story" href="/about/">My experience and qualifications</a>
   </div>
   <div class="lab" aria-hidden="true"><canvas id="flask"></canvas></div>
 </section>
 
-{{> why}}
 {{> process}}
 {{> terms}}
 {{> form}}

@@ -22,34 +22,34 @@ FONTS = 'https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=DM+Sans:ops
 
 # need: the choice this service ticks in the form. It must match a value in src/parts/form.html exactly
 SERVICES = [
-    dict(slug='web-design', need='A new website', film='new', name='A new business website', page='Business Website Design in Nairobi',
+    dict(slug='web-design', need='A new website', film='new', name='A new business website', short='New website', brief='Show what you offer, answer the usual questions and make it easy to enquire.', page='Business Website Design in Nairobi',
          alt='A silver laptop, open on a finished website for a lake house.',
          text='Do customers keep calling to ask what you offer? I’ll organise your services, answer common questions and give visitors a clear way to enquire.',
-         button='Discuss a new website', see=[('Royal Home School', '/work/royal-home-school/')],
+         button='Discuss a new website',
          h1='A website that answers before customers call',
          desc='Business website design in Nairobi and remotely. Clear services, answers to common questions and an easy way for visitors to enquire.',
          scope=[('Content editing', 'Change words, prices and pictures yourself.'), ('Responsive design', 'Easy to read and use on phones, tablets and computers.'), ('Enquiry forms', 'Questions that give you what you need to reply.'), ('Search setup', 'Page titles, descriptions and a sitemap, so search engines can read the site.')],
          proof='royal-home-school'),
-    dict(slug='website-redesign', need='A website redesign', film='revamp', name='A website redesign', page='Website Redesign &amp; Usability',
+    dict(slug='website-redesign', need='A website redesign', film='revamp', name='A website redesign', short='Website redesign', brief='Find the step where visitors give up, then fix it.', page='Website Redesign &amp; Usability',
          alt='A slim screen on a turning stage, showing a clean new website for a house by the sea.',
          text='Are visitors leaving before they get in touch? I’ll review the journey from landing page to enquiry, then redesign the steps that get in the way.',
-         button='Improve my website', see=[('the before-and-after', '/services/website-redesign/#before-after')],
+         button='Improve my website',
          h1='Find where visitors leave, then fix that step',
          desc='Website redesign and usability reviews. I follow the journey from landing page to enquiry, then redesign the steps that get in the way.',
          scope=[('Usability review', 'I try the main journeys and write down where people get stuck.'), ('New page layouts', 'Redesigned around the action you want visitors to take.'), ('Content migration', 'Your useful pages and pictures move across.'), ('Redirects', 'Old links keep working, so you don’t lose visitors.')],
          proof=None),
-    dict(slug='ecommerce', need='An online store', film='shop', name='An online store', page='E-commerce Development in Kenya',
+    dict(slug='ecommerce', need='An online store', film='shop', name='An online store', short='Online store', brief='Customers choose products and quantities, so each order reaches you complete.', page='E-commerce Development in Kenya',
          alt='A speckled cup above an open gift box, beside a phone showing the same cup for sale.',
          text='Are orders buried in messages? I’ll build a catalogue and checkout that let customers select products and confirm quantities before they contact your team.',
-         button='Build my online store', see=[('Elite Butchery', '/work/elite-butchery/')],
+         button='Build my online store',
          h1='Orders that arrive complete',
          desc='E-commerce development in Kenya. A catalogue and checkout where customers choose products and confirm quantities before they contact you.',
          scope=[('Weight-based prices', 'Sell by the kilo, the piece or the size.'), ('WhatsApp orders', 'An itemised order lands in the chat you already use.'), ('Inventory', 'Mark what’s in stock, so nobody orders what you don’t have.'), ('Payment integration', 'Included once we confirm the provider and what it needs from you.')],
          proof='elite-butchery'),
-    dict(slug='custom-software', need='Custom software', film='app', name='Custom software and automation', page='Custom Software &amp; Automation',
+    dict(slug='custom-software', need='Custom software', film='app', name='Custom software and automation', short='Custom software', brief='One shared system for the details your team keeps retyping.', page='Custom Software &amp; Automation',
          alt='A tablet of weekly bookings, with a glass column standing up from each day.',
          text='Does your team copy the same details between chats and spreadsheets? I’ll map the workflow and build a shared system for the steps that take the most time.',
-         button='Discuss a software project', see=[('NyumbaSync', '/work/nyumbasync/'), ('Elite Tours', '/work/elite-tours/')],
+         button='Discuss software',
          h1='One system in place of chats and spreadsheets',
          desc='Custom software and automation for teams that copy the same details between chats and spreadsheets. Dashboards, bookings, reports and integrations.',
          scope=[('Dashboards', 'What needs attention today, on one screen.'), ('Permissions', 'Each person sees and changes only what their job needs.'), ('Bookings and reporting', 'Entered once, then counted for you.'), ('API integrations', 'Connected to the services you already use.')],
@@ -58,26 +58,26 @@ SERVICES = [
 
 CASES = [
     dict(slug='elite-tours', key='tours', name='Elite Tours', kind='Tour company', site='elitetours.co.ke', need='Custom software', tone='#1c1130', lamp='#8c4436', demo='trip',
-         h='What would this safari cost for three people?', pick='Travellers choose experiences, change the group size and see the estimate update.',
-         alt='Elite Tours, a safari company: a giraffe and an acacia in front of the word Kenya in huge red letters.',
+         h='What would this safari cost for three people?', pick='Travellers choose experiences, change the group size and see the estimate update.', go='Try the safari calculator', frames=2, face='tours-t2', facealt='The trip planner on Elite Tours: the Maasai Mara safari for three travellers comes to KSh 45,000.',
+         task='The trip planner on Elite Tours: the Maasai Mara safari for two travellers comes to KSh 30,000.',
          why='Travellers need an estimate before they ask about availability. I built a trip planner that combines experiences, group size and currency in a single quote request.',
          how='Choose a safari and change the traveller count to see the estimate update. When the plan looks right, share the itinerary by WhatsApp or email.',
          tryit='Two travellers on the Maasai Mara safari come to KSh 30,000. Add a third.', source='Prices from elitetours.co.ke on 28 December 2026. The live planner has today’s.',
          built=['Ten experiences and transfers, each priced per person or per trip', 'Prices in shillings or US dollars', 'A map that draws the route as places are added', 'An itinerary that opens in WhatsApp or email, ready to send'],
          made='JavaScript and Node.js', speed='0.7', desc='How Elite Tours lets travellers price a Kenyan safari for their group before they send an enquiry.',
-         shots=[('tours-3', 'The trip planner on Elite Tours'), ('tours-2', 'An experience, with its price per person')]),
+         shots=[('tours-1', 'The Elite Tours homepage'), ('tours-2', 'An experience, with its price per person')]),
     dict(slug='elite-butchery', key='butchery', name='Elite Butchery', kind='Online shop', site='elitebutchery.co.ke', need='An online store', tone='#24080d', lamp='#77202c', demo='cart',
-         h='Ordering fresh meat by weight', pick='Shoppers choose a cut, set a weight and see the exact price before they order.',
-         alt='Elite Butchery, an online meat shop: Quality meat, cut to order, beside a rack of goat ribs.',
+         h='Ordering fresh meat by weight', pick='Shoppers choose a cut, set a weight and see the exact price before they order.', go='Build a sample order', frames=3, face='butchery-t1', facealt='Elite Butchery: half a kilo of beef blade on the scale comes to KSh 450.',
+         task='Elite Butchery: half a kilo of beef blade on the scale comes to KSh 450.',
          why='A customer buying half a kilo needs the price for that portion. I built a catalogue where shoppers can choose a cut, set a quantity and review an itemised order.',
-         how='The cart calculates the total and prepares the order for WhatsApp. The shop can confirm delivery and payment directly with the customer.',
+         how='The cart calculates the total and prepares the order for WhatsApp. If the shop changes its price per kilo, the basket recalculates every portion. The shop can confirm delivery and payment directly with the customer.',
          tryit='Half a kilo of beef at KSh 850 per kg comes to KSh 425. Change the weight.', source='Prices from elitebutchery.co.ke on 28 December 2026. The live shop has today’s.',
          built=['A catalogue priced per kilo, with half-kilo steps', 'An itemised cart that opens in WhatsApp', 'An admin page where prices and stock change from a phone', 'Delivery areas, each with its own fee'],
          made='JavaScript and Supabase', speed='1.4', desc='How Elite Butchery lets shoppers order meat by weight, see the exact price and send an itemised order on WhatsApp.',
-         shots=[('butchery-2', 'Setting a weight on Elite Butchery'), ('butchery-3', 'Know your cut on Elite Butchery')]),
+         shots=[('butchery-1', 'The Elite Butchery homepage'), ('butchery-3', 'Know your cut on Elite Butchery')]),
     dict(slug='royal-home-school', key='royal', name='Royal Home School', kind='Tuition centre', site='royalhomeschool.co.ke', need='A new website', tone='#0a1b3b', lamp='#1d4a8f', demo=None,
-         h='From comparing courses to requesting an assessment', pick='Parents compare four programme groups and request a free assessment.',
-         alt='Royal Home School, a tuition centre: a gold and navy crest beside the headline Expert tuition that gets students exam-ready, and confident.',
+         h='From comparing courses to requesting an assessment', pick='Parents compare four programme groups and request a free assessment.', go='See the assessment journey', frames=3, face='royal-1', facealt='The Royal Home School homepage, with a button to book a free assessment.',
+         task='The Royal Home School homepage, with a button to book a free assessment.',
          why='Parents looking for tuition need to know which programmes fit their child and what happens next. I built a WordPress site that brings courses, exam boards and assessment enquiries together.',
          how='Parents can explore four programme groups and open the free assessment form from the homepage. Returning families can use the links to the learning and parent portals.',
          tryit='', source='',
@@ -85,14 +85,14 @@ CASES = [
          made='WordPress, with a custom design', speed='1.9', desc='How Royal Home School helps parents in Nairobi compare tuition programmes and request a free assessment.',
          shots=[('royal-2', 'The four programme groups on Royal Home School'), ('royal-3', 'What happens after a free assessment')]),
     dict(slug='nyumbasync', key='nyumba', name='NyumbaSync', kind='Property web app', site='nyumbasync.co.ke', need='Custom software', tone='#05244f', lamp='#0d63c4', demo='repair',
-         h='One place to follow a repair from report to resolution', pick='A tenant reports, a manager assigns, and everyone can see when the job is done.',
-         alt='NyumbaSync, property management: a block of flats built from blue cubes, with the headline Property management that actually works.',
+         h='Who’s handling the leaking tap in D4?', pick='A tenant reports it. The manager assigns a plumber. Both can see what happens next.', go='Try the repair demo', frames=2, face='nyumba-t1', facealt='NyumbaSync on the 12th of the month: a leaking tap in unit D4, reported by the tenant.',
+         task='NyumbaSync on the 12th of the month: a leaking tap in unit D4, reported by the tenant.',
          why='A tenant reports a leaking tap. A manager needs to assign the job, and a contractor needs enough information to fix it. NyumbaSync brings those roles together in one property management application.',
          how='I designed the product around the different tasks landlords, agents, tenants and vendors need to complete. This case study follows one repair across those roles.',
          tryit='Follow one repair. Switch roles to see who can do what next.', source='An illustration with made-up records, written for this page. The app itself needs an account.',
          built=['Separate views for landlords, tenants, agents and vendors', 'Repair requests with a status and a history of who changed it', 'Invoices, leases and messages in the same place', 'Rules on the server that decide who can see and change each record'],
          made='React, Node.js and MongoDB', speed='2.3', desc='How NyumbaSync follows a repair from a tenant’s report to a finished job, with a clear task for each role.',
-         shots=[('nyumba-2', 'Rent day in NyumbaSync'), ('nyumba-3', 'The month’s totals in NyumbaSync')]),
+         shots=[('nyumba-t2', 'The same repair closed, and the tenant told'), ('nyumba-1', 'The NyumbaSync homepage')]),
 ]
 BY = {c['slug']: c for c in CASES}
 SPEED_NOTE = 'Middle value of five loads on 27 December 2026, in Chrome at phone size, on a simulated 9 Mbps mobile connection.'
@@ -109,36 +109,44 @@ def shot(name, alt, sizes, lazy=True):
 
 
 def tile(s):
-    see = ' or '.join(f'<a href="{u}">{n}</a>' for n, u in s['see'])
-    return f'''    <li class="tile t-{s['film']}">
-      <div class="film" data-film="{s['film']}"><img src="/assets/film/{s['film']}.webp" width="720" height="540" loading="lazy" alt="{s['alt']}"></div>
-      <div class="say"><h3><a href="/services/{s['slug']}/">{s['name']}</a></h3><p>{s['text']}</p>
-      <a class="need" href="#start" data-need="{s['need']}">{s['button']}</a><p class="see">See {see}</p></div>
+    if s['slug'] == 'website-redesign':  # his own site, before and after: nothing shows a redesign better
+        pic = ('<div class="film split-pic"><img src="/assets/img/before.webp" width="1440" height="796" loading="lazy" alt="This website before its redesign, on the left, and after it, on the right.">'
+               '<img src="/assets/img/after.webp" width="1440" height="796" loading="lazy" alt=""></div>')
+    else:
+        pic = f'<div class="film" data-film="{s["film"]}"><img src="/assets/film/{s["film"]}.webp" width="720" height="540" loading="lazy" alt="{s["alt"]}"></div>'
+    return f'''    <li class="tile">
+      {pic}
+      <div class="say"><h3><a href="/services/{s['slug']}/">{s['short']}</a></h3><p>{s['brief']}</p>
+      <a class="need" href="#start" data-need="{s['need']}">{s['button']}</a></div>
     </li>
 '''
 
 
-def case(c):
-    return f'''    <article class="case" data-key="{c['key']}" data-name="{c['name']}" style="--tone: {c['tone']}; --lamp: {c['lamp']}">
+def try_link(c, look):  # the example on the case page, before anyone is sent to the live site
+    return f'<a class="{look}" href="/work/{c["slug"]}/#try" data-try="{c["slug"]}">{c["go"]}</a>'
+
+
+def case(c):  # frames: how many pictures the preview goes through, KEY-t1.webp and on, with KEY-m1.webp and on for the phone
+    first = c['key'] + ('-1' if c['key'] == 'royal' else '-t1')
+    return f'''    <article class="case" data-key="{c['key']}" data-name="{c['name']}" data-frames="{c['frames']}" style="--tone: {c['tone']}; --lamp: {c['lamp']}">
       <div class="show"><div class="rig">
-        <a class="screen reel" href="/work/{c['slug']}/" tabindex="-1">{shot(c['key'] + '-1', c['alt'], '(max-width: 639px) 1px, (max-width: 960px) 88vw, 56vw')}</a>
-        <div class="phone"><div class="reel"><img src="/assets/img/{c['key']}-m1.webp" width="640" height="1386" loading="lazy" alt="{c['name']} on a phone"></div></div>
+        <a class="screen reel" href="/work/{c['slug']}/#try" data-try="{c['slug']}" tabindex="-1">{shot(first, c['task'], '(max-width: 639px) 1px, (max-width: 960px) 88vw, 56vw')}</a>
+        <div class="phone"><div class="reel"><img src="/assets/img/{c['key']}-m1.webp" width="640" height="1386" loading="lazy" alt="The same task on a phone"></div></div>
       </div></div>
       <div class="case-text">
         <p class="kind">{c['name']}</p>
         <h3>{c['h']}</h3>
-        <p>{c['why']}</p>
-        <div class="act"><a class="btn" href="/work/{c['slug']}/">Read the case study</a> <a class="btn btn-line" href="https://{c['site']}/" target="_blank" rel="noopener" data-live="{c['slug']}">Visit {c['site']}</a></div>
-        <a class="need" href="#start" data-need="{c['need']}">Discuss a similar project</a>
+        <p>{c['pick']}</p>
+        <div class="act">{try_link(c, 'btn')} <a class="need" href="/work/{c['slug']}/">Read the case study</a></div>
       </div>
     </article>
 '''
 
 
 def row(c):
-    return f'''    <li><a href="/work/{c['slug']}/">{shot(c['key'] + '-1', c['alt'], '(max-width: 820px) 90vw, 46vw', c is not CASES[0])}</a>
+    return f'''    <li><a href="/work/{c['slug']}/">{shot(c['face'], c['facealt'], '(max-width: 820px) 90vw, 46vw', c is not CASES[0])}</a>
       <div><p class="kind">{c['name']}, {c['kind'][0].lower() + c['kind'][1:]}</p><h2><a href="/work/{c['slug']}/">{c['h']}</a></h2><p>{c['pick']}</p>
-      <a class="need" href="/work/{c['slug']}/">Read the case study</a></div></li>
+      <div class="act">{try_link(c, 'btn')} <a class="need" href="/work/{c['slug']}/">Read the case study</a></div></div></li>
 '''
 
 
@@ -147,7 +155,7 @@ def service_page(s):
         c = BY[s['proof']]
         proof = f'''<section class="tint">
   <div class="beside">
-    <a href="/work/{c['slug']}/">{shot(c['key'] + '-1', c['alt'], '(max-width: 960px) 90vw, 50vw')}</a>
+    <a href="/work/{c['slug']}/">{shot(c['face'], c['facealt'], '(max-width: 960px) 90vw, 50vw')}</a>
     <div><p class="kind">{c['name']}</p><h2>{c['h']}</h2><p>{c['why']}</p><a class="need" href="/work/{c['slug']}/">Read the case study</a></div>
   </div>
 </section>
@@ -186,21 +194,22 @@ def case_page(c):
     built = ''.join(f'<li>{b}</li>' for b in c['built'])
     if c['demo']:
         demo = f'''<section class="tint" id="try">
-  <div class="halves">
-    <div><h2>Try it here</h2><p class="lead">{c['tryit']}</p><p class="fine">{c['source']}</p><a class="need" href="https://{c['site']}/" target="_blank" rel="noopener" data-live="{c['slug']}">Try the real one at {c['site']}</a></div>
+  <div class="halves trial">
+    <div><h2>Try it here</h2><p class="lead">{c['tryit']}</p></div>
     <div class="demo" data-demo="{c['demo']}"></div>
+    <div class="after"><p class="fine">{c['source']}</p><a class="need" href="https://{c['site']}/" target="_blank" rel="noopener" data-live="{c['slug']}">Then see it live at {c['site']}</a></div>
   </div>
 </section>
 '''
     else:
         demo = '''<section class="tint" id="try">
-  <h2>Follow a parent’s path</h2>
+  <h2>The assessment journey</h2>
   <ol class="path">
     <li><img src="/assets/img/royal-path-1.webp" width="1280" height="800" loading="lazy" alt="The Royal Home School homepage, with a button to book a free assessment."><h3>Arrive</h3><p>The homepage names the exams and offers a free assessment.</p></li>
     <li><img src="/assets/img/royal-path-2.webp" width="1280" height="800" loading="lazy" alt="The four programme groups on the homepage."><h3>Compare</h3><p>Four programme groups run from primary school to university admission.</p></li>
-    <li><img src="/assets/img/royal-path-3.webp" width="1280" height="800" loading="lazy" alt="The free assessment form, asking for the level and subjects."><h3>Request</h3><p>The form asks for the level and subjects. The school calls to arrange the rest.</p></li>
+    <li><img src="/assets/img/royal-t2.webp" width="1600" height="1000" loading="lazy" alt="The free assessment form, filled in with made-up details: a parent’s name and number, Year 10 IGCSE, and help with Maths and Physics."><h3>Request</h3><p>A sample request, with made-up details. The school calls to arrange the rest.</p></li>
   </ol>
-  <a class="need" href="https://royalhomeschool.co.ke/" target="_blank" rel="noopener" data-live="royal-home-school">Follow it yourself at royalhomeschool.co.ke</a>
+  <a class="need" href="https://royalhomeschool.co.ke/" target="_blank" rel="noopener" data-live="royal-home-school">Then see it live at royalhomeschool.co.ke</a>
 </section>
 '''
     shots = ''.join(f'<figure>{shot(n, a, "(max-width: 820px) 90vw, 44vw")}<figcaption>{a}</figcaption></figure>' for n, a in c['shots'])
@@ -209,8 +218,8 @@ def case_page(c):
   <p class="role"><a href="/work/">Case studies</a> <i>/</i> {c['name']}</p>
   <h1>{c['h']}</h1>
   <p class="lead">{c['why']}</p>
-  <div class="act"><a class="btn book" href="{ask(c['need'])}">Discuss a similar project</a> <a class="btn second" href="https://{c['site']}/" target="_blank" rel="noopener" data-live="{c['slug']}">Visit {c['site']}</a></div>
-  <div class="cover">{shot(c['key'] + '-1', c['alt'], '(max-width: 1240px) 90vw, 1100px', False)}</div>
+  <div class="act"><a class="btn book" href="#try" data-try="{c['slug']}">{c['go']}</a> <a class="btn second" href="{ask(c['need'])}">Discuss a similar project</a></div>
+  <div class="cover">{shot(c['face'], c['facealt'], '(max-width: 1240px) 90vw, 1100px', False)}</div>
 </section>
 
 {demo}
@@ -218,7 +227,7 @@ def case_page(c):
   <div class="halves">
     <div><h2>What I built</h2><p class="lead">{c['how']}</p></div>
     <div><ul class="built">{built}</ul>
-      <dl class="facts"><div><dt>My role</dt><dd>Design and development</dd></div><div><dt>Made with</dt><dd>{c['made']}</dd></div><div><dt>Measured</dt><dd>Main content appears in about {c['speed']} seconds on a phone.<small>{SPEED_NOTE}</small></dd></div></dl></div>
+      <dl class="facts"><div><dt>My role</dt><dd>Design and development</dd></div><div><dt>Made with</dt><dd>{c['made']}</dd></div><div><dt>Simulated speed</dt><dd>Main content appears in about {c['speed']} seconds on a phone.<small>{SPEED_NOTE}</small></dd></div></dl></div>
   </div>
   <div class="shots">{shots}</div>
   <p class="onward"><a class="need" href="/work/{nxt['slug']}/">Next: {nxt['name']}</a></p>
@@ -268,7 +277,7 @@ def read(name):
 
 
 write('/', 'Vincent Mokua | Software Engineer in Nairobi, Kenya', 'I build business websites, online stores and custom applications in Nairobi and remotely. See four projects and discuss a workflow you want to improve.',
-      read('home'), ('mark',), 'profile', person(), tiles=''.join(map(tile, SERVICES)), cases=''.join(map(case, CASES)))
+      read('home'), ('wall', 'demos'), 'profile', person(), tiles=''.join(map(tile, SERVICES)), cases=''.join(map(case, CASES)))
 for s in SERVICES:
     write(f'/services/{s["slug"]}/', f'{s["page"]} | Vincent Mokua', s['desc'], service_page(s), start=ask(s['need']), ask=ask(s['need']), asktext=s['button'])
 write('/work/', 'Software Engineering Case Studies | Vincent Mokua', 'Four live projects you can try: a trip planner, a butchery that sells by weight, a tuition centre and a property management app.', read('work'), rows=''.join(map(row, CASES)))

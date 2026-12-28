@@ -43,8 +43,6 @@
 <symbol id="i-find" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM15.3 15.3 20.5 20.5M7.5 10.5a3 3 0 0 1 3-3"/></g></symbol>
 <symbol id="i-test" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.5h6M10 3.5v6L4.8 18.5a1.4 1.4 0 0 0 1.2 2h12a1.4 1.4 0 0 0 1.2-2L14 9.5v-6M7.3 14.5h9.4"/></g></symbol>
 <symbol id="i-keep" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 20.5 8 12 12.5 3.5 8zM4.5 12 12 16l7.5-4M4.5 16 12 20l7.5-4"/></g></symbol>
-<symbol id="i-prev" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></g></symbol>
-<symbol id="i-next" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></g></symbol>
 <symbol id="i-wa" viewBox="0 0 24 24"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.98L2.1 22l5.16-1.36A9.93 9.93 0 0 0 12.04 22 9.96 9.96 0 0 0 22 12.02 9.96 9.96 0 0 0 12.04 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.15l-.3-.18-3.06.8.82-2.98-.2-.31a8.2 8.2 0 1 1 6.94 3.82Zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.22-.08-.39-.12-.55.12-.17.25-.64.8-.78.97-.14.16-.29.18-.53.06a6.7 6.7 0 0 1-3.35-2.93c-.25-.43.25-.4.72-1.34.08-.16.04-.3-.02-.42-.06-.13-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47c-.16 0-.43.06-.65.3-.23.25-.86.84-.86 2.05s.88 2.38 1 2.54c.13.17 1.74 2.66 4.22 3.73 1.57.68 2.18.73 2.97.62.48-.07 1.46-.6 1.67-1.18.2-.57.2-1.07.14-1.17-.06-.11-.22-.17-.47-.3Z"/></symbol>
 <symbol id="i-care" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4 4 0 0 0-5.3 5.2L3.5 17.4l3.1 3.1 5.7-5.7a4 4 0 0 0 5.2-5.3l-2.4 2.4-2.6-.4-.4-2.6z"/></g></symbol>
 <symbol id="i-ask" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17ZM9.6 9.6a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.9-1.2 1.8M12 16.6h.01"/></g></symbol>
@@ -105,27 +103,27 @@
         <li data-for="Custom software"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-app"/></svg>Custom software</li>
         <li data-for="Maintenance"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-care"/></svg>Maintenance</li>
         <li data-for="I need advice"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ask"/></svg>Advice</li>
-        <li class="none">Choose what you need. It lands here.</li>
+        <li class="none">Your selections will appear here.</li>
       </ul></div>
       <div class="row"><p class="lbl">Task</p><button type="button" class="edit" data-to="1">Change<span class="heard"> the task, budget or timing</span></button>
       <p class="words"></p></div>
-      <dl class="terms"><div><dt>Budget</dt><dd class="money">Not said</dd></div><div><dt>Timing</dt><dd class="when">Not said</dd></div></dl>
+      <dl class="terms"><div><dt>Budget</dt><dd class="money">Not specified</dd></div><div><dt>Timing</dt><dd class="when">Not specified</dd></div></dl>
       <span class="stamp" aria-hidden="true">Received</span>
     </div>
   </div>
   <form id="form" action="https://formspree.io/f/moewrvkw" data-mail="mokua.vinny@gmail.com" method="POST" novalidate>
-    <div class="count" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="count" aria-hidden="true"><b>Step 1 of 3</b><i></i><i></i><i></i></div>
     <div class="asks">
       <fieldset class="ask">
         <legend tabindex="-1">What do you need?</legend>
         <p class="hint" id="about-hint">Select all that apply.</p>
         <div class="chips">
-          <label style="--g:#1f5794"><input type="checkbox" name="about" value="A new website"><span>A new website</span></label>
-          <label style="--g:#006e68"><input type="checkbox" name="about" value="A website redesign"><span>A website redesign</span></label>
-          <label style="--g:#1f5794"><input type="checkbox" name="about" value="An online store"><span>An online store</span></label>
-          <label style="--g:#006e68"><input type="checkbox" name="about" value="Custom software"><span>Custom software</span></label>
-          <label style="--g:#1f5794"><input type="checkbox" name="about" value="Maintenance"><span>Maintenance</span></label>
-          <label style="--g:#006e68"><input type="checkbox" name="about" value="I need advice"><span>I need advice</span></label>
+          <label><input type="checkbox" name="about" value="A new website"><span>A new website</span></label>
+          <label><input type="checkbox" name="about" value="A website redesign"><span>A website redesign</span></label>
+          <label><input type="checkbox" name="about" value="An online store"><span>An online store</span></label>
+          <label><input type="checkbox" name="about" value="Custom software"><span>Custom software</span></label>
+          <label><input type="checkbox" name="about" value="Maintenance"><span>Maintenance</span></label>
+          <label><input type="checkbox" name="about" value="I need advice"><span>I need advice</span></label>
         </div>
         <p class="err" id="e-about" role="alert"></p>
         <p class="aside">Hiring for a role or contract? <a href="/engineering/#role">Use the recruiters’ form</a>.</p>
@@ -153,9 +151,10 @@
     <p class="trap" aria-hidden="true"><label>Leave this empty <input name="_gotcha" tabindex="-1" autocomplete="off"></label></p>
     <input type="hidden" name="subject" value="New project enquiry from your website">
     <div class="go">
-      <button class="btn next" type="button" hidden>Continue to project details</button>
+      <button class="btn next" type="button" hidden>Describe the task</button>
       <button class="btn send" type="submit">Request a proposal</button>
       <button class="btn btn-line back" type="button" hidden>Back</button>
+      <p class="promise">I reply within 24 hours.</p>
     </div>
     <div class="note" role="status"></div>
   </form>

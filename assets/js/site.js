@@ -17,10 +17,12 @@
   if (page) track(page[1] === 'work' ? 'view_case_study' : 'view_service', { slug: page[2] });
   document.addEventListener('click', e => {
     const a = e.target.closest('a'); if (!a) return;
-    if (a.dataset.live) track('click_live_project', { slug: a.dataset.live });
+    if (a.dataset.try) track('open_demo', { slug: a.dataset.try });
+    else if (a.dataset.live) track('click_live_project', { slug: a.dataset.live });
     else if (a.hostname === 'cal.com') track('click_booking');
     else if (a.hostname === 'wa.me') track('click_whatsapp');
   });
+  $$('[data-demo]').forEach(d => d.addEventListener('click', () => track('use_demo', { demo: d.dataset.demo }), { once: true }));
 
   /* ================= Header ================= */
   // It takes the tone of whatever is under it: clear over the first screen, dark or light elsewhere
@@ -28,7 +30,7 @@
   let foot = null; // the part at the bottom edge
   function tone() {
     const y = bar.offsetHeight + 1, under = parts.filter(s => s.getBoundingClientRect().top <= y).pop() || first;
-    const clear = under === first && scrollY < 8 || under === first && first.matches('.hero'), dark = under.classList.contains('dark');
+    const clear = under === first && scrollY < 8, dark = under.classList.contains('dark');
     bar.classList.toggle('past', !clear && !dark); bar.classList.toggle('over', !clear && dark);
     // An iPhone paints the strip behind its address bar in the colour of the page itself, so that follows too
     const low = parts.filter(s => s.getBoundingClientRect().top < innerHeight - 2).pop() || first;
@@ -57,20 +59,18 @@
   const work = $('#work');
   if (work) {
     const list = $('.cases', work), cases = $$('.case', work);
-    const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#${k}"/></svg>`, make = (tag, o) => Object.assign(document.createElement(tag), o);
-    const index = make('div', { className: 'index' }), pager = make('div', { className: 'pager' }), count = make('span', {}); index.setAttribute('role', 'tablist'); index.setAttribute('aria-label', 'Projects');
+    const make = (tag, o) => Object.assign(document.createElement(tag), o);
+    const index = make('div', { className: 'index' }); index.setAttribute('role', 'tablist'); index.setAttribute('aria-label', 'Projects');
     let on = -1;
     const tabs = cases.map((c, i) => {
       const k = c.dataset.key, b = make('button', { type: 'button', id: 'tab-' + k, textContent: c.dataset.name }); b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', c.id = 'case-' + k);
       c.setAttribute('role', 'tabpanel'); c.setAttribute('aria-labelledby', b.id); b.addEventListener('click', () => open(i)); index.append(b); return b;
     });
     const step = d => open((on + d + cases.length) % cases.length, d);
-    [['Previous project', 'i-prev', -1], ['Next project', 'i-next', 1]].forEach(([t, k, d]) => { const b = make('button', { type: 'button', innerHTML: icon(k) }); b.setAttribute('aria-label', t); b.addEventListener('click', () => step(d)); pager.append(b); });
-    pager.firstChild.after(count);
     function open(i, way = i - on) {
       if (i === on) return; const start = on < 0; on = i; const c = cases[i], look = getComputedStyle(c);
       cases.forEach((o, k) => o.classList.toggle('now', k === i)); tabs.forEach((b, k) => { b.setAttribute('aria-selected', k === i); b.tabIndex = k === i ? 0 : -1; });
-      c.style.setProperty('--from', way < 0 ? '-40px' : '40px'); c.style.setProperty('--turn', way < 0 ? -1 : 1); count.textContent = `${i + 1} of ${cases.length}`;
+      c.style.setProperty('--from', way < 0 ? '-40px' : '40px'); c.style.setProperty('--turn', way < 0 ? -1 : 1);
       ['--tone', '--lamp'].forEach(k => work.style.setProperty(k, look.getPropertyValue(k)));
       if (!start) { const b = tabs[i]; index.scrollTo({ left: b.offsetLeft - (index.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); }
       work.dispatchEvent(new CustomEvent('project', { detail: i }));
@@ -82,7 +82,7 @@
     let x = 0, y = 0; // a swipe across the pictures
     list.addEventListener('touchstart', e => { x = e.touches[0].clientX; y = e.touches[0].clientY; }, { passive: true });
     list.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.6) step(dx < 0 ? 1 : -1); }, { passive: true });
-    $('.stage-top', work).append(index, pager); list.classList.add('tabbed'); open(0);
+    $('.stage-top', work).append(index); list.classList.add('tabbed'); open(0);
   }
 
   /* ================= Before and after ================= */
@@ -119,7 +119,7 @@
   const form = $('#form');
   if (form) (function () {
     const KEY = 'brief', note = $('.note', form), brief = $('.brief'), asks = $$('.ask', form), boxes = $$('input[name=about]', form);
-    const next = $('.next', form), back = $('.back', form), send = $('.send', form), onwards = ['Continue to project details', 'Continue to contact details'];
+    const next = $('.next', form), back = $('.back', form), send = $('.send', form), onwards = ['Describe the task', 'Add your contact details'], promise = $('.promise', form), step = $('.count b', form);
     const f = { message: $('#f-msg'), budget: $('#f-budget'), other: $('#f-other'), timing: $('#f-when'), name: $('#f-name'), email: $('#f-email'), business: $('#f-firm'), website: $('#f-site') };
     const val = k => f[k].value.trim(), about = () => boxes.filter(i => i.checked).map(i => i.value), money = () => val('other') || val('budget');
     let at = 0, begun = false, busy = false;
@@ -129,7 +129,7 @@
       const on = about();
       $$('.needs [data-for]', brief).forEach(li => li.classList.toggle('on', on.includes(li.dataset.for)));
       $('.from', brief).textContent = [val('name'), val('business')].filter(Boolean).join(', ') || 'You';
-      $('.words', brief).textContent = val('message'); $('.money', brief).textContent = money() || 'Not said'; $('.when', brief).textContent = val('timing') || 'Not said';
+      $('.words', brief).textContent = val('message'); $('.money', brief).textContent = money() || 'Not specified'; $('.when', brief).textContent = val('timing') || 'Not specified';
       $$('.edit', brief).forEach(b => { b.hidden = at <= +b.dataset.to; });
       brief.classList.toggle('begun', at > 0 || !!val('message')); // on a phone it stays short until there is something in it
     }
@@ -155,7 +155,7 @@
     function ask(i, focus) {
       form.style.setProperty('--from', i < at ? '-40px' : '40px'); at = i;
       asks.forEach((a, k) => { a.classList.toggle('now', k === i); $$('.count i', form)[k].classList.toggle('on', k <= i); });
-      back.hidden = !i; next.hidden = i === asks.length - 1; next.textContent = onwards[i] || ''; send.hidden = !next.hidden; note.textContent = ''; fill();
+      back.hidden = !i; next.hidden = i === asks.length - 1; next.textContent = onwards[i] || ''; send.hidden = promise.hidden = !next.hidden; step.textContent = `Step ${i + 1} of ${asks.length}`; note.textContent = ''; fill();
       if (!focus) return;
       // On a phone the keyboard stays away until a field is tapped
       ((matchMedia('(pointer: fine)').matches && $('textarea, input:not([type=checkbox])', asks[i])) || $('legend', asks[i])).focus({ preventScroll: true }); above();
@@ -184,13 +184,13 @@
       if (![0, 1, 2].every(check)) return;
       busy = true; send.disabled = back.disabled = true; send.textContent = 'Sending'; note.textContent = ''; brief.classList.add('sending');
       if (matchMedia('(pointer: coarse)').matches) document.activeElement.blur(); above(false, brief); // the keyboard goes, the brief is seen leaving
-      const raw = Object.fromEntries(new FormData(form)), data = { needs: about().join(', '), message: raw.message, budget: raw.budget_other || raw.budget || 'Not said', timing: raw.timing || 'Not said', name: raw.name, email: raw.email, business: raw.business || 'Not said', website: raw.website || 'Not said', _gotcha: raw._gotcha, subject: raw.subject };
+      const raw = Object.fromEntries(new FormData(form)), data = { needs: about().join(', '), message: raw.message, budget: raw.budget_other || raw.budget || 'Not specified', timing: raw.timing || 'Not specified', name: raw.name, email: raw.email, business: raw.business || 'Not specified', website: raw.website || 'Not specified', _gotcha: raw._gotcha, subject: raw.subject };
       const ok = await post(form, data);
       busy = false; send.disabled = back.disabled = false; send.textContent = 'Request a proposal'; brief.classList.remove('sending');
       if (!ok) { sorry(note, form, 'My project brief', letter(), ok === null); above(false, note); return; }
       track('submit_project_enquiry'); store.set(KEY, null); brief.classList.add('sent');
       const more = Object.assign(document.createElement('button'), { type: 'button', className: 'btn btn-line', textContent: 'Send another' });
-      form.style.minHeight = form.offsetHeight + 'px'; note.replaceChildren(`Thank you, ${firstName(raw.name)}. I’ve received your project brief and will reply by email with the next steps.`, more);
+      form.style.minHeight = form.offsetHeight + 'px'; note.replaceChildren(`Thank you, ${firstName(raw.name)}. I’ve received your project brief and will reply by email within 24 hours.`, more);
       form.reset(); form.classList.add('done'); $$('.edit', brief).forEach(b => { b.hidden = true; });
       more.addEventListener('click', () => { again(); $('legend', asks[0]).focus({ preventScroll: true }); above(); }); above(false, note);
     });

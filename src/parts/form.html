@@ -15,27 +15,27 @@
         <li data-for="Custom software"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-app"/></svg>Custom software</li>
         <li data-for="Maintenance"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-care"/></svg>Maintenance</li>
         <li data-for="I need advice"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ask"/></svg>Advice</li>
-        <li class="none">Choose what you need. It lands here.</li>
+        <li class="none">Your selections will appear here.</li>
       </ul></div>
       <div class="row"><p class="lbl">Task</p><button type="button" class="edit" data-to="1">Change<span class="heard"> the task, budget or timing</span></button>
       <p class="words"></p></div>
-      <dl class="terms"><div><dt>Budget</dt><dd class="money">Not said</dd></div><div><dt>Timing</dt><dd class="when">Not said</dd></div></dl>
+      <dl class="terms"><div><dt>Budget</dt><dd class="money">Not specified</dd></div><div><dt>Timing</dt><dd class="when">Not specified</dd></div></dl>
       <span class="stamp" aria-hidden="true">Received</span>
     </div>
   </div>
   <form id="form" action="{{form}}" data-mail="{{mail}}" method="POST" novalidate>
-    <div class="count" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="count" aria-hidden="true"><b>Step 1 of 3</b><i></i><i></i><i></i></div>
     <div class="asks">
       <fieldset class="ask">
         <legend tabindex="-1">What do you need?</legend>
         <p class="hint" id="about-hint">Select all that apply.</p>
         <div class="chips">
-          <label style="--g:#1f5794"><input type="checkbox" name="about" value="A new website"><span>A new website</span></label>
-          <label style="--g:#006e68"><input type="checkbox" name="about" value="A website redesign"><span>A website redesign</span></label>
-          <label style="--g:#1f5794"><input type="checkbox" name="about" value="An online store"><span>An online store</span></label>
-          <label style="--g:#006e68"><input type="checkbox" name="about" value="Custom software"><span>Custom software</span></label>
-          <label style="--g:#1f5794"><input type="checkbox" name="about" value="Maintenance"><span>Maintenance</span></label>
-          <label style="--g:#006e68"><input type="checkbox" name="about" value="I need advice"><span>I need advice</span></label>
+          <label><input type="checkbox" name="about" value="A new website"><span>A new website</span></label>
+          <label><input type="checkbox" name="about" value="A website redesign"><span>A website redesign</span></label>
+          <label><input type="checkbox" name="about" value="An online store"><span>An online store</span></label>
+          <label><input type="checkbox" name="about" value="Custom software"><span>Custom software</span></label>
+          <label><input type="checkbox" name="about" value="Maintenance"><span>Maintenance</span></label>
+          <label><input type="checkbox" name="about" value="I need advice"><span>I need advice</span></label>
         </div>
         <p class="err" id="e-about" role="alert"></p>
         <p class="aside">Hiring for a role or contract? <a href="/engineering/#role">Use the recruiters’ form</a>.</p>
@@ -63,9 +63,10 @@
     <p class="trap" aria-hidden="true"><label>Leave this empty <input name="_gotcha" tabindex="-1" autocomplete="off"></label></p>
     <input type="hidden" name="subject" value="New project enquiry from your website">
     <div class="go">
-      <button class="btn next" type="button" hidden>Continue to project details</button>
+      <button class="btn next" type="button" hidden>Describe the task</button>
       <button class="btn send" type="submit">Request a proposal</button>
       <button class="btn btn-line back" type="button" hidden>Back</button>
+      <p class="promise">I reply within 24 hours.</p>
     </div>
     <div class="note" role="status"></div>
   </form>

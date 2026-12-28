@@ -23,16 +23,17 @@ Never edit `index.html` or the other finished pages by hand: the next run overwr
 - `tools/build.py`: the four services, the four case studies, every page's title and description, and the sitemap
 - `assets/css/site.css`: colours and layout. The colours are at the top
 - `assets/js/site.js`: header, menu, tabs, both forms, the Nairobi clock
-- `assets/js/motion.js`: what moves, and when. Words never wait for it
-- `assets/js/demos.js`: the order, trip and repair people can try, and the checks on the recruiters' page. The prices are copies of the live sites' on 28 December 2026
-- `assets/js/mark.js`, `flask.js`, `trip.js`: the steel VM, the glass flask and the journey, drawn live with WebGL2. The flask and the journey load only when someone is near. The journey's words are the four `<li>` in `src/parts/process.html`, its four objects are the functions `talk()` to `rocket()`
-- `assets/film/`: the short films, an `.mp4` each and a `.webp` that shows until it plays
-- `assets/img/`: pictures of the live sites. `-1` to `-3` are desktop, `-m1` to `-m3` phone, `-s` small copies. `royal-path-1` to `-3` are the parent's path. `before` and `after` are the two halves of Before and after. `share.jpg` is what people see when the link is shared
+- `assets/js/motion.js`: what moves, and when. Words are never hidden or faded while they wait, so the page reads the same however fast it is scrolled
+- `assets/js/demos.js`: the order, trip and repair people can try, and the checks on the recruiters' page. The order is on the first page too. The prices are copies of the live sites' on 28 December 2026
+- `assets/js/wall.js`: the moving background of the first screen, a wall of steel pins that pushes itself into the VM, an elephant, a kitchen scale and a dripping tap. Drawn live with WebGL2; the shapes are in `SHAPES`. Where it can't run, or when someone asks their device for less movement, a still picture (`hall.webp`, `hall-tall.webp`) or a still wall shows instead
+- `assets/js/mark.js`, `flask.js`: the steel VM at the end of each page and the glass flask, drawn live with WebGL2. The flask loads only when someone is near
+- `assets/film/`: the short films, an `.mp4` each and a `.webp` that shows until it plays. Each plays once, and again when a mouse points at it
+- `assets/img/`: pictures of the live sites. `-1` to `-3` are whole pages. `-t1` to `-t3` show the task a case study talks about, and `-m1` to `-m3` the same on a phone: the preview goes through them once and stops on the last (`frames` in `tools/build.py` says how many). `-s` are small copies. `royal-path-1` and `-2` start the parent's path. `before` and `after` are the two halves of Before and after. `share.jpg` is what people see when the link is shared
 - Load times are the middle value of five loads each on 27 December 2026, in Chrome at phone size, 9 Mbps down, 60 ms delay. Before and after compares the first version of this site with this one at 390 × 844. Measure again before changing either
 
 People whose device is set to reduce motion get the same pages, still. Without JavaScript everything is visible, and the form shows all its questions at once.
 
-The VM logo is one outline, written in three places: the `#vm` symbol in `src/parts/icons.html`, `assets/img/icon.svg`, and `EDGE` in `mark.js`.
+The VM logo is one outline, written in four places: the `#vm` symbol in `src/parts/icons.html`, `assets/img/icon.svg`, and `EDGE` in both `mark.js` and `wall.js`.
 
 "Discuss a new website" and its like tick a choice in the form. Their `need` in `tools/build.py` must match that choice's `value` exactly.
 

@@ -1,4 +1,4 @@
-/* Movement: the opening, what is uncovered as you scroll, the pages of the portfolio, and the steel mark at the end.
+/* Movement: the opening, what settles as you scroll, the pages of the portfolio, and the steel mark at the end.
    Nothing here runs for people who ask for less movement, except one still picture of the mark. */
 (function () {
   'use strict';
@@ -33,55 +33,49 @@
   const give = e => { root.classList.remove('motion', 'opening'); console.warn('Movement is off:', e && e.message); };
 
   const rgb = h => [1, 3, 5].map(i => parseInt(h.trim().slice(i, i + 2), 16) / 255), colour = k => rgb(getComputedStyle(root).getPropertyValue(k));
-  const hero = $('.hero'), work = $('#work'), next = hero && hero.nextElementSibling, ride = $('#process'), mouse = { x: 0, y: 0 };
+  const hero = $('.hero'), work = $('#work'), mouse = { x: 0, y: 0 };
   if (moving) addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mouse.x = e.clientX / innerWidth - .5; mouse.y = e.clientY / innerHeight - .5; } }, { passive: true });
 
-  /* ================= The first screen: the steel mark in front of a wave of plain pages, some of which turn into sites that stand out ================= */
-  // k: how many pixels one unit of the scene is. x, y: where its middle is. dx, size: how far aside the mark stands, and how big it is. mx, my: where that puts it
-  const place = {}, SIZE = .56;
+  /* ================= The first screen: a wall of steel pins that pushes itself into shapes ================= */
+  // k: pixels between two pins. size: pins in half a shape. x, y: its middle. from, end: how far left and how far down pins are needed. calm: where the words are, and how dim the wall is there
+  const place = {};
   function measure() {
-    const w = hero.clientWidth, h = hero.clientHeight, top = $('.bar').offsetHeight, text = $('.hero-text'), words = Math.min(text.offsetTop, $('.hero-side').offsetTop), tall = w < h, side = w > 1140 && h > 520; // beside the words, or above them
-    const foot = side ? h * .8 : words, room = foot - top, k = side ? Math.min(w * .165, h * .27) : Math.max(24, tall ? Math.min(w * .31, room * .5) : Math.min(w * .165, room * .56));
-    const x = w / 2, y = side ? h * .47 : top + room * .5, dx = side ? Math.min(2.05, (w / 2 - 1.05 * SIZE * k - w * .05) / k) : 0;
-    hero.classList.toggle('tight', !side && room < 96); // no room for the mark: the words matter more
-    Object.assign(place, { tall, side, w, top, k, x, y, dx, size: SIZE, foot: foot + 20, mx: x + dx * k, my: y + (.503 - .503 * SIZE) * k, words: side ? [text.offsetLeft + $('h1').scrollWidth + 30, words - 20] : [0, 0] });
+    const w = hero.clientWidth, h = hero.clientHeight, top = $('.bar').offsetHeight, text = $('.hero-text'), words = Math.min(text.offsetTop, $('.hero-side').offsetTop);
+    const lines = document.createRange(); lines.selectNodeContents($('.offer'));
+    const right = text.offsetLeft + Math.max(lines.getBoundingClientRect().width, ...$$('h1 > span').map(s => s.offsetWidth)), side = w - right > 240; // beside the words where there is room, or else above them
+    const room = side ? w - right : words - top, half = side ? Math.min((h - top) * .43, room * .425) : Math.min(w * .4, room * .47), size = side ? 28 : clamp(Math.round(half / 5.2), 17, 27);
+    hero.classList.toggle('tight', !side && room < 96); // no room for the wall: the words matter more
+    Object.assign(place, { side, k: half / size, size, half, x: side ? right + room * .535 : w / 2, y: side ? top + (h - top) * .49 : top + room * .5, bar: top / h, from: side ? w * .08 : 0, end: side ? h : words + 40, calm: side ? [right / w - .06, right / w + .11, .2, 1] : [(words - 46) / h, (words + 14) / h, .1, 0] });
   }
-  const EYE = .46; // how high the camera stands
   function hall(early) { // early: the opening is still drawing the mark, and says when to switch the lights on
-    const canvas = $('#hall'), scene = window.Steel && window.Steel(canvas, true), poster = () => { canvas.remove(); hero.classList.add('poster'); };
+    const canvas = $('#hall'), scene = window.Wall && window.Wall(canvas), poster = () => { canvas.remove(); hero.classList.add('poster'); };
     if (!scene) { poster(); return null; }
     let lost = false; canvas.addEventListener('webglcontextlost', () => { lost = true; poster(); });
-    const page = colour('--deep'), pool = colour('--pool'), fit = () => { measure(); scene.size(); scene.gather(place.k, [place.dx, place.size]); };
-    const view = eye => ({ ...place, eye, reach: Math.max(46, place.k * .3), stars: place.tall ? 16 : 30 });
-    const shot = o => scene.draw({ ...place, page, pool, alpha: 1, back: .3, tilt: 0, ...o });
-    function still() { // one picture of it, a few seconds in
+    const page = colour('--deep'), YAW = -.33, TILT = -.08, fit = () => { measure(); scene.fit({ ...place }); };
+    function still() { // one picture of it: the VM
       if (lost || scene.bad) { if (scene.bad) poster(); return; } if (!scene.ready()) { requestAnimationFrame(still); return; }
-      fit(); const eye = [0, EYE, 0]; for (let i = 0; i < 260; i++) scene.crowd.step(1 / 30, view(eye)); shot({ yaw: -.12, sweep: -.1, lean: .07, glow: 1, eye }); canvas.classList.add('on');
+      fit(); scene.show(0, 2); for (let i = 0; i < 60; i++) scene.step(1 / 40); scene.draw({ yaw: YAW, tilt: TILT, sweep: -.3, glow: 1, page }); canvas.classList.add('on');
     }
-    if (!moving) { still(); addEventListener('resize', still); return null; }
+    const settled = f => new ResizeObserver(f).observe($('.hero-text')); // the words take their final size when their font arrives
+    if (!moving) { still(); addEventListener('resize', still); settled(still); return null; }
 
-    let near = true, running = false, born = 0, last = 0, held = early, yaw = 0, ex = 0, ey = EYE, away = 0, burst = 0, over = null, seen = 0;
+    let near = true, running = false, born = 0, last = 0, held = early, yaw = 0, tilt = 0, over = null, seen = 0;
     const wake = () => { if (!running && !lost && !scene.bad) { running = true; last = 0; requestAnimationFrame(frame); } };
-    const covered = () => { const y = next.getBoundingClientRect().top; near = y > 0; away = clamp(1 - y / hero.offsetHeight); if (near) wake(); };
     const spot = e => { const r = hero.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     hero.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { over = spot(e); seen = performance.now(); } }, { passive: true }); hero.addEventListener('pointerleave', () => { over = null; });
-    hero.addEventListener('pointerdown', e => { if (scene.crowd && !e.target.closest('a, button')) scene.crowd.touch(...spot(e)); }, { passive: true }); // a tap sends colour through the crowd
+    hero.addEventListener('pointerdown', e => { if (scene.pins && !e.target.closest('a, button')) scene.touch(...spot(e)); }, { passive: true }); // a tap sends a ring through the pins
     function frame(now) {
       if (!near || lost) { running = false; return; }
       if (scene.bad) { running = false; poster(); return; }
       requestAnimationFrame(frame); if (!scene.ready() || held) return; scene.pace(now);
       if (!born) { born = now; canvas.classList.add('on'); }
-      const t = (now - born) / 1000, dt = last ? Math.min(.034, (now - last) / 1000) : .016, come = 1 - Math.pow(1 - clamp(t / 1.8), 4); last = now; // the lights come up and the camera draws back
-      if (t > burst) { scene.crowd.burst(burst ? (Math.random() - .5) * 3 : 0, burst ? .6 : -.5, burst ? -2.8 : 0, burst ? 2.6 : 3.6); burst = burst ? t + 11 + Math.random() * 5 : 9; } // colour runs out from the mark, and again every so often
-      const idle = clamp((t - .8) / 3), f = .05;
-      yaw = lerp(yaw, (mouse.x * .55 + Math.sin(t * .34) * .1) * idle + away * .7, f); ex = lerp(ex, mouse.x * .8 + Math.sin(t * .23) * .08 * idle, f); ey = lerp(ey, EYE - mouse.y * .3 + away * .5, f);
-      const eye = [ex, Math.max(ey, -.2), lerp(-1.1, 0, come) - away * 1.4];
-      scene.crowd.step(dt, { ...view(eye), on: over && now - seen < 4000, px: over && over[0], py: over && over[1] });
-      shot({ yaw, sweep: lerp(-2.7, .1 + yaw * 1.7 + Math.sin(t * .3) * .3 * idle, come), lean: lerp(.07, -.07, ease(clamp((Math.abs(yaw) - .1) / .25))), glow: lerp(.2, 1, ease(clamp(t / .8))), eye });
+      const t = (now - born) / 1000, dt = last ? Math.min(.034, (now - last) / 1000) : .016, aside = ease(clamp((t - .25) / 2)); last = now; // straight on at first, then the camera steps aside and the depth shows
+      yaw = lerp(yaw, (YAW + Math.sin(t * .31) * .07 + mouse.x * .18) * aside, .06); tilt = lerp(tilt, (TILT + Math.sin(t * .23) * .035 - mouse.y * .1) * aside, .06);
+      scene.step(dt, over && now - seen < 2500 ? over : null); scene.draw({ yaw, tilt, sweep: Math.sin(t * .37) * 1.5, glow: lerp(.25, 1, ease(clamp(t / .7))), page });
     }
-    let timer; addEventListener('resize', () => { fit(); clearTimeout(timer); timer = setTimeout(fit, 250); });
-    addEventListener('scroll', covered, { passive: true }); fit(); document.fonts.ready.then(fit); covered(); wake();
-    return { ready: () => scene.ready(), get bad() { return scene.bad || lost; }, light() { held = false; }, hurry() { if (born) born = Math.min(born, performance.now() - 1600); } };
+    let timer; addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => { fit(); wake(); }, 120); });
+    new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) wake(); }).observe(hero); fit(); settled(() => { fit(); wake(); }); wake();
+    return { ready: () => scene.ready(), get bad() { return scene.bad || lost; }, light() { held = false; }, hurry() { if (born) born = Math.min(born, performance.now() - 1200); } };
   }
 
   /* ================= The mark on its own, at the end of the page ================= */
@@ -124,9 +118,9 @@
     const first = hero && root.classList.contains('opening') && scrollY < 40, room = hero && hall(first);
     if (first && room) {
       measure();
-      const big = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), size = () => { const f = 1 + .0235 * SIZE, u = place.k * SIZE * f; big.style.cssText = `width:${1.79 * u}px;left:${place.x + place.dx * place.k * f - .895 * u}px;top:${place.my + (place.my - place.y + EYE * place.k) * (f - 1) - .5 * u}px`; };
+      const big = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), size = () => { const u = place.half * 1.09; big.style.cssText = `width:${1.967 * u}px;left:${place.x - .9835 * u}px;top:${place.y - .55 * u}px`; };
       big.setAttribute('viewBox', '0 0 179 100'); big.setAttribute('class', 'vm opening-mark'); big.setAttribute('aria-hidden', 'true');
-      big.append($('#vm path').cloneNode()); hero.prepend(big); size(); document.fonts.ready.then(() => { measure(); size(); }); addEventListener('resize', size);
+      big.append($('#vm path').cloneNode()); hero.prepend(big); size(); new ResizeObserver(() => { measure(); size(); }).observe($('.hero-text')); addEventListener('resize', size);
       const path = $('path', big), len = path.getTotalLength(), runs = []; path.style.strokeDasharray = len;
       const play = (frames, o) => { const a = path.animate(frames, { fill: 'both', ...o }); runs.push(a); return a; };
       play({ strokeDashoffset: [len, 0] }, { duration: 480, easing: 'cubic-bezier(.6,0,.2,1)' });
@@ -142,39 +136,20 @@
     }
     root.classList.remove('opening');
 
-    /* ================= Uncovering things as they arrive ================= */
-    // Everything is on the page from the start, for whoever looks without scrolling: a search engine, a preview, a full-page picture.
-    // Only while someone scrolls does what lies below the screen wait to be uncovered. A moment after they stop, nothing is hidden again
-    const todo = new Set(), arrive = new Map(); let armed = false, rest;
-    const eye = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting || e.boundingClientRect.top < 0) uncover(e.target); }), { rootMargin: '0px 0px -11% 0px', threshold: .01 });
-    const uncover = el => { eye.unobserve(el); todo.delete(el); el.classList.remove('wait'); const f = arrive.get(el); arrive.delete(el); if (f) f(); };
-    const watch = (el, f) => { if (f) arrive.set(el, f); todo.add(el); eye.observe(el); };
-    const show = () => { armed = false; todo.forEach(el => el.classList.remove('wait')); };
-    addEventListener('scroll', () => {
-      clearTimeout(rest); rest = setTimeout(show, 1400); if (armed) return; armed = true;
-      const below = [...todo].filter(el => el.getBoundingClientRect().top > innerHeight); below.forEach(el => el.classList.add('wait'));
-    }, { passive: true });
-    document.addEventListener('focusin', e => { const el = e.target.closest('.wait'); if (el) uncover(el); });
-
-    // A heading is cut into the lines it has fallen into, and put back in one piece once they have risen
-    function rows(h) {
-      const words = h.textContent.trim().split(/\s+/), text = h.textContent; h.textContent = '';
-      const spans = words.map((w, i) => { const s = document.createElement('span'); s.textContent = w; if (i) h.append(' '); h.append(s); return s; });
-      const lines = []; let y = null; spans.forEach(s => { if (s.offsetTop !== y) { lines.push([]); y = s.offsetTop; } lines[lines.length - 1].push(s.textContent); });
-      h.textContent = ''; lines.forEach((l, i) => { const m = document.createElement('span'), s = document.createElement('span'); m.className = 'rowmask'; s.style.setProperty('--i', i); s.textContent = l.join(' ') + (i < lines.length - 1 ? ' ' : ''); m.append(s); h.append(m); });
-      h.classList.add('cut'); return () => setTimeout(() => { h.textContent = text; h.classList.remove('cut'); }, 1500 + lines.length * 110);
-    }
-
-    document.fonts.ready.then(() => $$('main h2').filter(h => !h.children.length).forEach(h => watch(h, rows(h))));
-    const lines = $$('.ways li a, .scope > div, .jobs li'); lines.forEach(el => { el.classList.add('line'); nth([...el.children]); });
-    lines.forEach(el => watch(el));
-    ['.picks li', '.creed > p, .creed > .btn', '.tile', '.ba figcaption > *, .ba-pics', '.vals li', '.pricing > :not(h2)', '.faq details', '.spec > *', '.person, .direct .act', '.direct .small', '.start .lead, #form, .brief', '.rows li', '.halves > *', '.beside > *', '.decision', '.path li', '.shots figure', '.learn > *', '.rolebox > *', '.talk > *']
-      .forEach(s => { const l = $$(s); nth(l); l.forEach(el => { el.classList.add('rise'); watch(el); }); });
+    /* ================= Things settle as they arrive ================= */
+    // Pictures, cards and lists come up a little and their lines are drawn. Nothing is ever faded or hidden, so the page reads the same however fast it is scrolled.
+    // Headings, the form and the working examples don't move at all
+    const eye = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting || e.boundingClientRect.top < 0) { eye.unobserve(e.target); e.target.classList.remove('wait'); } }), { rootMargin: '0px 0px -4% 0px' });
+    const settle = (s, kind) => { const l = $$(s); nth(l); l.forEach(el => { el.classList.add(kind); if (el.getBoundingClientRect().top > innerHeight) { el.classList.add('wait'); eye.observe(el); } }); };
+    settle('.ways li a, .scope > div, .jobs li, .steps li', 'line');
+    ['.picks li', '.creed > p, .creed > .btn', '.tile', '.ba-pics', '.sample', '.person', '.rows li > a', '.beside > a', '.path li', '.shots figure'].forEach(s => settle(s, 'rise'));
     // The films: fetched when they are near, moving only while in view. Whoever saves data keeps the still picture
     if (!(navigator.connection || {}).saveData) $$('.film[data-film]').forEach(box => soon(box, () => {
       const v = document.createElement('video'), src = `/assets/film/${box.dataset.film}.mp4`, show = e => e.target.classList.add('on');
-      v.muted = v.loop = v.playsInline = v.disablePictureInPicture = true; v.setAttribute('aria-hidden', 'true'); v.src = src; v.addEventListener('timeupdate', show, { once: true }); box.append(v);
-      const see = new IntersectionObserver(es => { if (es.pop().isIntersecting) v.play().catch(refused); else v.pause(); }, { threshold: .25 }); see.observe(box);
+      v.muted = v.playsInline = v.disablePictureInPicture = true; // once through, ending on the still it began with. Pointing at it plays it again
+      v.setAttribute('aria-hidden', 'true'); v.src = src; v.addEventListener('timeupdate', show, { once: true }); box.append(v);
+      const see = new IntersectionObserver(es => { if (!es.pop().isIntersecting) v.pause(); else if (!v.ended) v.play().catch(refused); }, { threshold: .25 }); see.observe(box);
+      (box.closest('.tile') || box).addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && v.ended) v.play().catch(refused); });
       function refused(e) { // Safari plays no video while a phone or Mac saves power, but it shows the same file as a moving picture
         if (e.name !== 'NotAllowedError') return; see.disconnect(); v.remove(); const i = new Image(); i.alt = ''; i.onload = show; i.onerror = () => i.remove(); i.src = src; box.append(i);
       }
@@ -186,40 +161,24 @@
     const pics = $('.ba-pics'); if (pics) { const line = $('input', pics); let held = false; ['pointerdown', 'keydown'].forEach(k => line.addEventListener(k, () => { held = true; }, { once: true }));
     new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect(); const t0 = performance.now(), f = now => { const t = clamp((now - t0 - 500) / 2600); if (held) return; line.value = 50 + 22 * Math.sin(t * Math.PI * 2); line.dispatchEvent(new Event('input')); if (t < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }, { threshold: .55 }).observe(pics); }
 
-    /* ================= The journey ================= */
-    // On one screen, and it plays by itself; trip.js, fetched when it is near, does the rest. Without it, it is a list with pictures
-    if (ride && (room || !hero) && innerHeight >= 480) {
-      ride.classList.add('ride'); $('.steps li').classList.add('now');
-      const fail = () => ride.classList.remove('ride');
-      soon(ride, () => fetchJs('/assets/js/trip.js', null, fail));
-    }
-
-    /* ================= Case studies: two more pages of each site are laid over the first while you look ================= */
+    /* ================= Case studies: the preview goes through the task once and stops on the result ================= */
     if (work) {
-    const cases = $$('.case'), fetched = new Set(); let turns = [], seen = false, shown = 0;
-    function views(c) {
+    const cases = $$('.case'), fetched = new Set(), play = document.createElement('button'), LAST = 2600; let timer = 0, seen = false, held = false, shown = 0, at = 1;
+    Object.assign(play, { type: 'button', className: 'play' });
+    const count = c => +c.dataset.frames, ended = () => at >= count(cases[shown]);
+    const say = () => { play.textContent = ended() ? 'Replay' : held ? 'Play' : 'Pause'; play.setAttribute('aria-label', `${play.textContent} the preview`); };
+    function views(c) { // the pictures after the first are fetched when the project is open, or next in line
       const wide = innerWidth > 639, k = c.dataset.key; if (!wide && fetched.has(k) || fetched.has(k + 'w')) return; fetched.add(k); if (wide) fetched.add(k + 'w');
       $$('img', c).forEach(i => { i.loading = 'eager'; });
-      const lay = (box, name, big) => { if ($('.v2', box)) return; [2, 3].forEach(n => { const i = new Image(); i.alt = ''; i.className = 'v' + n; if (big) { i.sizes = innerWidth > 960 ? '56vw' : '88vw'; i.srcset = `${name}${n}-s.webp 800w, ${name}${n}.webp 1600w`; } i.src = `${name}${n}.webp`; box.append(i); }); };
-      lay($('.phone .reel', c), `/assets/img/${k}-m`); if (wide) lay($('.screen', c), `/assets/img/${k}-`, true);
+      const lay = (box, name, big) => { if ($('.v2', box)) return; for (let n = 2; n <= count(c); n++) { const i = new Image(); i.alt = ''; i.className = 'v' + n; if (big) { i.sizes = innerWidth > 960 ? '56vw' : '88vw'; i.srcset = `${name}${n}-s.webp 800w, ${name}${n}.webp 1600w`; } i.src = `${name}${n}.webp`; box.append(i); } };
+      lay($('.phone .reel', c), `/assets/img/${k}-m`); if (wide) lay($('.screen', c), `/assets/img/${k}-t`, true);
     }
-    function look() { // starts again from the first page each time a project is opened
-      turns.forEach(clearTimeout); cases.forEach(c => c.classList.remove('two', 'three')); if (!seen) return; const c = cases[shown]; views(c);
-      turns = [setTimeout(() => c.classList.add('two'), 3200), setTimeout(() => c.classList.add('three'), 6600), setTimeout(() => views(cases[(shown + 1) % cases.length]), 1500)];
+    const turn = () => cases.forEach((c, i) => { c.classList.toggle('two', i === shown && at > 1); c.classList.toggle('three', i === shown && at > 2); });
+    const go = () => { clearTimeout(timer); say(); if (!seen || held || ended()) return; timer = setTimeout(() => { at++; turn(); if (at === 2) views(cases[(shown + 1) % cases.length]); go(); }, LAST); };
+    const restart = () => { at = 1; turn(); if (seen) views(cases[shown]); go(); };
+    play.addEventListener('click', () => { if (ended()) { held = false; restart(); } else { held = !held; go(); } });
+    work.addEventListener('project', e => { if (!play.isConnected) $('.stage-top', work).append(play); shown = e.detail; restart(); }); // site.js makes the tabs, and says which project is open
+    new IntersectionObserver(([e]) => { if (e.isIntersecting === seen) return; seen = e.isIntersecting; if (seen) views(cases[shown]); go(); }, { threshold: .3 }).observe(work);
     }
-    work.addEventListener('project', e => { shown = e.detail; look(); });
-    new IntersectionObserver(([e]) => { if (e.isIntersecting !== seen) { seen = e.isIntersecting; look(); } }, { threshold: .3 }).observe(work);
-    }
-    if (!hero) return;
-
-    /* ================= What follows the scroll ================= */
-    // The first screen stays where it is, and the next part slides over it
-    const arrange = () => hero.classList.toggle('hold', hero.offsetHeight <= innerHeight + 1);
-    hero.addEventListener('focusin', () => { if (hero.classList.contains('hold') && next.getBoundingClientRect().top < innerHeight * .75) scrollTo({ top: 0, behavior: 'instant' }); });
-
-    let busy = false;
-    function tick() { const h = hero.offsetHeight, n = next.getBoundingClientRect().top; if (n > -h) hero.style.setProperty('--cover', (clamp(1 - n / h) * .7).toFixed(3)); busy = false; }
-    const wake = () => { if (!busy) { busy = true; requestAnimationFrame(tick); } };
-    arrange(); wake(); addEventListener('scroll', wake, { passive: true }); addEventListener('resize', () => { arrange(); wake(); });
   } catch (e) { give(e); }
 })();
