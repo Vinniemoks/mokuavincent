@@ -47,7 +47,7 @@ The VM logo is one outline, written in four places: the `#vm` symbol in `src/par
 ## Turn on email (once, after the site is live)
 
 1. Sign in at https://formspree.io and create a form. The inbox it sends to is chosen there, not in this project.
-2. Put the address it gives, like `https://formspree.io/f/abcdwxyz`, in `FORM` in `tools/build.py`, and write the pages again. Both forms use it. The address is public, not a password.
+2. Put the address it gives, like `https://formspree.io/f/abcdwxyz`, in `FORM` in `tools/build.py`, and write the pages again. Both forms use it. The address is public, not a password. The email's subject names the sender and what they need (`titled` in `site.js`), so Gmail doesn't stack enquiries in one conversation.
 3. Send yourself a message through the live form. It should arrive within a minute or so.
 
 If a message can't be sent, visitors read that, with WhatsApp and email links that already hold their answers, so nothing is lost.

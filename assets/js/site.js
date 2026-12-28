@@ -109,6 +109,9 @@
     } catch (e) { console.warn('Form:', e.message); return e.name === 'AbortError' ? null : false; } finally { clearTimeout(timer); clearTimeout(slow); }
   }
   const inbox = form => form.dataset.mail;
+  // The email's subject says who wrote and what for, so Gmail keeps every enquiry apart: "Custom software enquiry from Asha Njeri, Baraka Safaris"
+  const titled = (what, ...who) => `${what} enquiry from ${who.map(v => (v || '').trim().replace(/\s+/g, ' ').slice(0, 60)).filter(Boolean).join(', ')}`;
+  const wanted = list => { const s = list.length < 3 ? list.map(v => v.replace(/^(An?|I need) /, '').toLowerCase()).join(' and ') : ''; return s ? s[0].toUpperCase() + s.slice(1) : 'Project'; };
   function sorry(note, form, subject, text, unsure) { // nothing typed is lost: it can be tried again, or go another way with the words filled in
     const link = (t, href, blank) => { const a = Object.assign(document.createElement('a'), { textContent: t, href }); if (blank) { a.target = '_blank'; a.rel = 'noopener'; } return a; }, body = encodeURIComponent(text);
     note.replaceChildren(unsure ? 'I can’t tell whether your message arrived, because the mail service is slow to answer. To be sure, send it on ' : 'Your message hasn’t gone through. Your answers are still here. Try again or contact me on ', link('WhatsApp', `https://wa.me/${WA}?text=${body}`, true), ' or by ', link('email', `mailto:${inbox(form)}?subject=${encodeURIComponent(subject)}&body=${body}`), ', with your answers already filled in.');
@@ -184,7 +187,7 @@
       if (![0, 1, 2].every(check)) return;
       busy = true; send.disabled = back.disabled = true; send.textContent = 'Sending'; note.textContent = ''; brief.classList.add('sending');
       if (matchMedia('(pointer: coarse)').matches) document.activeElement.blur(); above(false, brief); // the keyboard goes, the brief is seen leaving
-      const raw = Object.fromEntries(new FormData(form)), data = { needs: about().join(', '), message: raw.message, budget: raw.budget_other || raw.budget || 'Not specified', timing: raw.timing || 'Not specified', name: raw.name, email: raw.email, business: raw.business || 'Not specified', website: raw.website || 'Not specified', _gotcha: raw._gotcha, subject: raw.subject };
+      const raw = Object.fromEntries(new FormData(form)), data = { needs: about().join(', '), message: raw.message, budget: raw.budget_other || raw.budget || 'Not specified', timing: raw.timing || 'Not specified', name: raw.name, email: raw.email, business: raw.business || 'Not specified', website: raw.website || 'Not specified', _gotcha: raw._gotcha, subject: titled(wanted(about()), raw.name, raw.business) };
       const ok = await post(form, data);
       busy = false; send.disabled = back.disabled = false; send.textContent = 'Request a proposal'; brief.classList.remove('sending');
       if (!ok) { sorry(note, form, 'My project brief', letter(), ok === null); above(false, note); return; }
@@ -208,7 +211,7 @@
       const miss = Object.entries(f).filter(([k, el]) => { const m = wrong[k](el.value.trim()); mark(el, m); return m; }); if (miss.length) { miss[0][1].focus(); return; }
       if (matchMedia('(pointer: coarse)').matches) document.activeElement.blur(); // the keyboard goes
       send.disabled = true; send.textContent = 'Sending'; note.textContent = '';
-      const data = Object.fromEntries(new FormData(role)), ok = await post(role, data); send.disabled = false; send.textContent = 'Send enquiry';
+      const data = Object.fromEntries(new FormData(role)); data.subject = titled('Role or contract', data.name, data.company); const ok = await post(role, data); send.disabled = false; send.textContent = 'Send enquiry';
       if (!ok) { sorry(note, role, 'A role or contract', `${data.message}\n\nFrom: ${[data.name, data.company, data.email].filter(Boolean).join(', ')}`, ok === null); seen(); return; }
       role.reset(); role.classList.add('done'); note.textContent = `Thank you, ${firstName(data.name)}. I’ve received your message and will reply by email.`; seen();
     });
