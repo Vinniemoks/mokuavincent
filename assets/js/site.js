@@ -202,13 +202,15 @@
     const f = { name: $('#r-name'), email: $('#r-email'), message: $('#r-msg') }, note = $('.note', role), send = $('.send', role);
     const wrong = { name: v => v ? '' : NAME, email: v => isMail(v) ? '' : MAIL, message: v => v ? '' : 'Tell me about the role in a line or two.' };
     Object.entries(f).forEach(([k, el]) => el.addEventListener('input', () => { if (el.hasAttribute('aria-invalid') && !wrong[k](el.value.trim())) mark(el, ''); }));
+    const seen = () => { const y = note.getBoundingClientRect().top - bar.offsetHeight - 20; if (y < 0 || y > innerHeight * .6) scrollBy({ top: y }); }; // the form shrinks once it is sent, so the answer is brought back under the header
     role.addEventListener('submit', async e => {
       e.preventDefault(); if (send.disabled) return;
       const miss = Object.entries(f).filter(([k, el]) => { const m = wrong[k](el.value.trim()); mark(el, m); return m; }); if (miss.length) { miss[0][1].focus(); return; }
+      if (matchMedia('(pointer: coarse)').matches) document.activeElement.blur(); // the keyboard goes
       send.disabled = true; send.textContent = 'Sending'; note.textContent = '';
       const data = Object.fromEntries(new FormData(role)), ok = await post(role, data); send.disabled = false; send.textContent = 'Send enquiry';
-      if (!ok) { sorry(note, role, 'A role or contract', `${data.message}\n\nFrom: ${[data.name, data.company, data.email].filter(Boolean).join(', ')}`, ok === null); return; }
-      role.reset(); role.classList.add('done'); note.textContent = `Thank you, ${firstName(data.name)}. I’ve received your message and will reply by email.`;
+      if (!ok) { sorry(note, role, 'A role or contract', `${data.message}\n\nFrom: ${[data.name, data.company, data.email].filter(Boolean).join(', ')}`, ok === null); seen(); return; }
+      role.reset(); role.classList.add('done'); note.textContent = `Thank you, ${firstName(data.name)}. I’ve received your message and will reply by email.`; seen();
     });
   }
 
