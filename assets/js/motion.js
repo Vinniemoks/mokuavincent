@@ -33,7 +33,7 @@
   const give = e => { root.classList.remove('motion', 'opening'); console.warn('Movement is off:', e && e.message); };
 
   const rgb = h => [1, 3, 5].map(i => parseInt(h.trim().slice(i, i + 2), 16) / 255), colour = k => rgb(getComputedStyle(root).getPropertyValue(k));
-  const hero = $('.hero'), work = $('#work'), next = hero.nextElementSibling, ride = $('#process'), mouse = { x: 0, y: 0 };
+  const hero = $('.hero'), work = $('#work'), next = hero && hero.nextElementSibling, ride = $('#process'), mouse = { x: 0, y: 0 };
   if (moving) addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mouse.x = e.clientX / innerWidth - .5; mouse.y = e.clientY / innerHeight - .5; } }, { passive: true });
 
   /* ================= The first screen: the steel mark in front of a wave of plain pages, some of which turn into sites that stand out ================= */
@@ -108,10 +108,12 @@
   }
   // Both glass and steel further down wait until they are about a screen away
   const soon = (el, f, near = '110%') => new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); f(); } }, { rootMargin: `0px 0px ${near} 0px` }).observe(el);
-  soon(sign, light);
-  if (getComputedStyle($('.lab')).display !== 'none') soon($('.lab'), () => { const s = document.createElement('script'); s.src = 'assets/js/flask.js'; s.onerror = () => $('.about').classList.add('nolab'); document.head.append(s); });
+  const fetchJs = (src, done, fail) => { const s = document.createElement('script'); s.src = src; if (done) s.onload = done; if (fail) s.onerror = fail; document.head.append(s); };
+  soon(sign, () => { if (window.Steel) light(); else fetchJs('/assets/js/mark.js', light); }); // the first page brought it along already
+  const lab = $('.lab');
+  if (lab && getComputedStyle(lab).display !== 'none') soon(lab, () => fetchJs('/assets/js/flask.js', null, () => $('.about').classList.add('nolab')));
 
-  if (!moving) { hall(false); return; }
+  if (!moving) { if (hero) hall(false); return; }
 
   try {
     const nth = (list, from = 0) => list.forEach((el, i) => el.style.setProperty('--i', i + from));
@@ -119,7 +121,7 @@
     /* ================= The opening ================= */
     // The words are there from the start. While the scene is being made ready, the logo is drawn where the steel one will stand
     try { sessionStorage.setItem('opened', 1); } catch (e) { /* private window */ } // once a visit, not on every page load
-    const first = root.classList.contains('opening') && scrollY < 40, room = hall(first);
+    const first = hero && root.classList.contains('opening') && scrollY < 40, room = hero && hall(first);
     if (first && room) {
       measure();
       const big = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), size = () => { const f = 1 + .0235 * SIZE, u = place.k * SIZE * f; big.style.cssText = `width:${1.79 * u}px;left:${place.x + place.dx * place.k * f - .895 * u}px;top:${place.my + (place.my - place.y + EYE * place.k) * (f - 1) - .5 * u}px`; };
@@ -163,25 +165,14 @@
       h.classList.add('cut'); return () => setTimeout(() => { h.textContent = text; h.classList.remove('cut'); }, 1500 + lines.length * 110);
     }
 
-    // "For growing ...": one kind of business after another, ending where it began
-    function roll(el) {
-      const word = el.textContent, list = ['schools', 'clinics', 'hotels', 'tour companies', 'law firms', 'property managers', word], real = document.createElement('span'), show = document.createElement('b');
-      real.className = 'heard'; real.textContent = word; show.setAttribute('aria-hidden', 'true'); show.textContent = word; el.textContent = ''; el.append(real, show); let i = 0;
-      const step = () => {
-        const old = show.offsetWidth; show.textContent = list[i++]; const now = show.offsetWidth, o = { duration: 520, easing: 'cubic-bezier(.16,1,.3,1)' };
-        show.animate({ transform: ['translateY(70%)', 'none'], opacity: [0, 1] }, o); el.animate({ width: [old + 'px', now + 'px'] }, o); if (i < list.length) setTimeout(step, 1150);
-      };
-      setTimeout(step, 1300);
-    }
-
-    document.fonts.ready.then(() => $$('h2').forEach(h => watch(h, rows(h))));
-    const lines = $$('.ways li a, .contact .strip'); lines.forEach(el => { el.classList.add('line'); nth([...el.children]); });
+    document.fonts.ready.then(() => $$('main h2').filter(h => !h.children.length).forEach(h => watch(h, rows(h))));
+    const lines = $$('.ways li a, .scope > div, .jobs li'); lines.forEach(el => { el.classList.add('line'); nth([...el.children]); });
     lines.forEach(el => watch(el));
-    [['.fit'], ['.creed > p, .habits li, .creed > .btn'], ['.proof div'], ['.tile'], ['.terms'], ['.ba figcaption > *, .ba-pics'], ['.vals li'], ['.spec > *'], ['.person, .direct .act'], ['.direct .small'], ['.start .fit, #form, .brief']]
-      .forEach(([s]) => { const l = $$(s); nth(l); l.forEach(el => { el.classList.add('rise'); watch(el); }); });
-    // The films in My Services and My Values: fetched when they are near, moving only while in view. Whoever saves data keeps the still picture
-    if (!(navigator.connection || {}).saveData) $$('.film').forEach(box => soon(box, () => {
-      const v = document.createElement('video'), src = `assets/film/${box.dataset.film}.mp4`, show = e => e.target.classList.add('on');
+    ['.picks li', '.creed > p, .creed > .btn', '.tile', '.ba figcaption > *, .ba-pics', '.vals li', '.pricing > :not(h2)', '.faq details', '.spec > *', '.person, .direct .act', '.direct .small', '.start .lead, #form, .brief', '.rows li', '.halves > *', '.beside > *', '.decision', '.path li', '.shots figure', '.learn > *', '.rolebox > *', '.talk > *']
+      .forEach(s => { const l = $$(s); nth(l); l.forEach(el => { el.classList.add('rise'); watch(el); }); });
+    // The films: fetched when they are near, moving only while in view. Whoever saves data keeps the still picture
+    if (!(navigator.connection || {}).saveData) $$('.film[data-film]').forEach(box => soon(box, () => {
+      const v = document.createElement('video'), src = `/assets/film/${box.dataset.film}.mp4`, show = e => e.target.classList.add('on');
       v.muted = v.loop = v.playsInline = v.disablePictureInPicture = true; v.setAttribute('aria-hidden', 'true'); v.src = src; v.addEventListener('timeupdate', show, { once: true }); box.append(v);
       const see = new IntersectionObserver(es => { if (es.pop().isIntersecting) v.play().catch(refused); else v.pause(); }, { threshold: .25 }); see.observe(box);
       function refused(e) { // Safari plays no video while a phone or Mac saves power, but it shows the same file as a moving picture
@@ -189,28 +180,28 @@
       }
     }, '35%'));
     // The pictures further down are fetched once the first screen is done, so none of them is ever an empty box
-    const later = () => (window.requestIdleCallback || setTimeout)(() => $$('.film img, .ba img, .case.now img, .person img').forEach(i => { i.loading = 'eager'; }));
+    const later = () => (window.requestIdleCallback || setTimeout)(() => $$('main img').filter(i => !i.closest('.case:not(.now)')).forEach(i => { i.loading = 'eager'; }));
     if (!(navigator.connection || {}).saveData) { if (document.readyState === 'complete') later(); else addEventListener('load', later); }
     // Before and after: the line sways once, so it is clear that it moves
-    const pics = $('.ba-pics'), line = $('input', pics); let held = false; ['pointerdown', 'keydown'].forEach(k => line.addEventListener(k, () => { held = true; }, { once: true }));
-    new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect(); const t0 = performance.now(), f = now => { const t = clamp((now - t0 - 500) / 2600); if (held) return; line.value = 50 + 22 * Math.sin(t * Math.PI * 2); line.dispatchEvent(new Event('input')); if (t < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }, { threshold: .55 }).observe(pics);
-    watch($('.roll'), () => roll($('.roll')));
+    const pics = $('.ba-pics'); if (pics) { const line = $('input', pics); let held = false; ['pointerdown', 'keydown'].forEach(k => line.addEventListener(k, () => { held = true; }, { once: true }));
+    new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect(); const t0 = performance.now(), f = now => { const t = clamp((now - t0 - 500) / 2600); if (held) return; line.value = 50 + 22 * Math.sin(t * Math.PI * 2); line.dispatchEvent(new Event('input')); if (t < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }, { threshold: .55 }).observe(pics); }
 
     /* ================= The journey ================= */
     // On one screen, and it plays by itself; trip.js, fetched when it is near, does the rest. Without it, it is a list with pictures
-    if (room && innerHeight >= 480) {
+    if (ride && (room || !hero) && innerHeight >= 480) {
       ride.classList.add('ride'); $('.steps li').classList.add('now');
       const fail = () => ride.classList.remove('ride');
-      soon(ride, () => { const s = document.createElement('script'); s.src = 'assets/js/trip.js'; s.onerror = fail; document.head.append(s); });
+      soon(ride, () => fetchJs('/assets/js/trip.js', null, fail));
     }
 
-    /* ================= My Portfolio: two more pages of each site are laid over the first while you look ================= */
+    /* ================= Case studies: two more pages of each site are laid over the first while you look ================= */
+    if (work) {
     const cases = $$('.case'), fetched = new Set(); let turns = [], seen = false, shown = 0;
     function views(c) {
       const wide = innerWidth > 639, k = c.dataset.key; if (!wide && fetched.has(k) || fetched.has(k + 'w')) return; fetched.add(k); if (wide) fetched.add(k + 'w');
       $$('img', c).forEach(i => { i.loading = 'eager'; });
       const lay = (box, name, big) => { if ($('.v2', box)) return; [2, 3].forEach(n => { const i = new Image(); i.alt = ''; i.className = 'v' + n; if (big) { i.sizes = innerWidth > 960 ? '56vw' : '88vw'; i.srcset = `${name}${n}-s.webp 800w, ${name}${n}.webp 1600w`; } i.src = `${name}${n}.webp`; box.append(i); }); };
-      lay($('.phone .reel', c), `assets/img/${k}-m`); if (wide) lay($('.screen', c), `assets/img/${k}-`, true);
+      lay($('.phone .reel', c), `/assets/img/${k}-m`); if (wide) lay($('.screen', c), `/assets/img/${k}-`, true);
     }
     function look() { // starts again from the first page each time a project is opened
       turns.forEach(clearTimeout); cases.forEach(c => c.classList.remove('two', 'three')); if (!seen) return; const c = cases[shown]; views(c);
@@ -218,10 +209,14 @@
     }
     work.addEventListener('project', e => { shown = e.detail; look(); });
     new IntersectionObserver(([e]) => { if (e.isIntersecting !== seen) { seen = e.isIntersecting; look(); } }, { threshold: .3 }).observe(work);
+    }
+    if (!hero) return;
+
+    /* ================= What follows the scroll ================= */
+    // The first screen stays where it is, and the next part slides over it
     const arrange = () => hero.classList.toggle('hold', hero.offsetHeight <= innerHeight + 1);
     hero.addEventListener('focusin', () => { if (hero.classList.contains('hold') && next.getBoundingClientRect().top < innerHeight * .75) scrollTo({ top: 0, behavior: 'instant' }); });
 
-    /* ================= What follows the scroll ================= */
     let busy = false;
     function tick() { const h = hero.offsetHeight, n = next.getBoundingClientRect().top; if (n > -h) hero.style.setProperty('--cover', (clamp(1 - n / h) * .7).toFixed(3)); busy = false; }
     const wake = () => { if (!busy) { busy = true; requestAnimationFrame(tick); } };

@@ -1,0 +1,101 @@
+<section class="top dark">
+  <p class="role">For recruiters and agencies</p>
+  <h1>Vincent Mokua, Software Engineer</h1>
+  <p class="lead">I work across interfaces, APIs and databases. I like problems where a small design decision matters in the real world, such as how a cart handles fractional quantities or how a manager assigns a repair to a contractor.</p>
+  <div class="act">
+    <a class="btn book" href="#role">Discuss a role or contract</a>
+    <a class="btn second" href="#projects">View engineering projects</a>
+    <a class="btn second" href="https://github.com/Vinniemoks" target="_blank" rel="noopener">Explore GitHub</a>
+  </div>
+</section>
+
+<section class="plain" id="projects">
+  <h2>Three decisions you can inspect</h2>
+  <p class="lead">Each one is a small copy of the logic, written for this page. The checks beside it run in your browser as you read.</p>
+
+  <article class="decision">
+    <div>
+      <p class="kind">Elite Butchery</p>
+      <h3>Weight, unit price and line total</h3>
+      <p>The cart stores a weight per cut, never a price. Every total is worked out from the current price, so a price change can’t leave an old total behind.</p>
+      <p>Weights are rounded to two decimals each time they change. That stops half-kilo steps from drifting. Going below the smallest size sold takes the cut out of the order.</p>
+      <p><a class="need" href="https://github.com/Vinniemoks/elite-butchery/blob/main/assets/js/store.js" target="_blank" rel="noopener">Read the shop’s cart code</a></p>
+    </div>
+    <div><div class="demo" data-demo="cart"></div><ul class="checks" data-checks="cart"></ul></div>
+  </article>
+
+  <article class="decision">
+    <div>
+      <p class="kind">Elite Tours</p>
+      <h3>Per person or per trip</h3>
+      <p>A safari is priced per person. An airport transfer is priced per trip. Each item carries its own unit, and only the per-person ones are multiplied by the number of travellers.</p>
+      <p>So changing the group size moves the charges it should, and leaves the rest alone.</p>
+      <p><a class="need" href="/work/elite-tours/">Read the case study</a></p>
+    </div>
+    <div><div class="demo" data-demo="trip"></div><ul class="checks" data-checks="trip"></ul></div>
+  </article>
+
+  <article class="decision">
+    <div>
+      <p class="kind">NyumbaSync</p>
+      <h3>Who may change a repair</h3>
+      <p>A repair moves from submitted to acknowledged, scheduled, in progress, completed and closed. The tenant can report, comment, cancel and close. Only the property’s own staff can move the work along.</p>
+      <p>The server checks this on every request. Ask for a repair that isn’t yours and it answers “not found”, so it doesn’t even confirm that the repair exists. The project’s tests include one tenant trying to open another tenant’s repair.</p>
+      <p><a class="need" href="/work/nyumbasync/">Read the case study</a></p>
+    </div>
+    <div><div class="demo" data-demo="repair"></div><ul class="checks" data-checks="repair"></ul></div>
+  </article>
+</section>
+
+<section class="tint">
+  <div class="spec">
+    <div>
+      <h2>What I work with</h2>
+      <dl>
+        <div><dt>Front end</dt><dd>JavaScript, TypeScript, React, Next.js, HTML, CSS, WordPress</dd></div>
+        <div><dt>Back end</dt><dd>Node.js, Express, Python, Flask</dd></div>
+        <div><dt>Data</dt><dd>PostgreSQL, Supabase, MongoDB, MySQL, Redis</dd></div>
+        <div><dt>Connections</dt><dd>REST, GraphQL, OAuth 2.0</dd></div>
+        <div><dt>Delivery</dt><dd>Git, automated tests, CI/CD, Docker, AWS, Linux</dd></div>
+        <div><dt>Design</dt><dd>Figma, UI and UX design, motion, UX writing</dd></div>
+      </dl>
+    </div>
+    <div>
+      <h2>Measured</h2>
+      <table class="measured">
+        <caption>Time until the main content of each site appears on a phone</caption>
+        <tbody>
+          <tr><th scope="row"><a href="/work/elite-tours/">Elite Tours</a></th><td>0.7 s</td></tr>
+          <tr><th scope="row"><a href="/work/elite-butchery/">Elite Butchery</a></th><td>1.4 s</td></tr>
+          <tr><th scope="row"><a href="/work/royal-home-school/">Royal Home School</a></th><td>1.9 s</td></tr>
+          <tr><th scope="row"><a href="/work/nyumbasync/">NyumbaSync</a></th><td>2.3 s</td></tr>
+        </tbody>
+      </table>
+      <p class="fine">Middle value of five loads on 27 December 2026, in Chrome at phone size, on a simulated 9 Mbps mobile connection.</p>
+      <p>At Nyacheki Suppliers I made pages load about 35% faster, and automatic tests cover over 70% of the critical code.</p>
+    </div>
+  </div>
+</section>
+
+<section class="plain" id="role">
+  <div class="rolebox">
+    <div>
+      <h2>Discuss a role or contract</h2>
+      <p class="lead">Tell me about the team, the work and how it’s arranged. I’ll reply by email, and can send my CV.</p>
+      <p><a class="need" href="mailto:{{mail}}?subject=Your%20CV">Ask for my CV by email</a></p>
+      <p class="fine">Commissioning a website or software? <a href="/contact/#start">Use the project form</a>.</p>
+    </div>
+    <form id="role-form" action="https://formsubmit.co/{{mail}}" method="POST" novalidate>
+      <p><label for="r-name">Your name</label><input id="r-name" name="name" type="text" autocapitalize="words" autocomplete="name" required maxlength="100" aria-describedby="e-r-name"><span class="err" id="e-r-name" role="alert"></span></p>
+      <p><label for="r-email">Email address</label><input id="r-email" name="email" type="email" autocomplete="email" required maxlength="200" aria-describedby="e-r-email"><span class="err" id="e-r-email" role="alert"></span></p>
+      <p><label for="r-firm">Company <span class="opt">(optional)</span></label><input id="r-firm" name="company" type="text" autocomplete="organization" maxlength="120"></p>
+      <p><label for="r-msg">The role or contract</label><textarea id="r-msg" name="message" rows="4" required maxlength="4000" aria-describedby="e-r-msg"></textarea><span class="err" id="e-r-msg" role="alert"></span></p>
+      <p class="hint">I’ll use these details to reply to you. Read the <a href="/privacy/">privacy notice</a>.</p>
+      <p class="trap" aria-hidden="true"><label>Leave this empty <input name="_honey" tabindex="-1" autocomplete="off"></label></p>
+      <input type="hidden" name="_subject" value="Role or contract enquiry from your website">
+      <input type="hidden" name="_template" value="table">
+      <div class="go"><button class="btn send" type="submit">Send enquiry</button></div>
+      <div class="note" role="status"></div>
+    </form>
+  </div>
+</section>

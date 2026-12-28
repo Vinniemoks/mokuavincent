@@ -1,4 +1,4 @@
-/* From first call to launch: seven steel things on one polished floor, and a line of light that runs past them all.
+/* From first call to launch: four steel things on one polished floor, and a line of light that runs past them all.
    The camera travels along it by itself, or to the step you choose. Worked out live on the graphics chip: no models, no video, no libraries.
    motion.js fetches this file when the section is near. */
 (function () {
@@ -9,8 +9,8 @@ in vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
 
   const FS = `#version 300 es
 precision highp float;out vec4 frag;
-uniform vec2 uRes,uMid,uPen,uCur,uEar;uniform vec3 uEye,uPage,uPool;
-uniform float uK,uX,uT,uYaw,uSweep,uGo,uFire,uRing,uSnap,uGlow,uLow,uP[7],uL[5];uniform int uN;
+uniform vec2 uRes,uMid,uPen;uniform vec3 uEye,uPage,uPool;
+uniform float uK,uX,uT,uYaw,uSweep,uGo,uFire,uGlow,uLow,uP[4];uniform int uN;
 const float S=${S.toFixed(1)},CAM=5.,FLOOR=-.62;
 float gM; // what the nearest thing is made of. 0 steel, 1 blue steel, 2 paper, 3 light, 4 dark glass, 5 picture, 6 monitor, 7 phone
 vec3 gQ;  // and where on it we are
@@ -23,14 +23,6 @@ float b3(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return min(max(q.x,max(q.y,q.z
 float ex(float d,float z,float h,float r){vec2 w=vec2(d+r,abs(z)-h+r);return min(max(w.x,w.y),0.)+length(max(w,0.))-r;}
 void add(inout float d,float e,float m,vec3 q){if(e<d){d=e;gM=m;gQ=q;}}
 
-float phone(vec3 q){
-  q.y-=.02;q.xy=rot(.78+uRing*.045*sin(uT*52.))*q.xy;
-  vec2 a=vec2(abs(q.x),q.y+.4);const vec2 sc=vec2(.783,.622);const float R=.6;
-  float d=sc.y*a.x>sc.x*a.y?length(a-sc*R):abs(length(a)-R),h=length(vec2(d,q.z*.85))-.09;
-  vec2 e=a-sc*R,n=vec2(-.301,-.954);float al=dot(e,n),pe=dot(e,vec2(-n.y,n.x));
-  vec2 w=vec2(length(vec2(pe,q.z))-.15,abs(al-.06)-.08);
-  gM=al>.118?1.:0.;gQ=q;return smin(h,min(max(w.x,w.y),0.)+length(max(w,0.))-.032,.08);
-}
 float bubble(vec2 p,vec2 b,float r,float s,float k){ // a speech bubble, its tail on the left or the right
   p.x*=s;vec2 c=(p-vec2(-b.x*.72,-b.y))/k;float t=max(max(-c.x,dot(c-vec2(.24,.02),vec2(.693,-.721))),c.y-.12)*k;return min(bx(p,b,r),t);
 }
@@ -43,28 +35,10 @@ float talk(vec3 q,float A){
     float r=min(b3(b-vec3(-.03,.055,.06),vec3(.25,.02,.012),.01),b3(b-vec3(-.1,-.055,.06),vec3(.18,.02,.012),.01));add(d,r*g,0.,b);}
   return d;
 }
-float piece(vec2 p){
-  float d=bx(p,vec2(.34),.03);d=smin(d,min(length(p-vec2(.405,0.)),length(p-vec2(0.,.405)))-.112,.07);
-  return max(d,.119-min(length(p+vec2(.272,0.)),length(p+vec2(0.,.272))));
-}
-float agree(vec3 q,float A){
-  float d=9.,g=1.-A;g=g*g*.36;vec3 a=q+vec3(.341+g,.03,0.),b=q-vec3(.341+g,-.03+g*.5,0.);b.xy=rot(-g*.9)*b.xy;
-  add(d,ex(piece(a.xy),a.z,.085,.02),0.,a);add(d,ex(piece(b.xy),b.z,.085,.02),1.,b);return d;
-}
 float deal(vec3 q){
   float d=9.;q.yz=rot(.2)*q.yz;add(d,b3(q,vec3(.43,.56,.012),.01),2.,q);
   vec3 c=q-vec3(uPen,.016),n=normalize(vec3(.46,.66,.6));float l=dot(c,n);vec3 v=c-n*clamp(l,0.,.82);
   add(d,(length(v)-clamp(l*.3+.004,.004,.05)+(l>.56&&l<.6?.006:0.))*.9,l>.6?1.:0.,c);return d;
-}
-float shape(vec3 q){
-  float d=9.;add(d,b3(q,vec3(.68,.46,.018),.016),4.,q);
-  add(d,b3(q-vec3(0.,.395,uL[0]),vec3(.64,.034,.012),.01),0.,q);
-  add(d,min(b3(q-vec3(-.34,.235,uL[1]),vec3(.28,.045,.012),.01),b3(q-vec3(-.42,.115,uL[1]),vec3(.2,.045,.012),.01)),0.,q);
-  add(d,b3(q-vec3(-.48,-.035,uL[2]),vec3(.14,.052,.018),.014),1.,q);
-  add(d,b3(q-vec3(.33,.12,uL[3]),vec3(.29,.205,.012),.01),5.,q-vec3(.33,.12,0.));
-  float k=clamp(floor(q.x/.44+.5),-1.,1.)*.44;add(d,b3(q-vec3(k,-.3,uL[4]),vec3(.2,.12,.012),.01),0.,q);
-  vec3 c=(q-vec3(uCur,.17))/1.25;float t=max(-c.x,max(dot(c.xy,vec2(.707,.707)),dot(c.xy+vec2(0.,.24),vec2(.381,-.925))));
-  add(d,ex(min(t,bx(rot(.4)*(c.xy-vec2(.092,-.25)),vec2(.026,.075),.008)),c.z,.024,.008)*1.25,1.,c);return d;
 }
 float ship(vec3 q){
   float d=9.;vec3 m=q-vec3(-.12,.17,-.08);
@@ -82,11 +56,11 @@ float rocket(vec3 q){
   return d;
 }
 float map(vec3 p){
-  float k=clamp(floor(p.x/S+.5),0.,6.);vec3 q=p-vec3(k*S,0.,0.);float w=abs(q.x),e=S*.5-w+.5;
-  if((k<.5&&q.x<0.)||(k>5.5&&q.x>0.))e=9.;gM=0.;gQ=q;
+  float k=clamp(floor(p.x/S+.5),0.,3.);vec3 q=p-vec3(k*S,0.,0.);float w=abs(q.x),e=S*.5-w+.5;
+  if((k<.5&&q.x<0.)||(k>2.5&&q.x>0.))e=9.;gM=0.;gQ=q;
   if(w>1.1)return min(e,w-.92);
-  int i=int(k);float d,A=uP[i];q.xz=rot(uYaw+(i==4?.42:i==5?.2:i==6?0.:i==3?-.22:i==2?-.3:-.2))*q.xz;
-  if(i==0)d=phone(q);else if(i==1)d=talk(q,A);else if(i==2)d=agree(q,A);else if(i==3)d=deal(q);else if(i==4)d=shape(q);else if(i==5)d=ship(q);else d=rocket(q);
+  int i=int(k);float d,A=uP[i];q.xz=rot(uYaw+(i==2?.2:i==3?0.:i==1?-.22:-.2))*q.xz;
+  if(i==0)d=talk(q,A);else if(i==1)d=deal(q);else if(i==2)d=ship(q);else d=rocket(q);
   return min(d,e);
 }
 
@@ -106,11 +80,11 @@ vec2 sig(int i){return i==0?vec2(-.27,.075):i==1?vec2(-.19,-.07):i==2?vec2(-.1,.
 
 vec3 shade(vec3 p,vec3 rd){
   map(p);float m=gM;vec3 q=gQ,n=vec3(0.);for(int i=0;i<4;i++){vec3 e=.5773*(2.*vec3(float(((i+3)>>1)&1),float((i>>1)&1),float(i&1))-1.);n+=e*map(p+e*.0012);}n=normalize(n);
-  int st=int(clamp(floor(p.x/S+.5),0.,6.));float A=uP[st],fr=pow(1.-clamp(-dot(n,rd),0.,1.),5.);
+  int st=int(clamp(floor(p.x/S+.5),0.,3.));float A=uP[st],fr=pow(1.-clamp(-dot(n,rd),0.,1.),5.);
   float w=grain(vec2(q.x*4.,q.y*300.))*.6+grain(vec2(q.x*11.+7.,q.y*640.))*.4-.5;vec3 c=vec3(0.);
   if(m<1.5){
     for(int i=0;i<3;i++)c+=room(reflect(rd,normalize(n+vec3(0.,(float(i)-1.)*.075+w*.07,0.))));c*=.333*(1.+w*.16);
-    c*=m<.5?mix(vec3(.66,.72,.78),vec3(1.),fr):mix(vec3(.13,.36,.74),vec3(.8,.9,1.),fr)*1.15;if(m>.5)c=min(c,vec3(.34,.66,1.05));if(st==3)c+=vec3(.16,.2,.25)*pow(.5+.5*dot(n,normalize(vec3(-.5,.6,.6))),2.);return c;
+    c*=m<.5?mix(vec3(.66,.72,.78),vec3(1.),fr):mix(vec3(.13,.36,.74),vec3(.8,.9,1.),fr)*1.15;if(m>.5)c=min(c,vec3(.34,.66,1.05));if(st==1)c+=vec3(.16,.2,.25)*pow(.5+.5*dot(n,normalize(vec3(-.5,.6,.6))),2.);return c;
   }
   vec3 r=room(reflect(rd,n));float key=.5+.5*dot(n,normalize(vec3(-.4,.6,.7)));
   if(m<2.5){ // the agreement
@@ -146,17 +120,17 @@ vec3 look(vec2 o){
     int most=b==0?76:44;for(int i=0;i<76;i++){if(i>=most||t>e)break;float d=map(ro+rd*t);if(d<.0008){hit=abs(ro.x+rd.x*t-uX)<1.6;break;}t+=d*.93;}
     if(hit){
       vec3 p=ro+rd*t,c=shade(p,rd);if(b==1)c*=.85*exp(-(p.y-FLOOR)*2.);
-      c+=vec3(.3,.55,.9)*uFire*.12*step(5.5,p.x/S);c=mix(c,back,smoothstep(.85,1.6,abs(p.x-uX)));return col+w*c*mix(.25,1.,uGlow);
+      c+=vec3(.3,.55,.9)*uFire*.12*step(2.5,p.x/S);c=mix(c,back,smoothstep(.85,1.6,abs(p.x-uX)));return col+w*c*mix(.25,1.,uGlow);
     }
     if(b==1||tf>60.)return col+w*back;
     vec3 p=ro+rd*tf;float g=pow(1.-min(abs(rd.y)*1.6,1.),3.),far=smoothstep(3.,14.,tf-4.);
     // The line: bright as far as you have come, faint beyond, with a mark at every stop
-    float ft=tf/(uK*CAM),dz=abs(p.z-path(p.x))*.93,wd=.011+ft,gone=smoothstep(.04,-.04,p.x-uX-.02),in0=step(-S*.7,p.x)*step(p.x,S*6.);
+    float ft=tf/(uK*CAM),dz=abs(p.z-path(p.x))*.93,wd=.011+ft,gone=smoothstep(.04,-.04,p.x-uX-.02),in0=step(-S*.7,p.x)*step(p.x,S*3.);
     float ln=smoothstep(wd+ft,wd-ft,dz),halo=exp(-dz*dz*70.);vec3 c=vec3(0.);
     c+=(vec3(.55,.82,1.)*(ln*1.5+halo*.16)*gone+vec3(.25,.42,.62)*ln*.32*(1.-gone))*in0;
     vec2 bd=vec2(p.x-uX,p.z-path(uX));c+=vec3(.6,.85,1.)*(exp(-dot(bd,bd)*30.)*.5+exp(-dot(bd,bd)*900.)*3.);
-    float k=clamp(floor(p.x/S+.5),0.,6.)*S;vec2 sp=vec2(p.x-k,p.z-path(k));float rg=abs(length(sp)-.115);c+=mix(vec3(.25,.42,.62)*.45,vec3(.55,.82,1.)*1.3,smoothstep(k-.3,k,uX))*smoothstep(.009+ft*2.,.0,rg);
-    vec2 f=vec2(p.x-6.*S,p.z);c+=vec3(.36,.62,1.)*uFire*exp(-dot(f,f)*mix(2.2,.5,clamp(uGo,0.,1.)))*(.9/(1.+uGo*1.4));
+    float k=clamp(floor(p.x/S+.5),0.,3.)*S;vec2 sp=vec2(p.x-k,p.z-path(k));float rg=abs(length(sp)-.115);c+=mix(vec3(.25,.42,.62)*.45,vec3(.55,.82,1.)*1.3,smoothstep(k-.3,k,uX))*smoothstep(.009+ft*2.,.0,rg);
+    vec2 f=vec2(p.x-3.*S,p.z);c+=vec3(.36,.62,1.)*uFire*exp(-dot(f,f)*mix(2.2,.5,clamp(uGo,0.,1.)))*(.9/(1.+uGo*1.4));
     vec2 sh=vec2(p.x-k,p.z)*vec2(1.3,2.2);float dark=1.-.62*exp(-dot(sh,sh)*2.);
     c*=1.-smoothstep(1.9,3.6,abs(p.x-uX));col+=c*uGlow+back*mix(.36*dark,1.,far);w=mix(.2,.62,g)*(1.-far);ro=p+vec3(0.,.001,0.);rd.y=-rd.y;
   }
@@ -166,10 +140,8 @@ void main(){
   vec2 o=(gl_FragCoord.xy-uMid)/uK;vec3 c=vec3(0.);int n=abs(o.x)<1.&&abs(o.y)<.95?uN:1;
   for(int i=0;i<4;i++){if(i>=n)break;vec2 j=n==1?vec2(0.):n==2?(i==0?vec2(.25,.25):vec2(-.25,-.25)):i==0?vec2(.125,.375):i==1?vec2(-.125,-.375):i==2?vec2(-.375,.125):vec2(.375,-.125);
     vec3 h=look(o+j/uK);
-    vec2 a=vec2(uX+o.x,o.y),e=a-uEar;float r=length(e); // light that is not a thing: the ringing, the join, the flame
-    if(uRing>.01)for(int k=0;k<3;k++){float R=.17+float(k)*.12,on=smoothstep(.1,.9,sin(uT*9.-float(k)*1.25));h+=vec3(.5,.8,1.)*uRing*on*smoothstep(.74,.9,dot(e,vec2(.707,-.707))/max(r,.001))*(smoothstep(.013,.006,abs(r-R))*.9+exp(-pow((r-R)*26.,2.))*.12);}
-    if(uSnap>.01){vec2 s=a-vec2(2.*S,-.06);h+=vec3(.6,.86,1.)*uSnap*exp(-s.x*s.x*60.)*exp(-pow(max(abs(s.y)-.3,0.)*7.,2.))*.8;}
-    if(uFire>.01){float x=a.x-6.*S,y=uGo-.5-a.y;if(y>-.02){float len=.1+uGo*.5+.34*smoothstep(0.,.25,uGo),v=.055+y*.1,g=exp(-x*x/(v*v))*smoothstep(-.02,.03,y)*exp(-y/len*1.6);h+=(vec3(.34,.64,1.)*2.2*g+vec3(1.)*2.4*exp(-x*x/(v*v*.22))*smoothstep(-.02,.03,y)*exp(-y/len*3.2))*uFire*smoothstep(FLOOR-.12,FLOOR+.3,a.y);}}
+    vec2 a=vec2(uX+o.x,o.y); // light that is not a thing: the flame
+    if(uFire>.01){float x=a.x-3.*S,y=uGo-.5-a.y;if(y>-.02){float len=.1+uGo*.5+.34*smoothstep(0.,.25,uGo),v=.055+y*.1,g=exp(-x*x/(v*v))*smoothstep(-.02,.03,y)*exp(-y/len*1.6);h+=(vec3(.34,.64,1.)*2.2*g+vec3(1.)*2.4*exp(-x*x/(v*v*.22))*smoothstep(-.02,.03,y)*exp(-y/len*3.2))*uFire*smoothstep(FLOOR-.12,FLOOR+.3,a.y);}}
     c+=show(h);}
   c/=float(n);vec2 v=gl_FragCoord.xy/uRes;
   c=mix(uPage,c,smoothstep(0.,uLow,v.y)*smoothstep(1.,.86,v.y));frag=vec4(c+(hash(gl_FragCoord.xy)-.5)*.007,1.);
@@ -196,23 +168,20 @@ void main(){
       },
       size() { W = canvas.clientWidth; H = canvas.clientHeight; },
       pace(now) { pace.step(now); }, // slower chip, fewer pixels
-      draw(s) { // at: how far along, 0 is the first stop and 6 the last. x, y, k: where the thing stands, and how many pixels one unit is
+      draw(s) { // at: how far along, 0 is the first stop and 3 the last. x, y, k: where the thing stands, and how many pixels one unit is
         const q = pace.q;
         const r = Math.min(devicePixelRatio || 1, 1.6) * q, w = Math.max(2, Math.round(W * r)), h = Math.max(2, Math.round(H * r)), k = w / W;
         if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-        const i = Math.min(6, Math.floor(s.at)), f = s.at - i, go = i < 6 ? ease(clamp((f - .44) / .56)) : 0, X = S * (i + go), on = Array.from({ length: 7 }, (_, n) => n ? clamp((s.at - n + .22) / .58) : 1), t = s.t % 1000;
-        const pen = on[3] * 8, a = Math.min(7, Math.floor(pen)), m = clamp(pen - a), lift = on[4], fly = clamp((s.at - 6.24) / .56), snap = clamp((on[2] - .82) / .18);
+        const i = Math.min(3, Math.floor(s.at)), f = s.at - i, go = i < 3 ? ease(clamp((f - .44) / .56)) : 0, X = S * (i + go), on = Array.from({ length: 4 }, (_, n) => n ? clamp((s.at - n + .22) / .58) : clamp((s.at + .02) / .4)), t = s.t % 1000;
+        const pen = on[1] * 8, a = Math.min(7, Math.floor(pen)), m = clamp(pen - a), fly = clamp((s.at - 3.24) / .56);
         gl.viewport(0, 0, w, h); gl.useProgram(p);
         gl.uniform2f(u.uRes, w, h); gl.uniform2f(u.uMid, s.x * k, h - s.y * k); gl.uniform1f(u.uK, s.k * k); gl.uniform1f(u.uX, X); gl.uniform1f(u.uT, t);
         gl.uniform3f(u.uEye, s.ex + Math.sin(go * Math.PI) * -.5, .5 - s.ey + fly * -.25, Math.sin(go * Math.PI) * 1.1); gl.uniform3fv(u.uPage, s.page); gl.uniform3fv(u.uPool, s.pool);
         gl.uniform1f(u.uYaw, s.yaw + (X - S * Math.round(X / S)) * -.55); gl.uniform1f(u.uSweep, s.sweep); gl.uniform1f(u.uGlow, s.glow); gl.uniform1f(u.uLow, s.low || .2); // calm ground for the words, where they are under the picture
        
-        gl.uniform1fv(u.uP, on.map(ease)); gl.uniform1f(u.uRing, clamp(1 - s.at * 2.6) * s.ring); gl.uniform2f(u.uEar, .1, -.08);
-        gl.uniform1f(u.uSnap, Math.sin(snap * Math.PI) + snap * .22);
+        gl.uniform1fv(u.uP, on.map(ease));
         gl.uniform2f(u.uPen, lerp(SIG[a][0], SIG[a + 1][0], m), -.33 + lerp(SIG[a][1], SIG[a + 1][1], m));
-        gl.uniform1fv(u.uL, [0, 1, 2, 3, 4].map(n => { const v = 1 - clamp(lift * 1.75 - n * .18); return .034 + v * v * (.24 + n * .13); }));
-        const c = ease(clamp(lift * 2 - .9)); gl.uniform2f(u.uCur, lerp(.42, -.44, c), lerp(.16, -.03, c));
-        gl.uniform1f(u.uGo, fly * fly * 3.6); gl.uniform1f(u.uFire, clamp((s.at - 6.04) / .18) * (.9 + .1 * Math.sin(t * 61) * Math.sin(t * 37)));
+        gl.uniform1f(u.uGo, fly * fly * 3.6); gl.uniform1f(u.uFire, clamp((s.at - 3.04) / .18) * (.9 + .1 * Math.sin(t * 61) * Math.sin(t * 37)));
         gl.uniform1i(u.uN, q < .6 ? 1 : r > 1.3 || w * h > 1.4e6 ? 2 : 4); gl.drawArrays(gl.TRIANGLES, 0, 3);
       }
     };
@@ -221,7 +190,7 @@ void main(){
 
   /* ================= On the page ================= */
   const $ = s => document.querySelector(s), box = $('#process'), stage = $('.trip-stage'), canvas = $('#trip'); if (!box || !box.classList.contains('ride')) return;
-  const trip = window.Trip(canvas), li = [...document.querySelectorAll('.steps li')], END = 6.8;
+  const trip = window.Trip(canvas), li = [...document.querySelectorAll('.steps li')], END = 3.8;
   const off = () => { canvas.remove(); if (rail) rail.remove(); if (key) key.remove(); box.classList.remove('ride'); stage.classList.remove('lit'); li.forEach(l => l.classList.remove('now', 'gone')); };
   let rail = null, key = null, lost = false; if (!trip) { off(); return; }
   canvas.addEventListener('webglcontextlost', () => { lost = true; off(); });
@@ -229,14 +198,14 @@ void main(){
   const LOOK = { page: colour('--deep'), pool: colour('--pool') }, mouse = { x: 0, y: 0 };
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mouse.x = e.clientX / innerWidth - .5; mouse.y = e.clientY / innerHeight - .5; } }, { passive: true });
 
-  // The seven stops, to go to, and a button to stop and start it
+  // The four stops, to go to, and a button to stop and start it
   const make = (tag, o) => Object.assign(document.createElement(tag), o), name = i => li[i].querySelector('h3').textContent.replace('.', '');
   rail = make('nav', { className: 'stops' }); rail.setAttribute('aria-label', 'Steps');
   const stops = li.map((l, i) => { const b = make('button', { type: 'button' }); b.setAttribute('aria-label', `Step ${i + 1}: ${name(i)}`); b.addEventListener('click', () => { chosen = i; play(false); wake(); }); rail.append(b); return b; });
   key = make('button', { type: 'button', className: 'play' }); stage.append(rail, key);
-  const STAY = [.04, 1.4, 2.4, 3.4, 4.4, 5.4, END]; // where the camera rests when a step is chosen
-  let place = {}, near = false, seen = false, running = false, going = true, chosen = -1, at = 0, last = 0, now = -1, yaw = 0, ex = 0, ey = 0, born = 0, skipped = 0;
-  function play(on) { going = on; if (on) { chosen = -1; if (at >= END) at = 0; } key.textContent = on ? 'Pause' : chosen < 0 && at >= END ? 'Play again' : 'Play'; }
+  const REST = 3.2, STAY = [.42, 1.4, 2.4, REST]; // where the camera rests when a step is chosen
+  let place = {}, near = false, seen = false, running = false, going = true, chosen = -1, at = 0, last = 0, now = -1, yaw = 0, ex = 0, ey = 0, born = 0, skipped = 0, gone = 0; // gone: seconds since the rocket left. It lands again, so the stage is never empty
+  function play(on) { going = on; if (on) { chosen = -1; if (gone || at >= REST) at = 0; } gone = 0; key.textContent = on ? 'Pause' : chosen < 0 && at >= END ? 'Play again' : 'Play'; }
   key.addEventListener('click', () => { play(!going); wake(); }); play(true);
   function measure() {
     trip.size(); const box = stage.getBoundingClientRect(), w = box.width, h = box.height, head = stage.querySelector('h2').getBoundingClientRect().bottom - box.top;
@@ -249,14 +218,15 @@ void main(){
     if (!near || lost) { running = false; return; } if (trip.bad) { running = false; off(); return; }
     requestAnimationFrame(frame); const dt = last ? Math.min(.1, (ms - last) / 1000) : 0; last = ms;
     if (chosen >= 0) { const far = STAY[chosen] - at; at = Math.abs(far) < .002 ? STAY[chosen] : at + far * Math.min(1, dt * 2.4); }
-    else if (going && seen && born) { at = Math.min(END, at + dt * .3); if (at >= END) play(false); } // about three seconds for each step
-    const i = Math.min(6, Math.floor(at)), here = chosen >= 0 ? chosen : i < 6 && at - i > .62 ? i + 1 : i;
+    else if (going && seen && born) { at = Math.min(END, at + dt * .2); if (at >= END) { play(false); gone = dt; } } // about five seconds for each step
+    else if (gone) { gone += dt; if (gone > 1.2) at = Math.max(REST, at + (REST - .02 - at) * Math.min(1, dt * 1.6)); }
+    const i = Math.min(3, Math.floor(at)), here = chosen >= 0 ? chosen : i < 3 && at - i > .62 ? i + 1 : i;
     if (here !== now) { now = here; li.forEach((l, k) => { l.classList.toggle('now', k === now); l.classList.toggle('gone', k < now); if (k === now) stops[k].setAttribute('aria-current', 'step'); else stops[k].removeAttribute('aria-current'); }); }
     stops.forEach((b, k) => b.style.setProperty('--p', chosen >= 0 ? +(k <= now) : clamp(at - k + .38).toFixed(3)));
     if (!trip.ready()) return; trip.pace(ms); /* too slow: fewer pictures. Taking it away in the middle would move the page */ if (window.Pace.weak && ++skipped % 3) return; if (!born) { born = ms; measure(); stage.classList.add('lit'); }
     const t = ms / 1000, age = (ms - born) / 1000, idle = Math.sin(t * .5) * .1;
     yaw = lerp(yaw, mouse.x * .7, .05); ex = lerp(ex, mouse.x * .7, .05); ey = lerp(ey, mouse.y * .35, .05);
-    trip.draw({ ...LOOK, ...place, at, t, yaw: yaw + idle, sweep: .1 + yaw * 1.7 + Math.sin(t * .4) * .6, ex, ey, glow: ease(clamp(age / 1.1)), ring: Math.max(0, Math.sin(t * 1.9)) > .25 ? 1 : 0 });
+    trip.draw({ ...LOOK, ...place, at, t, yaw: yaw + idle, sweep: .1 + yaw * 1.7 + Math.sin(t * .4) * .6, ex, ey, glow: ease(clamp(age / 1.1)) });
   }
   addEventListener('resize', measure); measure(); document.fonts.ready.then(measure);
   new IntersectionObserver(es => { const e = es.pop(); near = e.isIntersecting; seen = e.intersectionRatio > .45; if (near) wake(); }, { threshold: [0, .45, .5] }).observe(stage);

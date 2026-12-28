@@ -1,0 +1,73 @@
+<section id="start" class="start" aria-labelledby="start-title">
+  <div class="start-top">
+    <{{h}} id="start-title">Tell me what you’re working on.</{{h}}>
+    <p class="lead">Share the task you want to improve and how I can reach you. I’ll review the details and suggest a next step.</p>
+  </div>
+  <div class="brief">
+    <div class="sheet" role="group" aria-label="Your project brief">
+      <p class="sheet-top"><svg class="vm" viewBox="0 0 179 100" aria-hidden="true"><use href="#vm"/></svg> <span>Project brief</span></p>
+      <dl class="tofrom"><div><dt>To</dt><dd>Vincent Mokua</dd></div><div><dt>From</dt><dd class="from">You</dd></div></dl>
+      <div class="row"><p class="lbl">Needs</p><button type="button" class="edit" data-to="0">Change<span class="heard"> what you need</span></button>
+      <ul class="needs">
+        <li data-for="A new website"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-new"/></svg>A new website</li>
+        <li data-for="A website redesign"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-revamp"/></svg>A website redesign</li>
+        <li data-for="An online store"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-shop"/></svg>An online store</li>
+        <li data-for="Custom software"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-app"/></svg>Custom software</li>
+        <li data-for="Maintenance"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-care"/></svg>Maintenance</li>
+        <li data-for="I need advice"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ask"/></svg>Advice</li>
+        <li class="none">Choose what you need. It lands here.</li>
+      </ul></div>
+      <div class="row"><p class="lbl">Task</p><button type="button" class="edit" data-to="1">Change<span class="heard"> the task, budget or timing</span></button>
+      <p class="words"></p></div>
+      <dl class="terms"><div><dt>Budget</dt><dd class="money">Not said</dd></div><div><dt>Timing</dt><dd class="when">Not said</dd></div></dl>
+      <span class="stamp" aria-hidden="true">Received</span>
+    </div>
+  </div>
+  <form id="form" action="https://formsubmit.co/{{mail}}" method="POST" novalidate>
+    <div class="count" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="asks">
+      <fieldset class="ask">
+        <legend tabindex="-1">What do you need?</legend>
+        <p class="hint" id="about-hint">Select all that apply.</p>
+        <div class="chips">
+          <label style="--g:#1f5794"><input type="checkbox" name="about" value="A new website"><span>A new website</span></label>
+          <label style="--g:#006e68"><input type="checkbox" name="about" value="A website redesign"><span>A website redesign</span></label>
+          <label style="--g:#1f5794"><input type="checkbox" name="about" value="An online store"><span>An online store</span></label>
+          <label style="--g:#006e68"><input type="checkbox" name="about" value="Custom software"><span>Custom software</span></label>
+          <label style="--g:#1f5794"><input type="checkbox" name="about" value="Maintenance"><span>Maintenance</span></label>
+          <label style="--g:#006e68"><input type="checkbox" name="about" value="I need advice"><span>I need advice</span></label>
+        </div>
+        <p class="err" id="e-about" role="alert"></p>
+        <p class="aside">Hiring for a role or contract? <a href="/engineering/#role">Use the recruiters’ form</a>.</p>
+      </fieldset>
+      <fieldset class="ask">
+        <legend tabindex="-1">What would you like to achieve?</legend>
+        <p><label for="f-msg">Describe the task, who does it and where they get stuck.</label><textarea id="f-msg" name="message" rows="4" required maxlength="4000" aria-describedby="e-message" placeholder="For example: Our staff retype every WhatsApp order into a spreadsheet."></textarea><span class="err" id="e-message" role="alert"></span></p>
+        <div class="pair">
+          <p><label for="f-budget">Budget <span class="opt">(optional)</span></label><select id="f-budget" name="budget"><option value="">Choose a range</option><option>Below KES 50,000</option><option>KES 50,000 to 99,999</option><option>KES 100,000 to 249,999</option><option>KES 250,000 or more</option><option>I need guidance</option></select></p>
+          <p><label for="f-other">Another currency <span class="opt">(optional)</span></label><input id="f-other" name="budget_other" type="text" autocomplete="off" maxlength="60" placeholder="Such as USD 1,500"></p>
+          <p><label for="f-when">Timing <span class="opt">(optional)</span></label><select id="f-when" name="timing"><option value="">Choose a time</option><option>Within a month</option><option>Within three months</option><option>Flexible</option><option>Still exploring</option></select></p>
+        </div>
+      </fieldset>
+      <fieldset class="ask">
+        <legend tabindex="-1">Where should I reply?</legend>
+        <div class="pair">
+          <p><label for="f-name">Your name</label><input id="f-name" name="name" type="text" autocapitalize="words" autocorrect="off" spellcheck="false" autocomplete="name" required maxlength="100" aria-describedby="e-name"><span class="err" id="e-name" role="alert"></span></p>
+          <p><label for="f-email">Email address</label><input id="f-email" name="email" type="email" autocomplete="email" required maxlength="200" aria-describedby="e-email"><span class="err" id="e-email" role="alert"></span></p>
+          <p><label for="f-firm">Business name <span class="opt">(optional)</span></label><input id="f-firm" name="business" type="text" autocomplete="organization" maxlength="120"></p>
+          <p><label for="f-site">Current website <span class="opt">(optional)</span></label><input id="f-site" name="website" type="text" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="url" maxlength="200"></p>
+        </div>
+        <p class="hint">I’ll use these details to review your project and reply to you. Read the <a href="/privacy/">privacy notice</a>.</p>
+      </fieldset>
+    </div>
+    <p class="trap" aria-hidden="true"><label>Leave this empty <input name="_honey" tabindex="-1" autocomplete="off"></label></p>
+    <input type="hidden" name="_subject" value="New project enquiry from your website">
+    <input type="hidden" name="_template" value="table">
+    <div class="go">
+      <button class="btn next" type="button" hidden>Continue to project details</button>
+      <button class="btn send" type="submit">Request a proposal</button>
+      <button class="btn btn-line back" type="button" hidden>Back</button>
+    </div>
+    <div class="note" role="status"></div>
+  </form>
+</section>

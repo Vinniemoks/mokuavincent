@@ -1,59 +1,78 @@
-/* Vincent Mokua: the header, the contact form and the Nairobi clock. What moves on the page is in motion.js. */
+/* Vincent Mokua: the header, the case study tabs, the enquiry forms and the Nairobi clock, on every page. What moves is in motion.js. */
 (function () {
   'use strict';
 
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const hero = $('.hero'), bar = $('.bar');
+  const bar = $('.bar'), first = $('main > section'), path = location.pathname, WA = '254724093238';
+  const store = { // answers last as long as the tab does. A private window may refuse, and then they simply don't
+    get(k) { try { return JSON.parse(sessionStorage.getItem(k)); } catch (e) { return null; } },
+    set(k, v) { try { if (v) sessionStorage.setItem(k, JSON.stringify(v)); else sessionStorage.removeItem(k); } catch (e) { /* nothing to do */ } }
+  };
+  if (path === '/' && location.hash === '#stack') location.replace('/engineering/'); // where the Engineering Snapshot went
+
+  /* ================= What an analytics service could count ================= */
+  // Nothing leaves the browser: no service is connected yet. Never add names, contact details, budgets or message text here
+  const track = (event, more) => { (window.dataLayer = window.dataLayer || []).push({ event, ...more }); };
+  const page = path.match(/^\/(services|work)\/([\w-]+)\/$/);
+  if (page) track(page[1] === 'work' ? 'view_case_study' : 'view_service', { slug: page[2] });
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a'); if (!a) return;
+    if (a.dataset.live) track('click_live_project', { slug: a.dataset.live });
+    else if (a.hostname === 'cal.com') track('click_booking');
+    else if (a.hostname === 'wa.me') track('click_whatsapp');
+  });
 
   /* ================= Header ================= */
   // It takes the tone of whatever is under it: clear over the first screen, dark or light elsewhere
   const parts = $$('main > section, .end');
   let foot = null; // the part at the bottom edge
   function tone() {
-    const y = bar.offsetHeight + 1, under = parts.filter(s => s.getBoundingClientRect().top <= y).pop() || hero;
-    const clear = under === hero, dark = under.classList.contains('dark');
+    const y = bar.offsetHeight + 1, under = parts.filter(s => s.getBoundingClientRect().top <= y).pop() || first;
+    const clear = under === first && scrollY < 8 || under === first && first.matches('.hero'), dark = under.classList.contains('dark');
     bar.classList.toggle('past', !clear && !dark); bar.classList.toggle('over', !clear && dark);
     // An iPhone paints the strip behind its address bar in the colour of the page itself, so that follows too
-    const low = parts.filter(s => s.getBoundingClientRect().top < innerHeight - 2).pop() || hero;
+    const low = parts.filter(s => s.getBoundingClientRect().top < innerHeight - 2).pop() || first;
     if (low !== foot) { foot = low; document.documentElement.style.backgroundColor = low.classList.contains('dark') ? '' : getComputedStyle(low).backgroundColor; }
   }
-  // The menu marks the part of the page you are in
-  const links = $$('.bar nav a'), named = links.map(a => $(a.getAttribute('href')));
+  // The menu marks the page you are on or, on the first page, the part you are in
+  const links = $$('.bar nav a'), named = links.map(a => a.getAttribute('href')[0] === '#' ? $(a.getAttribute('href')) : null);
+  links.forEach(a => { const to = new URL(a.href); if (path !== '/' && (to.pathname === '/' ? path.startsWith('/' + to.hash.slice(1) + '/') : path.startsWith(to.pathname))) a.setAttribute('aria-current', path === to.pathname ? 'page' : 'true'); });
   function here() {
-    const y = innerHeight * .4, i = named.findIndex(s => { const r = s.getBoundingClientRect(); return r.top <= y && r.bottom > y; });
+    const y = innerHeight * .4, i = named.findIndex(s => { if (!s) return false; const r = s.getBoundingClientRect(); return r.top <= y && r.bottom > y; });
     links.forEach((a, k) => { if (k === i) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
   }
-  addEventListener('scroll', here, { passive: true }); addEventListener('resize', here); here();
+  if (named.some(Boolean)) { addEventListener('scroll', here, { passive: true }); addEventListener('resize', here); here(); }
   // On small screens it opens under the header
   const menu = $('.menu'), show = on => { bar.classList.toggle('open', on); menu.setAttribute('aria-expanded', on); menu.textContent = on ? 'Close' : 'Menu'; };
-  menu.addEventListener('click', () => show(!bar.classList.contains('open')));
+  let from = 0;
+  menu.addEventListener('click', () => { show(!bar.classList.contains('open')); from = scrollY; });
   links.forEach(a => a.addEventListener('click', () => show(false)));
   addEventListener('keydown', e => { if (e.key === 'Escape' && bar.classList.contains('open')) { show(false); menu.focus(); } });
   document.addEventListener('pointerdown', e => { if (!bar.contains(e.target)) show(false); });
   bar.addEventListener('focusout', e => { if (e.relatedTarget && !bar.contains(e.relatedTarget)) show(false); });
-  let from = 0; menu.addEventListener('click', () => { from = scrollY; });
   addEventListener('scroll', () => { if (Math.abs(scrollY - from) > 60) show(false); }, { passive: true });
   addEventListener('scroll', tone, { passive: true }); addEventListener('resize', tone); tone();
 
-  /* ================= My Portfolio: one project at a time ================= */
-  const work = $('#work'), list = $('.cases', work), cases = $$('.case', work);
-  if (cases.length > 1) {
+  /* ================= Case studies: one project at a time ================= */
+  const work = $('#work');
+  if (work) {
+    const list = $('.cases', work), cases = $$('.case', work);
     const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#${k}"/></svg>`, make = (tag, o) => Object.assign(document.createElement(tag), o);
     const index = make('div', { className: 'index' }), pager = make('div', { className: 'pager' }), count = make('span', {}); index.setAttribute('role', 'tablist'); index.setAttribute('aria-label', 'Projects');
     let on = -1;
     const tabs = cases.map((c, i) => {
-      const k = c.dataset.key, b = make('button', { type: 'button', id: 'tab-' + k, textContent: $('h3', c).textContent }); b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', c.id = 'case-' + k);
+      const k = c.dataset.key, b = make('button', { type: 'button', id: 'tab-' + k, textContent: c.dataset.name }); b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', c.id = 'case-' + k);
       c.setAttribute('role', 'tabpanel'); c.setAttribute('aria-labelledby', b.id); b.addEventListener('click', () => open(i)); index.append(b); return b;
     });
     const step = d => open((on + d + cases.length) % cases.length, d);
     [['Previous project', 'i-prev', -1], ['Next project', 'i-next', 1]].forEach(([t, k, d]) => { const b = make('button', { type: 'button', innerHTML: icon(k) }); b.setAttribute('aria-label', t); b.addEventListener('click', () => step(d)); pager.append(b); });
     pager.firstChild.after(count);
     function open(i, way = i - on) {
-      if (i === on) return; const first = on < 0; on = i; const c = cases[i], look = getComputedStyle(c);
+      if (i === on) return; const start = on < 0; on = i; const c = cases[i], look = getComputedStyle(c);
       cases.forEach((o, k) => o.classList.toggle('now', k === i)); tabs.forEach((b, k) => { b.setAttribute('aria-selected', k === i); b.tabIndex = k === i ? 0 : -1; });
       c.style.setProperty('--from', way < 0 ? '-40px' : '40px'); c.style.setProperty('--turn', way < 0 ? -1 : 1); count.textContent = `${i + 1} of ${cases.length}`;
       ['--tone', '--lamp'].forEach(k => work.style.setProperty(k, look.getPropertyValue(k)));
-      if (!first) { const b = tabs[i]; index.scrollTo({ left: b.offsetLeft - (index.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); }
+      if (!start) { const b = tabs[i]; index.scrollTo({ left: b.offsetLeft - (index.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); }
       work.dispatchEvent(new CustomEvent('project', { detail: i }));
     }
     index.addEventListener('keydown', e => {
@@ -67,112 +86,145 @@
   }
 
   /* ================= Before and after ================= */
-  const pics = $('.ba-pics'), line = $('input', pics), drag = () => pics.parentNode.style.setProperty('--x', line.value + '%');
-  line.addEventListener('input', drag); drag();
+  const pics = $('.ba-pics');
+  if (pics) { const line = $('input', pics), drag = () => pics.parentNode.style.setProperty('--x', line.value + '%'); line.addEventListener('input', drag); drag(); }
 
-  /* ================= The story behind the button ================= */
-  const story = $('#story'), read = $('#read-story'); read.setAttribute('role', 'button'); read.setAttribute('aria-controls', 'story'); read.setAttribute('aria-expanded', 'false');
-  const unfold = on => { story.open = on; read.setAttribute('aria-expanded', on); read.textContent = on ? 'Close my story' : 'Read my story and credentials'; };
-  const toggle = e => { e.preventDefault(); unfold(!story.open); if (story.open) story.scrollIntoView({ block: innerWidth > 820 ? 'nearest' : 'start' }); };
-  read.addEventListener('click', toggle); read.addEventListener('keydown', e => { if (e.key === ' ') toggle(e); });
-  if (location.hash === '#story') unfold(true);
-
-  /* ================= Start your project ================= */
-  const form = $('#form'), note = $('#form-note'), MAIL = 'mokua.vinny@gmail.com', WA = '254724093238';
-  const field = { name: $('#f-name'), email: $('#f-email'), message: $('#f-msg') };
-  const about = () => $$('input[name=about]:checked', form).map(i => i.value).join(', ');
-  function letter() {
-    const a = about(), money = $('#f-budget').value.trim();
-    return `${field.message.value.trim()}\n\n${a ? `I need: ${a}\n` : ''}${money ? `Rough budget: ${money}\n` : ''}From: ${field.name.value.trim()}, ${field.email.value.trim()}`;
+  /* ================= What both forms share ================= */
+  const isMail = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v), firstName = v => v.trim().split(/\s+/)[0];
+  const NAME = 'Add your name so I know who’s writing.', MAIL = 'Enter an email address I can reply to.';
+  function mark(el, text) { // the message stands beside the answer it is about
+    $('#' + el.getAttribute('aria-describedby').split(' ')[0]).textContent = text;
+    if (text) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid');
   }
-  function say(text, links) {
-    note.textContent = text;
-    (links || []).forEach(([t, h], i) => { note.append(i ? ' or ' : ' '); const a = document.createElement('a'); a.href = h; a.textContent = t; if (h.startsWith('https')) { a.target = '_blank'; a.rel = 'noopener'; } note.append(a); });
-    if (links) note.append('. Your message is already filled in.');
-  }
-  const bad = {
-    name: v => v ? '' : 'Add your name so I know who’s writing.',
-    email: v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : 'Check your email address, so my reply reaches you.',
-    message: v => v ? '' : 'Write a line or two about what you need.'
-  };
-  // One question at a time. Without this script they simply follow each other. Every step tells the brief beside it what to show
-  const asks = $$('.ask', form), next = $('.next', form), back = $('.back', form), send = $('.send', form), tell = type => fill(type);
-  let at = 0;
-  // The brief beside the form: what is ticked, who it is from, and the message
-  function fill(type) {
-    const on = $$('input[name=about]:checked', form).map(i => i.value), who = field.name.value.trim();
-    if (type === 'sent') { brief.classList.replace('sending', 'sent'); return; } // it keeps what it says
-    $$('.needs [data-for]', brief).forEach(li => li.classList.toggle('on', on.includes(li.dataset.for)));
-    $('.who', brief).textContent = who || 'You'; $('.words', brief).textContent = field.message.value.trim();
-    brief.classList.toggle('sending', type === 'sending'); brief.classList.remove('sent');
-  }
-  form.addEventListener('input', () => fill()); form.addEventListener('change', () => fill());
-  const brief = $('.brief'), single = () => form.offsetTop >= brief.offsetTop + brief.offsetHeight - 4, above = (quick, el = asks[at]) => { // brings the question under the header; the brief itself, when it is being sent
-    const one = el === brief && single(), y = (el === brief && !one ? asks[at] : el).getBoundingClientRect().top - bar.offsetHeight - 20;
-    if (one || y < 0 || y > innerHeight * .6) scrollBy({ top: y, behavior: quick ? 'instant' : 'auto' });
-  };
-  function ask(i, focus) {
-    form.style.setProperty('--from', i < at ? '-40px' : '40px'); at = i;
-    asks.forEach((a, k) => { a.classList.toggle('now', k === i); $$('.count i', form)[k].classList.toggle('on', k <= i); });
-    back.hidden = !i; next.hidden = i === asks.length - 1; send.hidden = !next.hidden; note.textContent = ''; tell('step');
-    // On a phone the keyboard stays away until a field is tapped
-    if (focus) ((matchMedia('(pointer: fine)').matches && $('textarea, input:not([type=checkbox])', asks[i])) || $('legend', asks[i])).focus({ preventScroll: true });
-    if (focus) above();
-  }
-  asks.forEach((a, i) => { const s = document.createElement('span'); s.className = 'heard'; s.textContent = `Question ${i + 1} of ${asks.length}: `; $('legend', a).prepend(s); });
-  function check(keys) { // the first thing missing, or nothing
-    let first = null;
-    keys.forEach(k => { const el = field[k], m = bad[k](el.value.trim()); if (m) { el.setAttribute('aria-invalid', 'true'); first = first || [el, m]; } else el.removeAttribute('aria-invalid'); });
-    if (first) { const i = asks.findIndex(a => a.contains(first[0])); if (i !== at) ask(i); say(first[1]); first[0].focus(); }
-    return !first;
-  }
-  const onward = () => { if (at !== 1 || check(['message'])) ask(at + 1, true); };
-  next.addEventListener('click', onward); back.addEventListener('click', () => ask(at - 1, true));
-  form.classList.add('stepped'); ask(0);
-  // "I need this" under a service ticks it here
-  $$('[data-need]').forEach(a => a.addEventListener('click', () => { const box = $$('input[name=about]', form).find(i => i.value === a.dataset.need); if (form.classList.contains('done')) again(); ask(0); box.checked = true; tell('step'); }));
-  function again() { form.classList.remove('done'); form.style.minHeight = ''; ask(0); tell('again'); }
-
-  Object.entries(field).forEach(([k, el]) => el.addEventListener('input', () => { if (!bad[k](el.value.trim())) el.removeAttribute('aria-invalid'); }));
-  form.addEventListener('submit', async e => {
-    e.preventDefault();
-    if (at < asks.length - 1) { onward(); return; } // Enter, in a question that is not the last
-    if (!check(['message', 'name', 'email'])) return;
-    send.disabled = back.disabled = true; send.textContent = 'Sending'; note.textContent = ''; tell('sending');
-    if (matchMedia('(pointer: coarse)').matches) document.activeElement.blur(); above(false, brief); // the keyboard goes, the brief is seen leaving
+  // Sends the answers by FormSubmit. It counts as sent only when FormSubmit says so
+  async function post(form, data) {
     const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 15000);
     try {
-      const data = Object.fromEntries(new FormData(form)); data.about = about() || 'Not said'; data.budget = data.budget.trim() || 'Not said';
-      const r = await fetch(`https://formsubmit.co/ajax/${MAIL}`, {
-        method: 'POST', signal: stop.signal,
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data)
+      const r = await fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
+        method: 'POST', signal: stop.signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data)
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || r.status);
-      const who = field.name.value.trim().split(/\s+/)[0]; tell('sent'); form.style.minHeight = form.offsetHeight + 'px'; form.reset(); form.classList.add('done');
-      say(`Thank you, ${who}. Your message is in my inbox and I’ll reply by email.`);
-      const more = document.createElement('button'); more.type = 'button'; more.className = 'btn btn-line'; more.textContent = 'Send another'; more.addEventListener('click', () => { again(); $('legend', asks[0]).focus({ preventScroll: true }); above(); }); note.append(more); above(false, note);
-    } catch (err) {
-      console.warn('Form:', err.message); tell('failed');
-      const s = encodeURIComponent('Message from your website'), b = encodeURIComponent(letter());
-      say('That didn’t go through. Send it by', [['email', `mailto:${MAIL}?subject=${s}&body=${b}`], ['WhatsApp', `https://wa.me/${WA}?text=${b}`]]);
-    } finally { clearTimeout(timer); send.disabled = back.disabled = false; send.textContent = 'Send message'; }
-  });
+      return true;
+    } catch (e) { console.warn('Form:', e.message); return false; } finally { clearTimeout(timer); }
+  }
+  const inbox = form => form.action.split('/').pop();
+  function sorry(note, form, subject, text) { // nothing typed is lost: it can be tried again, or go another way with the words filled in
+    const link = (t, href, blank) => { const a = Object.assign(document.createElement('a'), { textContent: t, href }); if (blank) { a.target = '_blank'; a.rel = 'noopener'; } return a; }, body = encodeURIComponent(text);
+    note.replaceChildren('Your message hasn’t gone through. Your answers are still here. Try again or contact me on ', link('WhatsApp', `https://wa.me/${WA}?text=${body}`, true), ' or by ', link('email', `mailto:${inbox(form)}?subject=${encodeURIComponent(subject)}&body=${body}`), ', with your answers already filled in.');
+  }
+
+  /* ================= The project form ================= */
+  // One question at a time, beside a brief that writes itself. Without this script the questions simply follow each other
+  const form = $('#form');
+  if (form) (function () {
+    const KEY = 'brief', note = $('.note', form), brief = $('.brief'), asks = $$('.ask', form), boxes = $$('input[name=about]', form);
+    const next = $('.next', form), back = $('.back', form), send = $('.send', form), onwards = ['Continue to project details', 'Continue to contact details'];
+    const f = { message: $('#f-msg'), budget: $('#f-budget'), other: $('#f-other'), timing: $('#f-when'), name: $('#f-name'), email: $('#f-email'), business: $('#f-firm'), website: $('#f-site') };
+    const val = k => f[k].value.trim(), about = () => boxes.filter(i => i.checked).map(i => i.value), money = () => val('other') || val('budget');
+    let at = 0, begun = false, busy = false;
+    const reached = new Set();
+
+    function fill() { // the brief beside the form
+      const on = about();
+      $$('.needs [data-for]', brief).forEach(li => li.classList.toggle('on', on.includes(li.dataset.for)));
+      $('.from', brief).textContent = [val('name'), val('business')].filter(Boolean).join(', ') || 'You';
+      $('.words', brief).textContent = val('message'); $('.money', brief).textContent = money() || 'Not said'; $('.when', brief).textContent = val('timing') || 'Not said';
+      $$('.edit', brief).forEach(b => { b.hidden = at <= +b.dataset.to; });
+      brief.classList.toggle('begun', at > 0 || !!val('message')); // on a phone it stays short until there is something in it
+    }
+    const keep = () => store.set(KEY, { about: about(), at, ...Object.fromEntries(Object.keys(f).map(k => [k, f[k].value])) });
+    function changed(e) {
+      if (!begun) { begun = true; track('start_project_enquiry'); }
+      if (e.target.name === 'about') $('#e-about').textContent = ''; const k = Object.keys(f).find(n => f[n] === e.target); if (k && f[k].hasAttribute('aria-invalid') && !wrong(k)) mark(f[k], '');
+      brief.classList.remove('sent'); fill(); keep();
+    }
+    form.addEventListener('input', changed); form.addEventListener('change', changed);
+
+    const wrong = k => k === 'message' ? (val(k) ? '' : 'Describe the task in a line or two.') : k === 'name' ? (val(k) ? '' : NAME) : k === 'email' ? (isMail(val(k)) ? '' : MAIL) : '';
+    function check(i) { // is this question answered? If not, say what is missing beside it
+      if (i === 0) { const ok = about().length > 0; $('#e-about').textContent = ok ? '' : 'Choose a service or select “I need advice” to continue.'; if (!ok) { if (at) ask(0); boxes[0].focus(); } return ok; }
+      let miss = null; (i === 1 ? ['message'] : ['name', 'email']).forEach(k => { const m = wrong(k); mark(f[k], m); if (m) miss = miss || f[k]; });
+      if (miss) { if (at !== i) ask(i); miss.focus(); } return !miss;
+    }
+    const single = () => form.offsetTop >= brief.offsetTop + brief.offsetHeight - 4;
+    function above(quick, el = asks[at]) { // brings the question under the header; the brief itself, when it is being sent
+      const one = el === brief && single(), y = (el === brief && !one ? asks[at] : el).getBoundingClientRect().top - bar.offsetHeight - 20;
+      if (one || y < 0 || y > innerHeight * .6) scrollBy({ top: y, behavior: quick ? 'instant' : 'auto' });
+    }
+    function ask(i, focus) {
+      form.style.setProperty('--from', i < at ? '-40px' : '40px'); at = i;
+      asks.forEach((a, k) => { a.classList.toggle('now', k === i); $$('.count i', form)[k].classList.toggle('on', k <= i); });
+      back.hidden = !i; next.hidden = i === asks.length - 1; next.textContent = onwards[i] || ''; send.hidden = !next.hidden; note.textContent = ''; fill();
+      if (!focus) return;
+      // On a phone the keyboard stays away until a field is tapped
+      ((matchMedia('(pointer: fine)').matches && $('textarea, input:not([type=checkbox])', asks[i])) || $('legend', asks[i])).focus({ preventScroll: true }); above();
+    }
+    const move = i => { ask(i, true); keep(); };
+    const onward = () => { if (!check(at)) return; if (!reached.has(at)) { reached.add(at); track('complete_enquiry_step', { step: at + 1 }); } move(at + 1); };
+    asks.forEach((a, i) => { const s = document.createElement('span'); s.className = 'heard'; s.textContent = `Step ${i + 1} of ${asks.length}: `; $('legend', a).prepend(s); });
+    next.addEventListener('click', onward); back.addEventListener('click', () => move(at - 1));
+    $$('.edit', brief).forEach(b => b.addEventListener('click', () => move(+b.dataset.to)));
+    form.classList.add('stepped');
+
+    function again() { form.classList.remove('done'); form.style.minHeight = ''; brief.classList.remove('sent'); reached.clear(); begun = false; ask(0); }
+    function need(v) { const box = boxes.find(i => i.value === v); if (!box) return false; if (form.classList.contains('done')) again(); ask(0); box.checked = true; $('#e-about').textContent = ''; fill(); keep(); return true; }
+    // What was typed before a reload or on another page comes back, in this tab only
+    const old = store.get(KEY);
+    if (old) { boxes.forEach(b => { b.checked = (old.about || []).includes(b.value); }); Object.keys(f).forEach(k => { if (old[k]) f[k].value = old[k]; }); }
+    ask(old && old.at > 0 && old.at < asks.length && about().length ? old.at : 0);
+    // A service button ticks its service here; from another page the address carries it. It can be changed like any other answer
+    $$('[data-need]').forEach(a => a.addEventListener('click', () => need(a.dataset.need)));
+    const asked = new URLSearchParams(location.search).get('need'); if (asked) need(asked);
+
+    const letter = () => [val('message'), '', `I need: ${about().join(', ')}`, money() && `Budget: ${money()}`, val('timing') && `Timing: ${val('timing')}`, val('website') && `Current website: ${val('website')}`, `From: ${[val('name'), val('business'), val('email')].filter(Boolean).join(', ')}`].filter((l, i) => l || i === 1).join('\n');
+    form.addEventListener('submit', async e => {
+      e.preventDefault(); if (busy) return; // one brief, sent once
+      if (at < asks.length - 1) { onward(); return; } // Enter, in a question that is not the last
+      if (![0, 1, 2].every(check)) return;
+      busy = true; send.disabled = back.disabled = true; send.textContent = 'Sending'; note.textContent = ''; brief.classList.add('sending');
+      if (matchMedia('(pointer: coarse)').matches) document.activeElement.blur(); above(false, brief); // the keyboard goes, the brief is seen leaving
+      const raw = Object.fromEntries(new FormData(form)), data = { needs: about().join(', '), message: raw.message, budget: raw.budget_other || raw.budget || 'Not said', timing: raw.timing || 'Not said', name: raw.name, email: raw.email, business: raw.business || 'Not said', website: raw.website || 'Not said', _honey: raw._honey, _subject: raw._subject, _template: raw._template };
+      const ok = await post(form, data);
+      busy = false; send.disabled = back.disabled = false; send.textContent = 'Request a proposal'; brief.classList.remove('sending');
+      if (!ok) { sorry(note, form, 'My project brief', letter()); above(false, note); return; }
+      track('submit_project_enquiry'); store.set(KEY, null); brief.classList.add('sent');
+      const more = Object.assign(document.createElement('button'), { type: 'button', className: 'btn btn-line', textContent: 'Send another' });
+      form.style.minHeight = form.offsetHeight + 'px'; note.replaceChildren(`Thank you, ${firstName(raw.name)}. I’ve received your project brief and will reply by email with the next steps.`, more);
+      form.reset(); form.classList.add('done'); $$('.edit', brief).forEach(b => { b.hidden = true; });
+      more.addEventListener('click', () => { again(); $('legend', asks[0]).focus({ preventScroll: true }); above(); }); above(false, note);
+    });
+  })();
+
+  /* ================= The recruiters' form ================= */
+  const role = $('#role-form');
+  if (role) {
+    const f = { name: $('#r-name'), email: $('#r-email'), message: $('#r-msg') }, note = $('.note', role), send = $('.send', role);
+    const wrong = { name: v => v ? '' : NAME, email: v => isMail(v) ? '' : MAIL, message: v => v ? '' : 'Tell me about the role in a line or two.' };
+    Object.entries(f).forEach(([k, el]) => el.addEventListener('input', () => { if (el.hasAttribute('aria-invalid') && !wrong[k](el.value.trim())) mark(el, ''); }));
+    role.addEventListener('submit', async e => {
+      e.preventDefault(); if (send.disabled) return;
+      const miss = Object.entries(f).filter(([k, el]) => { const m = wrong[k](el.value.trim()); mark(el, m); return m; }); if (miss.length) { miss[0][1].focus(); return; }
+      send.disabled = true; send.textContent = 'Sending'; note.textContent = '';
+      const data = Object.fromEntries(new FormData(role)), ok = await post(role, data); send.disabled = false; send.textContent = 'Send enquiry';
+      if (!ok) { sorry(note, role, 'A role or contract', `${data.message}\n\nFrom: ${[data.name, data.company, data.email].filter(Boolean).join(', ')}`); return; }
+      role.reset(); role.classList.add('done'); note.textContent = `Thank you, ${firstName(data.name)}. I’ve received your message and will reply by email.`;
+    });
+  }
 
   /* ================= Contact ================= */
+  const slots = $('#slots'), clock = $('#clock');
   // The availability line names a month, so it must not outlive it
-  const slots = $('#slots');
-  if (Date.now() > Date.parse(slots.dataset.until + 'T23:59:59+03:00')) slots.textContent = 'Taking on new projects.';
-
-  const away = -new Date().getTimezoneOffset() - 180; // minutes between here and Nairobi
-  const hour = h => { const v = ((h * 60 + away) % 1440 + 1440) % 1440, H = Math.floor(v / 60), M = v % 60; return `${H % 12 || 12}${M ? ':' + String(M).padStart(2, '0') : ''} ${H < 12 ? 'am' : 'pm'}`; };
-  const overlap = away ? ` I take calls from 8 am to 9 pm here, which is ${hour(8)} to ${hour(21)} where you are.` : '';
-  const clock = $('#clock');
-  function tickClock() {
-    const now = new Date(), at = o => new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Nairobi', ...o }).format(now);
-    const h = +at({ hour: '2-digit', hourCycle: 'h23' });
-    const open = h >= 8 && h < 21; $$('.call .now').forEach(e => { e.hidden = !open; }); // “Call me now” only while it is daytime here
-    clock.textContent = `It’s ${at({ hour: 'numeric', minute: '2-digit', hour12: true })} in Nairobi. ` + (open ? 'Good time to call.' : 'It’s late here, so a message works better.') + overlap;
+  if (slots && Date.now() > Date.parse(slots.dataset.until + 'T23:59:59+03:00')) slots.textContent = 'Taking on new projects.';
+  if (clock) {
+    const away = -new Date().getTimezoneOffset() - 180; // minutes between here and Nairobi
+    const hour = h => { const v = ((h * 60 + away) % 1440 + 1440) % 1440, H = Math.floor(v / 60), M = v % 60; return `${H % 12 || 12}${M ? ':' + String(M).padStart(2, '0') : ''} ${H < 12 ? 'am' : 'pm'}`; };
+    const overlap = away ? ` I take calls from 8 am to 9 pm here, which is ${hour(8)} to ${hour(21)} where you are.` : '';
+    const tick = () => {
+      const now = new Date(), at = o => new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Nairobi', ...o }).format(now);
+      const h = +at({ hour: '2-digit', hourCycle: 'h23' }), open = h >= 8 && h < 21; $$('.call .now').forEach(e => { e.hidden = !open; }); // “Call me now” only while it is daytime here
+      clock.textContent = `It’s ${at({ hour: 'numeric', minute: '2-digit', hour12: true })} in Nairobi. ` + (open ? 'Good time to call.' : 'It’s late here, so a message works better.') + overlap;
+    };
+    tick(); setInterval(tick, 20000);
   }
-  tickClock(); setInterval(tickClock, 20000);
 })();
