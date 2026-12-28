@@ -96,9 +96,9 @@
     $('#' + el.getAttribute('aria-describedby').split(' ')[0]).textContent = text;
     if (text) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid');
   }
-  // Sends the answers by FormSubmit. It counts as sent only when FormSubmit says so
+  // Sends the answers by FormSubmit. It counts as sent only when FormSubmit says so. It can take 15 seconds to answer, so there is time for that
   async function post(form, data) {
-    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 15000);
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 45000), slow = setTimeout(() => { $('.note', form).textContent = 'Still sending. Please keep this page open.'; }, 6000);
     try {
       const r = await fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
         method: 'POST', signal: stop.signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data)
@@ -106,7 +106,7 @@
       const j = await r.json().catch(() => ({}));
       if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || r.status);
       return true;
-    } catch (e) { console.warn('Form:', e.message); return false; } finally { clearTimeout(timer); }
+    } catch (e) { console.warn('Form:', e.message); return false; } finally { clearTimeout(timer); clearTimeout(slow); }
   }
   const inbox = form => form.action.split('/').pop();
   function sorry(note, form, subject, text) { // nothing typed is lost: it can be tried again, or go another way with the words filled in
