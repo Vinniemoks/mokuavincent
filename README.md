@@ -45,11 +45,11 @@ The VM logo is one outline, written in three places: the `#vm` symbol in `src/pa
 
 ## Turn on email (once, after the site is live)
 
-1. Open the live site and send yourself a message through the form.
-2. FormSubmit emails you a confirmation link. Click it (check spam).
-3. Send a second message. It should arrive in the inbox.
+1. Sign in at https://formspree.io and create a form. The inbox it sends to is chosen there, not in this project.
+2. Put the address it gives, like `https://formspree.io/f/abcdwxyz`, in `FORM` in `tools/build.py`, and write the pages again. Both forms use it. The address is public, not a password.
+3. Send yourself a message through the live form. It should arrive within a minute or so.
 
-Until step 2 is done, visitors read that the message hasn't gone through, with WhatsApp and email links that already hold their answers, so nothing is lost.
+If a message can't be sent, visitors read that, with WhatsApp and email links that already hold their answers, so nothing is lost.
 
 ## Where it lives
 

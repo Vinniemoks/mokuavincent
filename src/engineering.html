@@ -85,15 +85,14 @@
       <p><a class="need" href="mailto:{{mail}}?subject=Your%20CV">Ask for my CV by email</a></p>
       <p class="fine">Commissioning a website or software? <a href="/contact/#start">Use the project form</a>.</p>
     </div>
-    <form id="role-form" action="https://formsubmit.co/{{mail}}" method="POST" novalidate>
+    <form id="role-form" action="{{form}}" data-mail="{{mail}}" method="POST" novalidate>
       <p><label for="r-name">Your name</label><input id="r-name" name="name" type="text" autocapitalize="words" autocomplete="name" required maxlength="100" aria-describedby="e-r-name"><span class="err" id="e-r-name" role="alert"></span></p>
       <p><label for="r-email">Email address</label><input id="r-email" name="email" type="email" autocomplete="email" required maxlength="200" aria-describedby="e-r-email"><span class="err" id="e-r-email" role="alert"></span></p>
       <p><label for="r-firm">Company <span class="opt">(optional)</span></label><input id="r-firm" name="company" type="text" autocomplete="organization" maxlength="120"></p>
       <p><label for="r-msg">The role or contract</label><textarea id="r-msg" name="message" rows="4" required maxlength="4000" aria-describedby="e-r-msg"></textarea><span class="err" id="e-r-msg" role="alert"></span></p>
       <p class="hint">I’ll use these details to reply to you. Read the <a href="/privacy/">privacy notice</a>.</p>
-      <p class="trap" aria-hidden="true"><label>Leave this empty <input name="_honey" tabindex="-1" autocomplete="off"></label></p>
-      <input type="hidden" name="_subject" value="Role or contract enquiry from your website">
-      <input type="hidden" name="_template" value="table">
+      <p class="trap" aria-hidden="true"><label>Leave this empty <input name="_gotcha" tabindex="-1" autocomplete="off"></label></p>
+      <input type="hidden" name="subject" value="Role or contract enquiry from your website">
       <div class="go"><button class="btn send" type="submit">Send enquiry</button></div>
       <div class="note" role="status"></div>
     </form>

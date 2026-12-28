@@ -96,19 +96,19 @@
     $('#' + el.getAttribute('aria-describedby').split(' ')[0]).textContent = text;
     if (text) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid');
   }
-  // Sends the answers by FormSubmit. It counts as sent only when FormSubmit says so. When it never answers, nobody knows: on 28 December 2026 a message arrived two minutes after it was sent. So: true, false or null for unsure
+  // Sends the answers by Formspree. It counts as sent only when Formspree says so. When no answer comes in time, nobody knows: the service used before delivered a message two minutes after the page had given up. So: true, false or null for unsure
   async function post(form, data) {
     const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 45000), slow = setTimeout(() => { $('.note', form).textContent = 'Still sending. Please keep this page open.'; }, 6000);
     try {
-      const r = await fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
+      const r = await fetch(form.action, {
         method: 'POST', signal: stop.signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data)
       });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || r.status);
+      if (!r.ok || !j.ok) throw new Error(j.error || (j.errors || []).map(e => e.message).join(', ') || r.status);
       return true;
     } catch (e) { console.warn('Form:', e.message); return e.name === 'AbortError' ? null : false; } finally { clearTimeout(timer); clearTimeout(slow); }
   }
-  const inbox = form => form.action.split('/').pop();
+  const inbox = form => form.dataset.mail;
   function sorry(note, form, subject, text, unsure) { // nothing typed is lost: it can be tried again, or go another way with the words filled in
     const link = (t, href, blank) => { const a = Object.assign(document.createElement('a'), { textContent: t, href }); if (blank) { a.target = '_blank'; a.rel = 'noopener'; } return a; }, body = encodeURIComponent(text);
     note.replaceChildren(unsure ? 'I can’t tell whether your message arrived, because the mail service is slow to answer. To be sure, send it on ' : 'Your message hasn’t gone through. Your answers are still here. Try again or contact me on ', link('WhatsApp', `https://wa.me/${WA}?text=${body}`, true), ' or by ', link('email', `mailto:${inbox(form)}?subject=${encodeURIComponent(subject)}&body=${body}`), ', with your answers already filled in.');
@@ -184,7 +184,7 @@
       if (![0, 1, 2].every(check)) return;
       busy = true; send.disabled = back.disabled = true; send.textContent = 'Sending'; note.textContent = ''; brief.classList.add('sending');
       if (matchMedia('(pointer: coarse)').matches) document.activeElement.blur(); above(false, brief); // the keyboard goes, the brief is seen leaving
-      const raw = Object.fromEntries(new FormData(form)), data = { needs: about().join(', '), message: raw.message, budget: raw.budget_other || raw.budget || 'Not said', timing: raw.timing || 'Not said', name: raw.name, email: raw.email, business: raw.business || 'Not said', website: raw.website || 'Not said', _honey: raw._honey, _subject: raw._subject, _template: raw._template };
+      const raw = Object.fromEntries(new FormData(form)), data = { needs: about().join(', '), message: raw.message, budget: raw.budget_other || raw.budget || 'Not said', timing: raw.timing || 'Not said', name: raw.name, email: raw.email, business: raw.business || 'Not said', website: raw.website || 'Not said', _gotcha: raw._gotcha, subject: raw.subject };
       const ok = await post(form, data);
       busy = false; send.disabled = back.disabled = false; send.textContent = 'Request a proposal'; brief.classList.remove('sending');
       if (!ok) { sorry(note, form, 'My project brief', letter(), ok === null); above(false, note); return; }

@@ -16,6 +16,7 @@ from urllib.parse import quote
 ROOT = Path(__file__).resolve().parent.parent
 SRC, SITE = ROOT / 'src', 'https://mokuavincent.co.ke'
 MAIL = os.environ.get('CONTACT_EMAIL', '').strip() or 'placeholder@example.com'
+FORM = 'https://formspree.io/f/moewrvkw'  # where both forms send: the address Formspree gives. It is public, not a password. The inbox is chosen at formspree.io
 UPDATED = '2026-12-28'
 FONTS = 'https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;family=Lora:wght@400..700&amp;display=swap'
 
@@ -246,7 +247,7 @@ PAGES = []
 
 def write(path, title, desc, body, js=(), kind='website', data=None, **more):
     home = path == '/'
-    d = dict(title=title, description=html.escape(desc, quote=True), path=path, type=kind, fonts=FONTS, mail=MAIL, home='true' if home else 'false', h='h2',
+    d = dict(title=title, description=html.escape(desc, quote=True), path=path, type=kind, fonts=FONTS, mail=MAIL, form=FORM or 'https://formspree.io/f/placeholder', home='true' if home else 'false', h='h2',
              top='#top' if home else '/', topname='back to the top' if home else 'home', start='#start' if path in ('/', '/contact/') else '/contact/#start',
              nav_services='#services' if home else '/#services', nav_work='#work' if home else '/work/', nav_about='#about' if home else '/about/',
              nav_contact='#contact' if home else '/contact/', talk='Let’s talk about your project.', ask='/contact/#start', asktext='Discuss your project',
@@ -284,3 +285,5 @@ write('/privacy/', 'Privacy Notice | Vincent Mokua', 'What happens to the detail
 print(len(PAGES), 'pages written')
 if MAIL.endswith('@example.com'):
     print('PREVIEW ONLY: CONTACT_EMAIL is not set, so the forms and email links carry a placeholder. Do not publish these pages.')
+if not re.fullmatch(r'https://formspree\.io/f/[a-z0-9]+', FORM):
+    print('PREVIEW ONLY: FORM is not a Formspree address, so nothing people send would arrive. Do not publish these pages.')
