@@ -61,7 +61,7 @@ SERVICES = [
 
 CASES = [
     dict(slug='elite-tours', topic='Safari Trip Planner', key='tours', name='Elite Tours', kind='Tour company', site='elitetours.co.ke', need='Custom software', tone='#1c1130', lamp='#8c4436', demo='trip',
-         h='What would this safari cost for three people?', pick='Travellers choose experiences, change the group size and see the estimate update.', go='Try the safari calculator', frames=2, face='tours-t2', facealt='The trip planner on Elite Tours: the Maasai Mara safari for three travellers comes to KSh 45,000.',
+         h='What would this safari cost for three people?', pick='Travellers choose experiences, change the group size and see the estimate update.', go='Try the safari calculator', frames=['Maasai Mara safari for three travellers at KSh 45,000.'], face='tours-t2', facealt='The trip planner on Elite Tours: the Maasai Mara safari for three travellers comes to KSh 45,000.',
          task='The trip planner on Elite Tours: the Maasai Mara safari for two travellers comes to KSh 30,000.',
          why='Travellers need an estimate before they ask about availability. I built a trip planner that combines experiences, group size and currency in a single quote request.',
          how='Choose a safari and change the traveller count to see the estimate update. When the plan looks right, share the itinerary by WhatsApp or email.',
@@ -70,7 +70,7 @@ CASES = [
          made='JavaScript and Node.js', speed='0.7', desc='How Elite Tours lets travellers price a Kenyan safari for their group before they send an enquiry.',
          shots=[('tours-1', 'The Elite Tours homepage'), ('tours-2', 'An experience, with its price per person')]),
     dict(slug='elite-butchery', topic='Online Ordering by Weight', key='butchery', name='Elite Butchery', kind='Online shop', site='elitebutchery.co.ke', need='An online store', tone='#24080d', lamp='#77202c', demo='cart',
-         h='Ordering fresh meat by weight', pick='Shoppers choose a cut, set a weight and see the exact price before they order.', go='Build a sample order', frames=3, face='butchery-t1', facealt='Elite Butchery: half a kilo of beef blade on the scale comes to KSh 450.',
+         h='Ordering fresh meat by weight', pick='Shoppers choose a cut, set a weight and see the exact price before they order.', go='Build a sample order', frames=['1 kg of beef blade costs KSh 900.', '1.5 kg of beef blade costs KSh 1,350.'], face='butchery-t1', facealt='Elite Butchery: half a kilo of beef blade on the scale comes to KSh 450.',
          task='Elite Butchery: half a kilo of beef blade on the scale comes to KSh 450.',
          why='A customer buying half a kilo needs the price for that portion. I built a catalogue where shoppers can choose a cut, set a quantity and review an itemised order.',
          how='The cart calculates the total and prepares the order for WhatsApp. If the shop changes its price per kilo, the basket recalculates every portion. The shop can confirm delivery and payment directly with the customer.',
@@ -79,7 +79,7 @@ CASES = [
          made='JavaScript and Supabase', speed='1.4', desc='How Elite Butchery lets shoppers order meat by weight, see the exact price and send an itemised order on WhatsApp.',
          shots=[('butchery-1', 'The Elite Butchery homepage'), ('butchery-3', 'Know your cut on Elite Butchery')]),
     dict(slug='royal-home-school', topic='WordPress Tuition Website', key='royal', name='Royal Home School', kind='Tuition centre', site='royalhomeschool.co.ke', need='A new website', tone='#0a1b3b', lamp='#1d4a8f', demo=None,
-         h='From comparing courses to requesting an assessment', pick='Parents compare four programme groups and request a free assessment.', go='See the assessment journey', frames=3, face='royal-1', facealt='The Royal Home School homepage, with a button to book a free assessment.',
+         h='From comparing courses to requesting an assessment', pick='Parents compare four programme groups and request a free assessment.', go='See the assessment journey', frames=['Assessment form with parent contact details and subjects.', 'Consent checkbox and free assessment booking button.'], face='royal-1', facealt='The Royal Home School homepage, with a button to book a free assessment.',
          task='The Royal Home School homepage, with a button to book a free assessment.',
          why='Parents looking for tuition need to know which programmes fit their child and what happens next. I built a WordPress site that brings courses, exam boards and assessment enquiries together.',
          how='Parents can explore four programme groups and open the free assessment form from the homepage. Returning families can use the links to the learning and parent portals.',
@@ -88,7 +88,7 @@ CASES = [
          made='WordPress, with a custom design', speed='1.9', desc='How Royal Home School helps parents in Nairobi compare tuition programmes and request a free assessment.',
          shots=[('royal-2', 'The four programme groups on Royal Home School'), ('royal-3', 'What happens after a free assessment')]),
     dict(slug='nyumbasync', topic='Property Management Software', key='nyumba', name='NyumbaSync', kind='Property web app', site='nyumbasync.co.ke', need='Custom software', tone='#05244f', lamp='#0d63c4', demo='repair',
-         h='Who’s handling the leaking tap in D4?', pick='A tenant reports it. The manager assigns a plumber. Both can see what happens next.', go='Try the repair demo', frames=2, face='nyumba-t1', facealt='NyumbaSync on the 12th of the month: a leaking tap in unit D4, reported by the tenant.',
+         h='Who’s handling the leaking tap in D4?', pick='A tenant reports it. The manager assigns a plumber. Both can see what happens next.', go='Try the repair demo', frames=['The plumber has fixed the tap in D4 and the tenant has been notified.'], face='nyumba-t1', facealt='NyumbaSync on the 12th of the month: a leaking tap in unit D4, reported by the tenant.',
          task='NyumbaSync on the 12th of the month: a leaking tap in unit D4, reported by the tenant.',
          why='A tenant reports a leaking tap. A manager needs to assign the job, and a contractor needs enough information to fix it. NyumbaSync brings those roles together in one property management application.',
          how='I designed the product around the different tasks landlords, agents, tenants and vendors need to complete. This case study follows one repair across those roles.',
@@ -113,8 +113,8 @@ def shot(name, alt, sizes, lazy=True):
 
 def tile(s):
     if s['slug'] == 'website-redesign':  # his own site, before and after: nothing shows a redesign better
-        pic = ('<div class="film split-pic"><img src="/assets/img/before.webp" width="1440" height="796" loading="lazy" alt="This website before its redesign, on the left, and after it, on the right.">'
-               '<img src="/assets/img/after.webp" width="1440" height="796" loading="lazy" alt=""></div>')
+        pic = ('<div class="film split-pic"><img src="/assets/img/before.webp" width="1440" height="796" loading="lazy" alt="Original homepage with Vincent Mokua’s name on a blue background.">'
+               '<img src="/assets/img/after.webp" width="1440" height="796" loading="lazy" alt="Redesigned homepage with a project enquiry button and links to case studies."></div>')
     else:
         pic = f'<div class="film" data-film="{s["film"]}"><img src="/assets/film/{s["film"]}.webp" width="720" height="540" loading="lazy" alt="{s["alt"]}"></div>'
     return f'''    <li class="tile">
@@ -129,12 +129,12 @@ def try_link(c, look):  # the example on the case page, before anyone is sent to
     return f'<a class="{look}" href="/work/{c["slug"]}/#try" data-try="{c["slug"]}">{c["go"]}</a>'
 
 
-def case(c):  # frames: how many pictures the preview goes through, KEY-t1.webp and on, with KEY-m1.webp and on for the phone
+def case(c):  # frames describes the pictures after the first desktop and mobile views
     first = c['key'] + ('-1' if c['key'] == 'royal' else '-t1')
-    return f'''    <article class="case" data-key="{c['key']}" data-name="{c['name']}" data-frames="{c['frames']}" style="--tone: {c['tone']}; --lamp: {c['lamp']}">
+    return f'''    <article class="case" data-key="{c['key']}" data-name="{c['name']}" data-frames="{1 + len(c['frames'])}" data-captions="{html.escape(json.dumps(c['frames'], ensure_ascii=False))}" style="--tone: {c['tone']}; --lamp: {c['lamp']}">
       <div class="show"><div class="rig">
         <a class="screen reel" href="/work/{c['slug']}/#try" data-try="{c['slug']}" tabindex="-1">{shot(first, c['task'], '(max-width: 639px) 1px, (max-width: 960px) 88vw, 56vw')}</a>
-        <div class="phone"><div class="reel"><img src="/assets/img/{c['key']}-m1.webp" width="640" height="1386" loading="lazy" alt="The same task on a phone"></div></div>
+        <div class="phone"><div class="reel"><img src="/assets/img/{c['key']}-m1.webp" width="640" height="1386" loading="lazy" alt="Mobile view: {c['task']}"></div></div>
       </div></div>
       <div class="case-text">
         <p class="kind">{c['name']}</p>
@@ -320,7 +320,7 @@ def read(name):
     return (SRC / f'{name}.html').read_text('utf-8')
 
 
-write('/', 'Vincent Mokua | Full-Stack Software Engineer in Nairobi, Kenya', 'Vincent Mokua builds business websites, online stores and custom software in Nairobi, Kenya. Try a safari planner, a shopping cart and a property management app.',
+write('/', 'Vincent Mokua | Full-Stack Software Engineer in Nairobi, Kenya', 'Vincent Mokua is a full-stack software engineer in Nairobi, Kenya. Explore his websites, online stores and custom business apps.',
       read('home'), ('wall', 'demos'), 'website', tiles=''.join(map(tile, SERVICES)), cases=''.join(map(case, CASES)))
 for s in SERVICES:
     write(f'/services/{s["slug"]}/', f'{s["page"]} | Vincent Mokua', s['desc'], service_page(s), service=s, start=ask(s['need']), ask=ask(s['need']), asktext=s['button'])

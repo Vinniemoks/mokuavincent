@@ -151,7 +151,7 @@
       const see = new IntersectionObserver(es => { if (!es.pop().isIntersecting) v.pause(); else if (!v.ended) v.play().catch(refused); }, { threshold: .25 }); see.observe(box);
       (box.closest('.tile') || box).addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && v.ended) v.play().catch(refused); });
       function refused(e) { // Safari plays no video while a phone or Mac saves power, but it shows the same file as a moving picture
-        if (e.name !== 'NotAllowedError') return; see.disconnect(); v.remove(); const i = new Image(); i.alt = ''; i.onload = show; i.onerror = () => i.remove(); i.src = src; box.append(i);
+        if (e.name !== 'NotAllowedError') return; see.disconnect(); v.remove(); const i = new Image(); i.alt = $('img', box).alt; i.setAttribute('aria-hidden', 'true'); i.onload = show; i.onerror = () => i.remove(); i.src = src; box.append(i);
       }
     }, '35%'));
     // The pictures further down are fetched once the first screen is done, so none of them is ever an empty box
@@ -170,7 +170,23 @@
     function views(c) { // the pictures after the first are fetched when the project is open, or next in line
       const wide = innerWidth > 639, k = c.dataset.key; if (!wide && fetched.has(k) || fetched.has(k + 'w')) return; fetched.add(k); if (wide) fetched.add(k + 'w');
       $$('img', c).forEach(i => { i.loading = 'eager'; });
-      const lay = (box, name, big) => { if ($('.v2', box)) return; for (let n = 2; n <= count(c); n++) { const i = new Image(); i.alt = ''; i.className = 'v' + n; if (big) { i.sizes = innerWidth > 960 ? '56vw' : '88vw'; i.srcset = `${name}${n}-s.webp 800w, ${name}${n}.webp 1600w`; } i.src = `${name}${n}.webp`; box.append(i); } };
+      const captions = JSON.parse(c.dataset.captions);
+      const lay = (box, name, big) => {
+        if ($('.v2', box)) return;
+        captions.forEach((caption, index) => {
+          const i = new Image(), n = index + 2;
+          i.alt = `${c.dataset.name}${big ? '' : ' on mobile'}: ${caption}`;
+          // The opening image and adjacent case text already describe the task.
+          i.setAttribute('aria-hidden', 'true');
+          i.className = 'v' + n;
+          if (big) {
+            i.sizes = innerWidth > 960 ? '56vw' : '88vw';
+            i.srcset = `${name}${n}-s.webp 800w, ${name}${n}.webp 1600w`;
+          }
+          i.src = `${name}${n}.webp`;
+          box.append(i);
+        });
+      };
       lay($('.phone .reel', c), `/assets/img/${k}-m`); if (wide) lay($('.screen', c), `/assets/img/${k}-t`, true);
     }
     const turn = () => cases.forEach((c, i) => { c.classList.toggle('two', i === shown && at > 1); c.classList.toggle('three', i === shown && at > 2); });

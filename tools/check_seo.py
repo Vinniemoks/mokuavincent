@@ -54,6 +54,11 @@ for url in urls:
     assert node['name'] == page.text['title'] and node['name'] not in titles, url
     assert page.values('meta', 'content', name='description') == [node['description']]
     assert node['description'] and node['description'] not in descriptions, url
+    if route == '/':
+        assert 70 <= len(node['description']) <= 150
+    for tag, attrs in page.tags:
+        if tag == 'img':
+            assert attrs.get('alt', '').strip(), (route, attrs.get('src'))
     titles.add(node['name'])
     descriptions.add(node['description'])
     if route != '/':
