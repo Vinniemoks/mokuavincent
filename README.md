@@ -40,6 +40,9 @@ The VM logo is one outline, written in four places: the `#vm` symbol in `src/par
 
 ## Keep it current
 
+- CV downloads use `assets/docs/Vincent_Mokua_CV.pdf`. Replace this public PDF and rebuild. The file size updates automatically. Check the page count in `src/parts/cv.html` when replacing it.
+- Auto follows the device colour scheme. The header saves a visitor’s selection under `theme` in local storage. The process animation and portrait keep their navy backgrounds in both themes.
+
 - Availability: search `src/` for `id="slots"`. Change the sentence and the `data-until` date together. After that date the page says it is open to new projects by itself.
 - Phone number: search `src/` and `tools/` for `tel:`.
 - Booking: "Schedule a discovery call" opens https://cal.com/vincentmokua/30min. Hours are changed inside Cal.com. Calls are on Zoom.

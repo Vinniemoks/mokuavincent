@@ -9,6 +9,7 @@
   </div>
 </section>
 
+{{> cv}}
 <section class="plain" id="projects">
   <h2>Three decisions you can inspect</h2>
   <p class="lead">Each one is a small copy of the logic, written for this page. The checks beside it run in your browser as you read.</p>
@@ -83,8 +84,7 @@
   <div class="rolebox">
     <div>
       <h2>Discuss a role or contract</h2>
-      <p class="lead">Tell me about the team, the work and how it’s arranged. I’ll reply by email, and can send my CV.</p>
-      <p><a class="need" href="mailto:{{mail}}?subject=Your%20CV">Ask for my CV by email</a></p>
+      <p class="lead">Tell me about the team, the work and how it’s arranged. I’ll reply by email.</p>
       <p class="fine">Commissioning a website or software? <a href="/contact/#start">Use the project form</a>.</p>
     </div>
     <form id="role-form" action="{{form}}" data-mail="{{mail}}" method="POST" novalidate>

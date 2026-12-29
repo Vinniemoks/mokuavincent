@@ -18,7 +18,9 @@ SRC, SITE = ROOT / 'src', 'https://mokuavincent.co.ke'
 MAIL = os.environ.get('CONTACT_EMAIL', '').strip() or 'placeholder@example.com'
 FORM = 'https://formspree.io/f/moewrvkw'  # where both forms send: the address Formspree gives. It is public, not a password. The inbox is chosen at formspree.io
 UPDATED = '2026-12-30'
-ASSET_VERSION = UPDATED + '-2'
+ASSET_VERSION = UPDATED + '-3'
+CV = '/assets/docs/Vincent_Mokua_CV.pdf'
+CV_SIZE = str(round((ROOT / CV[1:]).stat().st_size / 1000))
 VERIFICATION = '''<meta name="google-site-verification" content="zuJbmI7hfuqVFgtShbikrjbwVnnTgc9etT2wSSi-iLs">
 <meta name="msvalidate.01" content="4F176BB2D5A0629577063E57B421B300">
 '''
@@ -281,7 +283,7 @@ PAGES = []
 def write(path, title, desc, body, js=(), kind='website', service=None, project=None, **more):
     data = structured_data(path, title, desc, service, project)
     home = path == '/'
-    d = dict(updated=ASSET_VERSION, title=html.escape(title), description=html.escape(desc, quote=True), path=path, type=kind, fonts=FONTS, mail=MAIL, form=FORM or 'https://formspree.io/f/placeholder', home='true' if home else 'false', h='h2',
+    d = dict(cv=CV, cv_size=CV_SIZE, updated=ASSET_VERSION, title=html.escape(title), description=html.escape(desc, quote=True), path=path, type=kind, fonts=FONTS, mail=MAIL, form=FORM or 'https://formspree.io/f/placeholder', home='true' if home else 'false', h='h2',
              top='#top' if home else '/', topname='back to the top' if home else 'home', start='#start' if path in ('/', '/contact/') else '/contact/#start',
              nav_services='#services' if home else '/#services', nav_work='#selected' if home else '/#selected', nav_about='#about' if home else '/about/',
              nav_contact='#start' if home else '/contact/', talk='Let’s talk about your project.', ask='/contact/#start', asktext='Discuss your project',

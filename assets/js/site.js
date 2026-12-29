@@ -3,7 +3,7 @@
   'use strict';
 
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const bar = $('.bar'), first = $('main > section'), path = location.pathname, WA = '254724093238';
+  const bar = $('.bar'), path = location.pathname, WA = '254724093238';
   const store = { // answers last as long as the tab does. A private window may refuse, and then they simply don't
     get(k) { try { return JSON.parse(sessionStorage.getItem(k)); } catch (e) { return null; } },
     set(k, v) { try { if (v) sessionStorage.setItem(k, JSON.stringify(v)); else sessionStorage.removeItem(k); } catch (e) { /* nothing to do */ } }
@@ -25,17 +25,24 @@
   $$('[data-demo]').forEach(d => d.addEventListener('click', () => track('use_demo', { demo: d.dataset.demo }), { once: true }));
 
   /* ================= Header ================= */
-  // It takes the tone of whatever is under it: clear over the first screen, dark or light elsewhere
-  const parts = $$('main > section, .end');
-  let foot = null; // the part at the bottom edge
-  function tone() {
-    const y = bar.offsetHeight + 1, under = parts.filter(s => s.getBoundingClientRect().top <= y).pop() || first;
-    const dark = under.classList.contains('dark'), clear = dark && under === first && scrollY < 8;
-    bar.classList.toggle('past', !clear && !dark); bar.classList.toggle('over', !clear && dark);
-    // An iPhone paints the strip behind its address bar in the colour of the page itself, so that follows too
-    const low = parts.filter(s => s.getBoundingClientRect().top < innerHeight - 2).pop() || first;
-    if (low !== foot) { foot = low; document.documentElement.style.backgroundColor = low.classList.contains('dark') ? '' : getComputedStyle(low).backgroundColor; }
+  const root = document.documentElement, picker = $('#theme');
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  function applyTheme(mode) {
+    picker.value = root.dataset.mode = ['light', 'dark'].includes(mode) ? mode : 'auto';
+    root.dataset.theme = picker.value === 'auto' ? (system.matches ? 'dark' : 'light') : picker.value;
+    $('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--paper').trim();
   }
+  applyTheme(root.dataset.mode);
+  picker.addEventListener('change', () => {
+    applyTheme(picker.value);
+    try { localStorage.setItem('theme', picker.value); } catch {}
+  });
+  system.addEventListener('change', () => applyTheme(picker.value));
+  addEventListener('storage', e => { if (e.key === 'theme' || e.key === null) applyTheme(e.newValue); });
+  addEventListener('pageshow', e => {
+    if (e.persisted) { try { applyTheme(localStorage.getItem('theme')); } catch {} }
+  });
+  function tone() { bar.classList.toggle('past', scrollY >= 8); }
   // The menu marks the page you are on or, on the first page, the part you are in
   const links = $$('.bar nav a'), named = links.map(a => a.getAttribute('href')[0] === '#' ? $(a.getAttribute('href')) : null);
   links.forEach(a => { const to = new URL(a.href); if (path !== '/' && (to.pathname === '/' ? path.startsWith(to.hash === '#selected' ? '/work/' : '/' + to.hash.slice(1) + '/') : path.startsWith(to.pathname))) a.setAttribute('aria-current', path === to.pathname ? 'page' : 'true'); });

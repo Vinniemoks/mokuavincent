@@ -46,6 +46,9 @@ for url in urls:
     source = (ROOT / route.strip('/') / 'index.html').read_text()
     assert 'placeholder@example.com' not in source and 'noindex' not in source
     page = pages[route] = Page(source)
+    assert page.values('option', 'value')[:3] == ['auto', 'light', 'dark'], route
+    downloads = [attrs['href'] for tag, attrs in page.tags if tag == 'a' and 'download' in attrs]
+    assert len(downloads) >= 2 and len(set(downloads)) == 1, route
     assert page.values('link', 'href', rel='canonical') == [url], url
     assert page.values('meta', 'content', property='og:url') == [url], url
     person, site, node = json.loads(page.text['script'])['@graph']
@@ -75,6 +78,9 @@ for route, page in pages.items():
     for href in page.values('a', 'href'):
         target = urlsplit(urljoin(SITE + route, href))
         if target.netloc != urlsplit(SITE).netloc:
+            continue
+        if target.path.endswith('.pdf'):
+            assert (ROOT / target.path[1:]).read_bytes().startswith(b'%PDF-'), href
             continue
         assert target.path in pages, (route, href)
         if route != target.path:

@@ -25,7 +25,19 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;family=Lora:wght@400..700&amp;display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;family=Lora:wght@400..700&amp;display=swap"></noscript>
-<link rel="stylesheet" href="/assets/css/site.css?v=2026-12-30-2">
+<script>
+  // Apply the saved choice before styles load, including on a direct link to a project.
+  (() => {
+    const root = document.documentElement;
+    let mode = 'auto';
+    try { mode = localStorage.getItem('theme'); } catch {}
+    root.dataset.mode = ['light', 'dark'].includes(mode) ? mode : 'auto';
+    root.dataset.theme = root.dataset.mode === 'auto'
+      ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      : mode;
+  })();
+</script>
+<link rel="stylesheet" href="/assets/css/site.css?v=2026-12-30-3">
 <script>
 (function (c) { // things only wait to be revealed when they can be: movement is wanted, and motion.js arrives
   c.add('js'); if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -148,8 +160,22 @@
     <a href="/#services">Services</a>
     <a href="/#selected">Case studies</a>
     <a href="/about/">About</a>
+    <a href="/assets/docs/Vincent_Mokua_CV.pdf" download>Download CV</a>
     <a href="/contact/">Contact</a>
+    <a class="mobile-call" href="tel:+254724093238">Call Vincent</a>
   </nav>
+  <label class="theme-picker">
+    <svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">
+      <path class="auto" d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18m0 0v18a9 9 0 0 0 0-18" fill="currentColor" fill-rule="evenodd"/>
+      <path class="light" d="M12 7a5 5 0 1 0 0 10 5 5 0 1 0 0-10M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+      <path class="night" d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/>
+    </svg>
+    <select id="theme" aria-label="Colour theme">
+      <option value="auto">Auto</option>
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+    </select>
+  </label>
   <a class="ring" href="tel:+254724093238" aria-label="Call Vincent on +254 724 093 238"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-tel"/></svg></a>
   <a class="btn book" href="/contact/#start" aria-label="Discuss your project">Discuss<span class="more-room"> your project</span></a>
 </header>
@@ -193,6 +219,20 @@
   </div>
 </section>
 
+<section class="cv" id="cv" aria-labelledby="cv-title">
+  <div>
+    <p class="role">Full-stack software engineer</p>
+    <h2 id="cv-title">Vincent Mokua’s CV</h2>
+    <p>Experience, technical skills, projects and qualifications.</p>
+  </div>
+  <div class="cv-file">
+    <a class="btn" href="/assets/docs/Vincent_Mokua_CV.pdf" download>
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+      Download CV
+    </a>
+    <span class="fine">PDF · 2 pages · 105 KB</span>
+  </div>
+</section>
 <section id="process" class="process dark">
   <div class="trip-stage">
     <canvas id="trip" aria-hidden="true"></canvas>
@@ -253,13 +293,14 @@
       <a href="/about/">About</a>
       <a href="/contact/">Contact</a>
       <a href="/engineering/" id="stack">Engineering portfolio</a>
+      <a href="/assets/docs/Vincent_Mokua_CV.pdf" download>Download CV (PDF)</a>
       <a href="/privacy/">Privacy notice</a>
     </nav>
     <p class="fine">© 2026 Vincent Mokua. Designed and built in Nairobi. <a href="#main">Back to the top</a></p>
   </div>
 </footer>
 
-<script src="/assets/js/motion.js?v=2026-12-30-2" defer></script>
-<script src="/assets/js/site.js?v=2026-12-30-2" defer></script>
+<script src="/assets/js/motion.js?v=2026-12-30-3" defer></script>
+<script src="/assets/js/site.js?v=2026-12-30-3" defer></script>
 </body>
 </html>

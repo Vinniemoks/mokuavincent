@@ -25,6 +25,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{{fonts}}" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="{{fonts}}"></noscript>
+<script>
+  // Apply the saved choice before styles load, including on a direct link to a project.
+  (() => {
+    const root = document.documentElement;
+    let mode = 'auto';
+    try { mode = localStorage.getItem('theme'); } catch {}
+    root.dataset.mode = ['light', 'dark'].includes(mode) ? mode : 'auto';
+    root.dataset.theme = root.dataset.mode === 'auto'
+      ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      : mode;
+  })();
+</script>
 <link rel="stylesheet" href="/assets/css/site.css?v={{updated}}">
 <script>
 (function (c) { // things only wait to be revealed when they can be: movement is wanted, and motion.js arrives
