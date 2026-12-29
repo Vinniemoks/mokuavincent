@@ -3,17 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>NyumbaSync Case Study | Vincent Mokua</title>
+<title>NyumbaSync – Property Management Software | Vincent Mokua</title>
 <meta name="description" content="How NyumbaSync follows a repair from a tenant’s report to a finished job, with a clear task for each role.">
 <link rel="canonical" href="https://mokuavincent.co.ke/work/nyumbasync/">
 <meta name="author" content="Vincent Mokua">
 <meta name="theme-color" content="#0C233E">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Vincent Mokua, Software Engineer">
-<meta property="og:title" content="NyumbaSync Case Study | Vincent Mokua">
+<meta property="og:title" content="NyumbaSync – Property Management Software | Vincent Mokua">
 <meta property="og:description" content="How NyumbaSync follows a repair from a tenant’s report to a finished job, with a clear task for each role.">
 <meta property="og:url" content="https://mokuavincent.co.ke/work/nyumbasync/">
 <meta property="og:image" content="https://mokuavincent.co.ke/assets/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Vincent Mokua, software engineer in Nairobi, Kenya">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@mokua_vinny">
 <link rel="icon" href="/assets/img/icon.svg" type="image/svg+xml">
@@ -29,6 +32,119 @@
   c.add('motion'); try { if (false && !location.hash && !sessionStorage.getItem('opened')) c.add('opening'); } catch (e) {}
   setTimeout(function () { if (!window.moving) c.remove('motion', 'opening'); }, 5000);
 })(document.documentElement.classList)
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@id": "https://mokuavincent.co.ke/#vincent",
+   "@type": "Person",
+   "name": "Vincent Mokua",
+   "jobTitle": "Full-Stack Software Engineer",
+   "url": "https://mokuavincent.co.ke/",
+   "image": "https://mokuavincent.co.ke/assets/img/me-smile.webp",
+   "email": "mokua.vinny@gmail.com",
+   "telephone": "+254724093238",
+   "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Nairobi",
+    "addressCountry": "KE"
+   },
+   "knowsLanguage": [
+    "en",
+    "sw",
+    "guz"
+   ],
+   "knowsAbout": [
+    "Software engineering",
+    "React",
+    "Node.js",
+    "PostgreSQL",
+    "React Native",
+    "M-Pesa integration",
+    "Website design",
+    "Website redesign",
+    "E-commerce",
+    "Custom software",
+    "Automation",
+    "UI/UX design"
+   ],
+   "sameAs": [
+    "https://www.instagram.com/_vinniemokua/",
+    "https://x.com/mokua_vinny",
+    "https://github.com/Vinniemoks"
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://mokuavincent.co.ke/#website",
+   "url": "https://mokuavincent.co.ke/",
+   "name": "Vincent Mokua",
+   "publisher": {
+    "@id": "https://mokuavincent.co.ke/#vincent"
+   }
+  },
+  {
+   "@type": "WebPage",
+   "@id": "https://mokuavincent.co.ke/work/nyumbasync/#page",
+   "url": "https://mokuavincent.co.ke/work/nyumbasync/",
+   "name": "NyumbaSync – Property Management Software | Vincent Mokua",
+   "description": "How NyumbaSync follows a repair from a tenant’s report to a finished job, with a clear task for each role.",
+   "inLanguage": "en",
+   "isPartOf": {
+    "@id": "https://mokuavincent.co.ke/#website"
+   },
+   "author": {
+    "@id": "https://mokuavincent.co.ke/#vincent"
+   },
+   "mainEntity": {
+    "@type": "Article",
+    "@id": "https://mokuavincent.co.ke/work/nyumbasync/#article",
+    "headline": "Who’s handling the leaking tap in D4?",
+    "description": "How NyumbaSync follows a repair from a tenant’s report to a finished job, with a clear task for each role.",
+    "author": {
+     "@id": "https://mokuavincent.co.ke/#vincent"
+    },
+    "mainEntityOfPage": {
+     "@id": "https://mokuavincent.co.ke/work/nyumbasync/#page"
+    },
+    "image": "https://mokuavincent.co.ke/assets/img/nyumba-t1.webp",
+    "about": {
+     "@type": "CreativeWork",
+     "name": "NyumbaSync",
+     "url": "https://nyumbasync.co.ke/",
+     "creator": {
+      "@id": "https://mokuavincent.co.ke/#vincent"
+     }
+    }
+   },
+   "breadcrumb": {
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://mokuavincent.co.ke/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Case studies",
+      "item": "https://mokuavincent.co.ke/work/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "NyumbaSync",
+      "item": "https://mokuavincent.co.ke/work/nyumbasync/"
+     }
+    ]
+   }
+  }
+ ]
+}
 </script>
 </head>
 <body>
@@ -82,8 +198,8 @@
 <section class="plain">
   <div class="halves">
     <div><h2>What I built</h2><p class="lead">I designed the product around the different tasks landlords, agents, tenants and vendors need to complete. This case study follows one repair across those roles.</p></div>
-    <div><ul class="built"><li>Separate views for landlords, tenants, agents and vendors</li><li>Repair requests with a status and a history of who changed it</li><li>Invoices, leases and messages in the same place</li><li>Rules on the server that decide who can see and change each record</li></ul>
-      <dl class="facts"><div><dt>My role</dt><dd>Design and development</dd></div><div><dt>Made with</dt><dd>React, Node.js and MongoDB</dd></div><div><dt>Simulated speed</dt><dd>Main content appears in about 2.3 seconds on a phone.<small>Middle value of five loads on 27 December 2026, in Chrome at phone size, on a simulated 9 Mbps mobile connection.</small></dd></div></dl></div>
+    <div><ul class="built"><li>Separate views for landlords, tenants, agents and vendors</li><li>Repair requests with a status and a history of who changed it</li><li>Invoices, leases, messages and payments by M-Pesa or card</li><li>Rules on the server that decide who can see and change each record</li></ul>
+      <dl class="facts"><div><dt>My role</dt><dd>Design and development</dd></div><div><dt>Made with</dt><dd>React, React Native, Node.js and MongoDB</dd></div><div><dt>Simulated speed</dt><dd>Main content appears in about 2.3 seconds on a phone.<small>Middle value of five loads on 27 December 2026, in Chrome at phone size, on a simulated 9 Mbps mobile connection.</small></dd></div></dl></div>
   </div>
   <div class="shots"><figure><img src="/assets/img/nyumba-t2.webp" srcset="/assets/img/nyumba-t2-s.webp 800w, /assets/img/nyumba-t2.webp 1600w" sizes="(max-width: 820px) 90vw, 44vw" width="1600" height="1000" loading="lazy" alt="The same repair closed, and the tenant told"><figcaption>The same repair closed, and the tenant told</figcaption></figure><figure><img src="/assets/img/nyumba-1.webp" srcset="/assets/img/nyumba-1-s.webp 800w, /assets/img/nyumba-1.webp 1600w" sizes="(max-width: 820px) 90vw, 44vw" width="1600" height="1000" loading="lazy" alt="The NyumbaSync homepage"><figcaption>The NyumbaSync homepage</figcaption></figure></div>
   <p class="onward"><a class="need" href="/work/elite-tours/">Next: Elite Tours</a></p>
@@ -131,7 +247,7 @@
       <h2>More</h2>
       <a href="/about/">About</a>
       <a href="/contact/">Contact</a>
-      <a href="/engineering/" id="stack">For recruiters and agencies</a>
+      <a href="/engineering/" id="stack">Engineering portfolio</a>
       <a href="/privacy/">Privacy notice</a>
     </nav>
     <p class="fine">© 2026 Vincent Mokua. Designed and built in Nairobi. <a href="#main">Back to the top</a></p>

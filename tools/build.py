@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC, SITE = ROOT / 'src', 'https://mokuavincent.co.ke'
 MAIL = os.environ.get('CONTACT_EMAIL', '').strip() or 'placeholder@example.com'
 FORM = 'https://formspree.io/f/moewrvkw'  # where both forms send: the address Formspree gives. It is public, not a password. The inbox is chosen at formspree.io
-UPDATED = '2026-12-28'
+UPDATED = '2026-12-29'
 FONTS = 'https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;family=Lora:wght@400..700&amp;display=swap'
 
 # need: the choice this service ticks in the form. It must match a value in src/parts/form.html exactly
@@ -30,7 +30,7 @@ SERVICES = [
          desc='Business website design in Nairobi and remotely. Clear services, answers to common questions and an easy way for visitors to enquire.',
          scope=[('Content editing', 'Change words, prices and pictures yourself.'), ('Responsive design', 'Easy to read and use on phones, tablets and computers.'), ('Enquiry forms', 'Questions that give you what you need to reply.'), ('Search setup', 'Page titles, descriptions and a sitemap, so search engines can read the site.')],
          proof='royal-home-school'),
-    dict(slug='website-redesign', need='A website redesign', film='revamp', name='A website redesign', short='Website redesign', brief='Find the step where visitors give up, then fix it.', page='Website Redesign &amp; Usability',
+    dict(slug='website-redesign', need='A website redesign', film='revamp', name='A website redesign', short='Website redesign', brief='Find the step where visitors give up, then fix it.', page='Website Redesign in Nairobi, Kenya',
          alt='A slim screen on a turning stage, showing a clean new website for a house by the sea.',
          text='Are visitors leaving before they get in touch? I’ll review the journey from landing page to enquiry, then redesign the steps that get in the way.',
          button='Improve my website',
@@ -46,7 +46,7 @@ SERVICES = [
          desc='E-commerce development in Kenya. A catalogue and checkout where customers choose products and confirm quantities before they contact you.',
          scope=[('Weight-based prices', 'Sell by the kilo, the piece or the size.'), ('WhatsApp orders', 'An itemised order lands in the chat you already use.'), ('Inventory', 'Mark what’s in stock, so nobody orders what you don’t have.'), ('Payment integration', 'Included once we confirm the provider and what it needs from you.')],
          proof='elite-butchery'),
-    dict(slug='custom-software', need='Custom software', film='app', name='Custom software and automation', short='Custom software', brief='One shared system for the details your team keeps retyping.', page='Custom Software &amp; Automation',
+    dict(slug='custom-software', need='Custom software', film='app', name='Custom software and automation', short='Custom software', brief='One shared system for the details your team keeps retyping.', page='Custom Software Development in Kenya',
          alt='A tablet of weekly bookings, with a glass column standing up from each day.',
          text='Does your team copy the same details between chats and spreadsheets? I’ll map the workflow and build a shared system for the steps that take the most time.',
          button='Discuss software',
@@ -57,7 +57,7 @@ SERVICES = [
 ]
 
 CASES = [
-    dict(slug='elite-tours', key='tours', name='Elite Tours', kind='Tour company', site='elitetours.co.ke', need='Custom software', tone='#1c1130', lamp='#8c4436', demo='trip',
+    dict(slug='elite-tours', topic='Safari Trip Planner', key='tours', name='Elite Tours', kind='Tour company', site='elitetours.co.ke', need='Custom software', tone='#1c1130', lamp='#8c4436', demo='trip',
          h='What would this safari cost for three people?', pick='Travellers choose experiences, change the group size and see the estimate update.', go='Try the safari calculator', frames=2, face='tours-t2', facealt='The trip planner on Elite Tours: the Maasai Mara safari for three travellers comes to KSh 45,000.',
          task='The trip planner on Elite Tours: the Maasai Mara safari for two travellers comes to KSh 30,000.',
          why='Travellers need an estimate before they ask about availability. I built a trip planner that combines experiences, group size and currency in a single quote request.',
@@ -66,7 +66,7 @@ CASES = [
          built=['Ten experiences and transfers, each priced per person or per trip', 'Prices in shillings or US dollars', 'A map that draws the route as places are added', 'An itinerary that opens in WhatsApp or email, ready to send'],
          made='JavaScript and Node.js', speed='0.7', desc='How Elite Tours lets travellers price a Kenyan safari for their group before they send an enquiry.',
          shots=[('tours-1', 'The Elite Tours homepage'), ('tours-2', 'An experience, with its price per person')]),
-    dict(slug='elite-butchery', key='butchery', name='Elite Butchery', kind='Online shop', site='elitebutchery.co.ke', need='An online store', tone='#24080d', lamp='#77202c', demo='cart',
+    dict(slug='elite-butchery', topic='Online Ordering by Weight', key='butchery', name='Elite Butchery', kind='Online shop', site='elitebutchery.co.ke', need='An online store', tone='#24080d', lamp='#77202c', demo='cart',
          h='Ordering fresh meat by weight', pick='Shoppers choose a cut, set a weight and see the exact price before they order.', go='Build a sample order', frames=3, face='butchery-t1', facealt='Elite Butchery: half a kilo of beef blade on the scale comes to KSh 450.',
          task='Elite Butchery: half a kilo of beef blade on the scale comes to KSh 450.',
          why='A customer buying half a kilo needs the price for that portion. I built a catalogue where shoppers can choose a cut, set a quantity and review an itemised order.',
@@ -75,7 +75,7 @@ CASES = [
          built=['A catalogue priced per kilo, with half-kilo steps', 'An itemised cart that opens in WhatsApp', 'An admin page where prices and stock change from a phone', 'Delivery areas, each with its own fee'],
          made='JavaScript and Supabase', speed='1.4', desc='How Elite Butchery lets shoppers order meat by weight, see the exact price and send an itemised order on WhatsApp.',
          shots=[('butchery-1', 'The Elite Butchery homepage'), ('butchery-3', 'Know your cut on Elite Butchery')]),
-    dict(slug='royal-home-school', key='royal', name='Royal Home School', kind='Tuition centre', site='royalhomeschool.co.ke', need='A new website', tone='#0a1b3b', lamp='#1d4a8f', demo=None,
+    dict(slug='royal-home-school', topic='WordPress Tuition Website', key='royal', name='Royal Home School', kind='Tuition centre', site='royalhomeschool.co.ke', need='A new website', tone='#0a1b3b', lamp='#1d4a8f', demo=None,
          h='From comparing courses to requesting an assessment', pick='Parents compare four programme groups and request a free assessment.', go='See the assessment journey', frames=3, face='royal-1', facealt='The Royal Home School homepage, with a button to book a free assessment.',
          task='The Royal Home School homepage, with a button to book a free assessment.',
          why='Parents looking for tuition need to know which programmes fit their child and what happens next. I built a WordPress site that brings courses, exam boards and assessment enquiries together.',
@@ -84,14 +84,14 @@ CASES = [
          built=['Four programme groups, from primary school to university admission', 'A free assessment form, one tap from the homepage', 'Links to the parent portal and the online classroom', 'Pages the school can edit in WordPress'],
          made='WordPress, with a custom design', speed='1.9', desc='How Royal Home School helps parents in Nairobi compare tuition programmes and request a free assessment.',
          shots=[('royal-2', 'The four programme groups on Royal Home School'), ('royal-3', 'What happens after a free assessment')]),
-    dict(slug='nyumbasync', key='nyumba', name='NyumbaSync', kind='Property web app', site='nyumbasync.co.ke', need='Custom software', tone='#05244f', lamp='#0d63c4', demo='repair',
+    dict(slug='nyumbasync', topic='Property Management Software', key='nyumba', name='NyumbaSync', kind='Property web app', site='nyumbasync.co.ke', need='Custom software', tone='#05244f', lamp='#0d63c4', demo='repair',
          h='Who’s handling the leaking tap in D4?', pick='A tenant reports it. The manager assigns a plumber. Both can see what happens next.', go='Try the repair demo', frames=2, face='nyumba-t1', facealt='NyumbaSync on the 12th of the month: a leaking tap in unit D4, reported by the tenant.',
          task='NyumbaSync on the 12th of the month: a leaking tap in unit D4, reported by the tenant.',
          why='A tenant reports a leaking tap. A manager needs to assign the job, and a contractor needs enough information to fix it. NyumbaSync brings those roles together in one property management application.',
          how='I designed the product around the different tasks landlords, agents, tenants and vendors need to complete. This case study follows one repair across those roles.',
          tryit='Follow one repair. Switch roles to see who can do what next.', source='An illustration with made-up records, written for this page. The app itself needs an account.',
-         built=['Separate views for landlords, tenants, agents and vendors', 'Repair requests with a status and a history of who changed it', 'Invoices, leases and messages in the same place', 'Rules on the server that decide who can see and change each record'],
-         made='React, Node.js and MongoDB', speed='2.3', desc='How NyumbaSync follows a repair from a tenant’s report to a finished job, with a clear task for each role.',
+         built=['Separate views for landlords, tenants, agents and vendors', 'Repair requests with a status and a history of who changed it', 'Invoices, leases, messages and payments by M-Pesa or card', 'Rules on the server that decide who can see and change each record'],
+         made='React, React Native, Node.js and MongoDB', speed='2.3', desc='How NyumbaSync follows a repair from a tenant’s report to a finished job, with a clear task for each role.',
          shots=[('nyumba-t2', 'The same repair closed, and the tenant told'), ('nyumba-1', 'The NyumbaSync homepage')]),
 ]
 BY = {c['slug']: c for c in CASES}
@@ -238,11 +238,50 @@ def case_page(c):
 
 
 def person():
-    return {'@context': 'https://schema.org', '@type': 'Person', 'name': 'Vincent Mokua', 'jobTitle': 'Software Engineer', 'url': SITE + '/',
+    return {'@id': SITE + '/#vincent', '@type': 'Person', 'name': 'Vincent Mokua', 'jobTitle': 'Full-Stack Software Engineer', 'url': SITE + '/',
             'image': SITE + '/assets/img/me-smile.webp', 'email': MAIL, 'telephone': '+254724093238',
             'address': {'@type': 'PostalAddress', 'addressLocality': 'Nairobi', 'addressCountry': 'KE'}, 'knowsLanguage': ['en', 'sw', 'guz'],
-            'knowsAbout': ['Software engineering', 'Website design', 'Website redesign', 'E-commerce', 'Custom software', 'Automation', 'UI/UX design'],
+            'knowsAbout': ['Software engineering', 'React', 'Node.js', 'PostgreSQL', 'React Native', 'M-Pesa integration', 'Website design', 'Website redesign', 'E-commerce', 'Custom software', 'Automation', 'UI/UX design'],
             'sameAs': ['https://www.instagram.com/_vinniemokua/', 'https://x.com/mokua_vinny', 'https://github.com/Vinniemoks']}
+
+
+
+def structured_data(path, title, desc, service, project):
+    url = SITE + path
+    owner = {'@id': SITE + '/#vincent'}
+    site = {'@type': 'WebSite', '@id': SITE + '/#website', 'url': SITE + '/',
+            'name': 'Vincent Mokua', 'publisher': owner}
+    types = {'/about/': 'ProfilePage', '/contact/': 'ContactPage', '/work/': 'CollectionPage'}
+    page = {'@type': types.get(path, 'WebPage'), '@id': url + '#page', 'url': url,
+            'name': title, 'description': desc, 'inLanguage': 'en',
+            'isPartOf': {'@id': site['@id']}, 'author': owner}
+    nodes = [person(), site, page]
+    if path in ('/', '/about/', '/engineering/'):
+        page['mainEntity'] = owner
+    if service:
+        page['mainEntity'] = {'@type': 'Service', '@id': url + '#service',
+                              'name': service['page'], 'description': desc, 'url': url,
+                              'provider': owner, 'serviceType': service['short']}
+    if project:
+        page['mainEntity'] = {'@type': 'Article', '@id': url + '#article',
+                              'headline': project['h'], 'description': desc, 'author': owner,
+                              'mainEntityOfPage': {'@id': page['@id']},
+                              'image': SITE + '/assets/img/' + project['face'] + '.webp',
+                              'about': {'@type': 'CreativeWork', 'name': project['name'],
+                                        'url': 'https://' + project['site'] + '/', 'creator': owner}}
+    if path == '/work/':
+        page['mainEntity'] = {'@type': 'ItemList', 'itemListElement': [
+            {'@type': 'ListItem', 'position': i, 'name': c['name'],
+             'url': SITE + '/work/' + c['slug'] + '/'} for i, c in enumerate(CASES, 1)]}
+    if path != '/':
+        trail = [('Home', '/')]
+        if project:
+            trail.append(('Case studies', '/work/'))
+        trail.append((project['name'] if project else title.split(' | ')[0], path))
+        page['breadcrumb'] = {'@type': 'BreadcrumbList', 'itemListElement': [
+            {'@type': 'ListItem', 'position': i, 'name': name, 'item': SITE + route}
+            for i, (name, route) in enumerate(trail, 1)]}
+    return {'@context': 'https://schema.org', '@graph': nodes}
 
 
 def fill(text, d, deep=0):
@@ -254,13 +293,14 @@ def fill(text, d, deep=0):
 PAGES = []
 
 
-def write(path, title, desc, body, js=(), kind='website', data=None, **more):
+def write(path, title, desc, body, js=(), kind='website', service=None, project=None, **more):
+    data = structured_data(path, title, desc, service, project)
     home = path == '/'
-    d = dict(title=title, description=html.escape(desc, quote=True), path=path, type=kind, fonts=FONTS, mail=MAIL, form=FORM or 'https://formspree.io/f/placeholder', home='true' if home else 'false', h='h2',
+    d = dict(title=html.escape(title), description=html.escape(desc, quote=True), path=path, type=kind, fonts=FONTS, mail=MAIL, form=FORM or 'https://formspree.io/f/placeholder', home='true' if home else 'false', h='h2',
              top='#top' if home else '/', topname='back to the top' if home else 'home', start='#start' if path in ('/', '/contact/') else '/contact/#start',
              nav_services='#services' if home else '/#services', nav_work='#work' if home else '/work/', nav_about='#about' if home else '/about/',
              nav_contact='#contact' if home else '/contact/', talk='Let’s talk about your project.', ask='/contact/#start', asktext='Discuss your project',
-             data=f'<script type="application/ld+json">\n{json.dumps(data, ensure_ascii=False, indent=1)}\n</script>\n' if data else '',
+             data=f'<script type="application/ld+json">\n{json.dumps(data, ensure_ascii=False, indent=1)}\n</script>\n',
              scripts='\n'.join(f'<script src="/assets/js/{s}.js" defer></script>' for s in (*js, 'motion', 'site')))
     d.update(more)
     out = fill('{{> head}}{{> header}}' + body + '{{> footer}}', d)
@@ -276,15 +316,15 @@ def read(name):
     return (SRC / f'{name}.html').read_text('utf-8')
 
 
-write('/', 'Vincent Mokua | Software Engineer in Nairobi, Kenya', 'I build business websites, online stores and custom applications in Nairobi and remotely. See four projects and discuss a workflow you want to improve.',
-      read('home'), ('wall', 'demos'), 'profile', person(), tiles=''.join(map(tile, SERVICES)), cases=''.join(map(case, CASES)))
+write('/', 'Vincent Mokua | Full-Stack Software Engineer in Nairobi, Kenya', 'Vincent Mokua builds business websites, online stores and custom software in Nairobi, Kenya. Try a safari planner, a shopping cart and a property management app.',
+      read('home'), ('wall', 'demos'), 'website', tiles=''.join(map(tile, SERVICES)), cases=''.join(map(case, CASES)))
 for s in SERVICES:
-    write(f'/services/{s["slug"]}/', f'{s["page"]} | Vincent Mokua', s['desc'], service_page(s), start=ask(s['need']), ask=ask(s['need']), asktext=s['button'])
+    write(f'/services/{s["slug"]}/', f'{s["page"]} | Vincent Mokua', s['desc'], service_page(s), service=s, start=ask(s['need']), ask=ask(s['need']), asktext=s['button'])
 write('/work/', 'Software Engineering Case Studies | Vincent Mokua', 'Four live projects you can try: a trip planner, a butchery that sells by weight, a tuition centre and a property management app.', read('work'), rows=''.join(map(row, CASES)))
 for c in CASES:
-    write(f'/work/{c["slug"]}/', f'{c["name"]} Case Study | Vincent Mokua', c['desc'], case_page(c), ('demos',) if c['demo'] else (), 'article', start=ask(c['need']), ask=ask(c['need']), asktext='Discuss a similar project')
-write('/about/', 'About Vincent Mokua | Software Engineer', 'Vincent Mokua is a software engineer in Nairobi. Read about the experience and qualifications behind the work, and what to expect when we work together.', read('about'), kind='profile', data=person())
-write('/engineering/', 'Engineering Projects &amp; CV | Vincent Mokua', 'For recruiters and agencies: three engineering decisions you can inspect, the tools I use, measured results, and how to discuss a role or contract.', read('engineering'), ('demos',))
+    write(f'/work/{c["slug"]}/', f'{c["name"]} – {c["topic"]} | Vincent Mokua', c['desc'], case_page(c), ('demos',) if c['demo'] else (), 'article', project=c, start=ask(c['need']), ask=ask(c['need']), asktext='Discuss a similar project')
+write('/about/', 'About Vincent Mokua | Software Engineer', 'Vincent Mokua is a software engineer in Nairobi. Read about the experience and qualifications behind the work, and what to expect when we work together.', read('about'), kind='profile')
+write('/engineering/', 'Full-Stack Engineering Portfolio | Vincent Mokua', 'Explore Vincent Mokua’s React, Node.js and React Native projects, REST APIs and M-Pesa integrations. Try three demos or discuss a remote engineering role.', read('engineering'), ('demos',))
 write('/contact/', 'Discuss a Software Project | Vincent Mokua', 'Send a project enquiry, schedule a 30-minute discovery call, or message Vincent Mokua on WhatsApp. Based in Nairobi, working remotely.', read('contact').replace('{{> contact}}', '{{> contact-top}}'))
 write('/privacy/', 'Privacy Notice | Vincent Mokua', 'What happens to the details you send through this website, who else handles them, and how to have them corrected or deleted.', read('privacy'))
 
