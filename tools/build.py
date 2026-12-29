@@ -18,6 +18,9 @@ SRC, SITE = ROOT / 'src', 'https://mokuavincent.co.ke'
 MAIL = os.environ.get('CONTACT_EMAIL', '').strip() or 'placeholder@example.com'
 FORM = 'https://formspree.io/f/moewrvkw'  # where both forms send: the address Formspree gives. It is public, not a password. The inbox is chosen at formspree.io
 UPDATED = '2026-12-29'
+VERIFICATION = '''<meta name="google-site-verification" content="zuJbmI7hfuqVFgtShbikrjbwVnnTgc9etT2wSSi-iLs">
+<meta name="msvalidate.01" content="4F176BB2D5A0629577063E57B421B300">
+'''
 FONTS = 'https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;family=Lora:wght@400..700&amp;display=swap'
 
 # need: the choice this service ticks in the form. It must match a value in src/parts/form.html exactly
@@ -302,6 +305,7 @@ def write(path, title, desc, body, js=(), kind='website', service=None, project=
              nav_contact='#contact' if home else '/contact/', talk='Let’s talk about your project.', ask='/contact/#start', asktext='Discuss your project',
              data=f'<script type="application/ld+json">\n{json.dumps(data, ensure_ascii=False, indent=1)}\n</script>\n',
              scripts='\n'.join(f'<script src="/assets/js/{s}.js" defer></script>' for s in (*js, 'motion', 'site')))
+    d['verification'] = VERIFICATION if home else ''
     d.update(more)
     out = fill('{{> head}}{{> header}}' + body + '{{> footer}}', d)
     assert '{{' not in out, path
