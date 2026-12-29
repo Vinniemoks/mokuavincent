@@ -83,6 +83,6 @@ for route, page in pages.items():
             assert any(attrs.get('id') == target.fragment for _, attrs in pages[target.path].tags), (route, href)
     for src in page.values('img', 'src') + page.values('script', 'src') + page.values('link', 'href', rel='stylesheet'):
         if src.startswith('/'):
-            assert (ROOT / src[1:]).is_file(), src
+            assert (ROOT / urlsplit(src).path[1:]).is_file(), src
 assert linked == set(pages), set(pages) - linked
 print(f'{len(pages)} pages passed SEO and internal link checks.')

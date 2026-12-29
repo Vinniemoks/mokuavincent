@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;family=Lora:wght@400..700&amp;display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;family=Lora:wght@400..700&amp;display=swap"></noscript>
-<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/site.css?v=2026-12-30">
 <script>
 (function (c) { // things only wait to be revealed when they can be: movement is wanted, and motion.js arrives
   c.add('js'); if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -131,12 +131,6 @@
      {
       "@type": "ListItem",
       "position": 2,
-      "name": "Case studies",
-      "item": "https://mokuavincent.co.ke/work/"
-     },
-     {
-      "@type": "ListItem",
-      "position": 3,
       "name": "Royal Home School",
       "item": "https://mokuavincent.co.ke/work/royal-home-school/"
      }
@@ -170,7 +164,7 @@
   <button class="menu" type="button" aria-expanded="false" aria-controls="main-menu">Menu</button>
   <nav id="main-menu" aria-label="Main">
     <a href="/#services">Services</a>
-    <a href="/work/">Case studies</a>
+    <a href="/#selected">Case studies</a>
     <a href="/about/">About</a>
     <a href="/contact/">Contact</a>
   </nav>
@@ -180,10 +174,10 @@
 
 <main id="main">
 <section class="top dark lit-top" style="--tone: #0a1b3b; --lamp: #1d4a8f">
-  <p class="role"><a href="/work/">Case studies</a> <i>/</i> Royal Home School</p>
+  <p class="role"><a href="/#selected">Selected case studies</a> <i>/</i> Royal Home School</p>
   <h1>From comparing courses to requesting an assessment</h1>
   <p class="lead">Parents looking for tuition need to know which programmes fit their child and what happens next. I built a WordPress site that brings courses, exam boards and assessment enquiries together.</p>
-  <div class="act"><a class="btn book" href="#try" data-try="royal-home-school">See the assessment journey</a> <a class="btn second" href="/contact/?need=A%20new%20website#start">Discuss a similar project</a></div>
+  <div class="act"><a class="btn book" href="#try" data-try="royal-home-school">View the form</a> <a class="btn second" href="/contact/?need=A%20new%20website#start">Discuss a similar project</a></div>
   <div class="cover"><img src="/assets/img/royal-1.webp" srcset="/assets/img/royal-1-s.webp 800w, /assets/img/royal-1.webp 1600w" sizes="(max-width: 1240px) 90vw, 1100px" width="1600" height="1000" alt="The Royal Home School homepage, with a button to book a free assessment."></div>
 </section>
 
@@ -220,10 +214,12 @@
 </main>
 
 <footer class="end dark">
-  <div class="sign" aria-hidden="true"><svg class="vm" viewBox="0 0 179 100"><use href="#vm"/></svg><canvas id="steel"></canvas></div>
   <div class="foot">
     <div class="foot-me">
-      <p class="who"><b>Vincent Mokua</b> <span>Software Engineer</span></p>
+      <div class="signature">
+        <svg class="vm" viewBox="0 0 179 100" width="72" height="41" aria-hidden="true"><use href="#vm"/></svg>
+        <p class="who"><b>Vincent Mokua</b> <span>Software Engineer</span></p>
+      </div>
       <p>I build websites, online stores and custom software for businesses in Kenya and beyond.</p>
       <ul class="follow" aria-label="Follow me">
         <li><a href="https://www.instagram.com/_vinniemokua/" target="_blank" rel="me noopener" aria-label="Follow Vincent on Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ig"/></svg></a></li>
@@ -256,7 +252,7 @@
   </div>
 </footer>
 
-<script src="/assets/js/motion.js" defer></script>
-<script src="/assets/js/site.js" defer></script>
+<script src="/assets/js/motion.js?v=2026-12-30" defer></script>
+<script src="/assets/js/site.js?v=2026-12-30" defer></script>
 </body>
 </html>

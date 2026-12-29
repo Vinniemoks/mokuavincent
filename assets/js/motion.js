@@ -1,5 +1,4 @@
-/* Movement: the opening, what settles as you scroll, the pages of the portfolio, and the steel mark at the end.
-   Nothing here runs for people who ask for less movement, except one still picture of the mark. */
+/* The opening, scroll effects, films and glass flask. */
 (function () {
   'use strict';
 
@@ -33,7 +32,7 @@
   const give = e => { root.classList.remove('motion', 'opening'); console.warn('Movement is off:', e && e.message); };
 
   const rgb = h => [1, 3, 5].map(i => parseInt(h.trim().slice(i, i + 2), 16) / 255), colour = k => rgb(getComputedStyle(root).getPropertyValue(k));
-  const hero = $('.hero'), work = $('#work'), mouse = { x: 0, y: 0 };
+  const hero = $('.hero'), mouse = { x: 0, y: 0 };
   if (moving) addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mouse.x = e.clientX / innerWidth - .5; mouse.y = e.clientY / innerHeight - .5; } }, { passive: true });
 
   /* ================= The first screen: a wall of steel pins that pushes itself into shapes ================= */
@@ -78,32 +77,8 @@
     return { ready: () => scene.ready(), get bad() { return scene.bad || lost; }, light() { held = false; }, hurry() { if (born) born = Math.min(born, performance.now() - 1200); } };
   }
 
-  /* ================= The mark on its own, at the end of the page ================= */
-  const sign = $('.sign'), plate = $('#steel');
-  function light() {
-    const mark = !window.Pace.weak && window.Steel && window.Steel(plate); if (!mark) return;
-    let lost = false, near = false, running = false, yaw = -1.25, tilt = 0;
-    plate.addEventListener('webglcontextlost', () => { lost = true; sign.classList.remove('lit'); });
-    const show = () => { if (!sign.classList.contains('lit')) { sign.classList.add('lit'); mark.size(); } };
-    if (!moving) {
-      const draw = () => { if (lost || mark.bad) return; if (!mark.ready()) { requestAnimationFrame(draw); return; } show(); mark.size(); mark.draw({ yaw: -.2, tilt: .08, sweep: -.1, alpha: 1 }); };
-      addEventListener('resize', draw); draw(); return;
-    }
-    addEventListener('resize', () => mark.size());
-    function frame(now) {
-      if (mark.bad) sign.classList.remove('lit'); if (!near || lost || mark.bad) { running = false; return; }
-      requestAnimationFrame(frame); if (!mark.ready()) return; show(); mark.pace(now);
-      // It comes in edge-on and turns to face you as it is scrolled up
-      const r = sign.getBoundingClientRect(), into = ease(clamp((innerHeight - r.top) / (r.height * .95))), t = now / 1000;
-      yaw = lerp(yaw, lerp(-1.3, 0, into) + (mouse.x * .75 + Math.sin(t * .42) * .13) * into, .055); tilt = lerp(tilt, .07 + mouse.y * .22, .055);
-      mark.draw({ yaw, tilt, sweep: yaw * 1.7 + .12 + Math.sin(t * .3) * .5, alpha: clamp(into * 2.4) });
-    }
-    new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near && !running && !lost) { running = true; requestAnimationFrame(frame); } }).observe(sign);
-  }
-  // Both glass and steel further down wait until they are about a screen away
   const soon = (el, f, near = '110%') => new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); f(); } }, { rootMargin: `0px 0px ${near} 0px` }).observe(el);
   const fetchJs = (src, done, fail) => { const s = document.createElement('script'); s.src = src; if (done) s.onload = done; if (fail) s.onerror = fail; document.head.append(s); };
-  soon(sign, () => { if (window.Steel) light(); else fetchJs('/assets/js/mark.js', light); }); // the first page brought it along already
   const lab = $('.lab');
   if (lab && getComputedStyle(lab).display !== 'none') soon(lab, () => fetchJs('/assets/js/flask.js', null, () => $('.about').classList.add('nolab')));
 
@@ -142,7 +117,7 @@
     const eye = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting || e.boundingClientRect.top < 0) { eye.unobserve(e.target); e.target.classList.remove('wait'); } }), { rootMargin: '0px 0px -4% 0px' });
     const settle = (s, kind) => { const l = $$(s); nth(l); l.forEach(el => { el.classList.add(kind); if (el.getBoundingClientRect().top > innerHeight) { el.classList.add('wait'); eye.observe(el); } }); };
     settle('.ways li a, .scope > div, .jobs li, .steps li', 'line');
-    ['.picks li', '.creed > p, .creed > .btn', '.tile', '.ba-pics', '.sample', '.person', '.rows li > a', '.beside > a', '.path li', '.shots figure'].forEach(s => settle(s, 'rise'));
+    ['.picks li', '.creed > p, .creed > .btn', '.tile', '.ba-pics', '.sample', '.beside > a', '.path li', '.shots figure'].forEach(s => settle(s, 'rise'));
     // The films: fetched when they are near, moving only while in view. Whoever saves data keeps the still picture
     if (!(navigator.connection || {}).saveData) $$('.film[data-film]').forEach(box => soon(box, () => {
       const v = document.createElement('video'), src = `/assets/film/${box.dataset.film}.mp4`, show = e => e.target.classList.add('on');
@@ -155,46 +130,11 @@
       }
     }, '35%'));
     // The pictures further down are fetched once the first screen is done, so none of them is ever an empty box
-    const later = () => (window.requestIdleCallback || setTimeout)(() => $$('main img').filter(i => !i.closest('.case:not(.now)')).forEach(i => { i.loading = 'eager'; }));
+    const later = () => (window.requestIdleCallback || setTimeout)(() => $$('main img').forEach(i => { i.loading = 'eager'; }));
     if (!(navigator.connection || {}).saveData) { if (document.readyState === 'complete') later(); else addEventListener('load', later); }
     // Before and after: the line sways once, so it is clear that it moves
     const pics = $('.ba-pics'); if (pics) { const line = $('input', pics); let held = false; ['pointerdown', 'keydown'].forEach(k => line.addEventListener(k, () => { held = true; }, { once: true }));
     new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect(); const t0 = performance.now(), f = now => { const t = clamp((now - t0 - 500) / 2600); if (held) return; line.value = 50 + 22 * Math.sin(t * Math.PI * 2); line.dispatchEvent(new Event('input')); if (t < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }, { threshold: .55 }).observe(pics); }
 
-    /* ================= Case studies: the preview goes through the task once and stops on the result ================= */
-    if (work) {
-    const cases = $$('.case'), fetched = new Set(), play = document.createElement('button'), LAST = 2600; let timer = 0, seen = false, held = false, shown = 0, at = 1;
-    Object.assign(play, { type: 'button', className: 'play' });
-    const count = c => +c.dataset.frames, ended = () => at >= count(cases[shown]);
-    const say = () => { play.textContent = ended() ? 'Replay' : held ? 'Play' : 'Pause'; play.setAttribute('aria-label', `${play.textContent} the preview`); };
-    function views(c) { // the pictures after the first are fetched when the project is open, or next in line
-      const wide = innerWidth > 639, k = c.dataset.key; if (!wide && fetched.has(k) || fetched.has(k + 'w')) return; fetched.add(k); if (wide) fetched.add(k + 'w');
-      $$('img', c).forEach(i => { i.loading = 'eager'; });
-      const captions = JSON.parse(c.dataset.captions);
-      const lay = (box, name, big) => {
-        if ($('.v2', box)) return;
-        captions.forEach((caption, index) => {
-          const i = new Image(), n = index + 2;
-          i.alt = `${c.dataset.name}${big ? '' : ' on mobile'}: ${caption}`;
-          // The opening image and adjacent case text already describe the task.
-          i.setAttribute('aria-hidden', 'true');
-          i.className = 'v' + n;
-          if (big) {
-            i.sizes = innerWidth > 960 ? '56vw' : '88vw';
-            i.srcset = `${name}${n}-s.webp 800w, ${name}${n}.webp 1600w`;
-          }
-          i.src = `${name}${n}.webp`;
-          box.append(i);
-        });
-      };
-      lay($('.phone .reel', c), `/assets/img/${k}-m`); if (wide) lay($('.screen', c), `/assets/img/${k}-t`, true);
-    }
-    const turn = () => cases.forEach((c, i) => { c.classList.toggle('two', i === shown && at > 1); c.classList.toggle('three', i === shown && at > 2); });
-    const go = () => { clearTimeout(timer); say(); if (!seen || held || ended()) return; timer = setTimeout(() => { at++; turn(); if (at === 2) views(cases[(shown + 1) % cases.length]); go(); }, LAST); };
-    const restart = () => { at = 1; turn(); if (seen) views(cases[shown]); go(); };
-    play.addEventListener('click', () => { if (ended()) { held = false; restart(); } else { held = !held; go(); } });
-    work.addEventListener('project', e => { if (!play.isConnected) $('.stage-top', work).append(play); shown = e.detail; restart(); }); // site.js makes the tabs, and says which project is open
-    new IntersectionObserver(([e]) => { if (e.isIntersecting === seen) return; seen = e.isIntersecting; if (seen) views(cases[shown]); go(); }, { threshold: .3 }).observe(work);
-    }
   } catch (e) { give(e); }
 })();

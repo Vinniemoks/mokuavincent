@@ -8,7 +8,7 @@
     <p class="offer">Your customers can price a trip or order by weight. Your team can track a repair from start to finish. What should your software do?</p>
     <div class="act">
       <a class="btn book" href="#start">Discuss your project</a>
-      <a class="btn second" href="#work">Explore case studies</a>
+      <a class="btn second" href="#selected">Explore case studies</a>
     </div>
   </div>
 </section>
@@ -20,14 +20,10 @@
 {{tiles}}  </ul>
 </section>
 
-<section id="selected" class="selected" aria-labelledby="selected-title">
-  <h2 id="selected-title">Selected case studies</h2>
+<section id="selected" class="selected" aria-labelledby="work">
+  <h2 id="work">Selected case studies</h2>
   <ul class="picks">
-    <li><a href="/work/elite-tours/"><img src="/assets/img/tours-1-s.webp" width="800" height="500" alt="A giraffe and acacia tree beneath the Kenya headline and trip planner link."><b>Elite Tours</b> <span>Safari price calculator</span></a></li>
-    <li><a href="/work/elite-butchery/"><img src="/assets/img/butchery-1-s.webp" width="800" height="500" alt="A rack of ribs beside the option to shop for meat by weight."><b>Elite Butchery</b> <span>Ordering by weight</span></a></li>
-    <li><a href="/work/royal-home-school/"><img src="/assets/img/royal-1-s.webp" width="800" height="500" alt="School crest beside links to book a free assessment or view the prospectus."><b>Royal Home School</b> <span>Assessment request form</span></a></li>
-    <li><a href="/work/nyumbasync/"><img src="/assets/img/nyumba-1-s.webp" width="800" height="500" alt="Illustrated apartment blocks beside the property management sign-up button."><b>NyumbaSync</b> <span>Repair tracking for tenants and managers</span></a></li>
-  </ul>
+{{cases}}  </ul>
 </section>
 
 <section id="example" class="example" aria-labelledby="example-title">
@@ -46,12 +42,6 @@
   </div>
 </section>
 
-<section id="work" class="work dark">
-<div class="stage-top"><h2>Case studies</h2></div>
-  <div class="cases">
-{{cases}}  </div>
-</section>
-
 <section id="about" class="about dark">
   <div class="me"><img src="/assets/img/me.webp" width="456" height="472" alt="Vincent Mokua, smiling at the camera"></div>
   <div class="creed">
@@ -66,5 +56,4 @@
 
 {{> process}}
 {{> terms}}
-{{> form}}
 {{> contact}}

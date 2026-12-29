@@ -1,6 +1,6 @@
 # Vincent Mokua: personal site
 
-Plain HTML, CSS and JavaScript. No libraries and no tracking service. Fourteen pages, written by one small script.
+Plain HTML, CSS and JavaScript. No libraries and no tracking service. Thirteen pages and a redirect from `/work/` to `/#selected`.
 
 Headings are set in Lora, text in DM Sans, small labels in DM Mono, all from Google Fonts. The page shows at once in a stand-in font and never waits for them.
 
@@ -19,16 +19,16 @@ Never edit `index.html` or the other finished pages by hand: the next run overwr
 
 ## Where things are
 
-- `src/`: one file per page (`home`, `about`, `contact`, `work`, `engineering`, `privacy`), and `src/parts/` for what several pages share: header, footer, form, prices and questions, process. `contact-top.html` is the same as `contact.html` with a larger heading: change both
+- `src/`: one file per page (`home`, `about`, `contact`, `work`, `engineering`, `privacy`), and `src/parts/` for what several pages share: header, footer, form, prices and questions, process. The homepage and contact page share `src/parts/contact.html` and its form.
 - `tools/build.py`: the four services, the four case studies, every page's title and description, and the sitemap
 - `assets/css/site.css`: colours and layout. The colours are at the top
-- `assets/js/site.js`: header, menu, tabs, both forms, the Nairobi clock
+- `assets/js/site.js`: header, menu, both forms, the Nairobi clock
 - `assets/js/motion.js`: what moves, and when. Words are never hidden or faded while they wait, so the page reads the same however fast it is scrolled
 - `assets/js/demos.js`: the order, trip and repair people can try, and the checks on the recruiters' page. The order is on the first page too. The prices are copies of the live sites' on 28 December 2026
 - `assets/js/wall.js`: the moving background of the first screen, a wall of steel pins that pushes itself into the VM, an elephant, a kitchen scale and a dripping tap. Drawn live with WebGL2; the shapes are in `SHAPES`. Where it can't run, or when someone asks their device for less movement, a still picture (`hall.webp`, `hall-tall.webp`) or a still wall shows instead
-- `assets/js/mark.js`, `flask.js`: the steel VM at the end of each page and the glass flask, drawn live with WebGL2. The flask loads only when someone is near
+- `assets/js/mark.js`, `flask.js`: the former steel animation (unused) and the WebGL flask. The footer uses the shared SVG beside the name.
 - `assets/film/`: the short films, an `.mp4` each and a `.webp` that shows until it plays. Each plays once, and again when a mouse points at it
-- `assets/img/`: pictures of the live sites. `-1` to `-3` are whole pages. `-t1` to `-t3` show the task a case study talks about, and `-m1` to `-m3` the same on a phone: the preview goes through them once and stops on the last (`frames` in `tools/build.py` lists captions for the frames after the first). `-s` are small copies. `royal-path-1` and `-2` start the parent's path. `before` and `after` are the two halves of Before and after. `share.jpg` is what people see when the link is shared
+- `assets/img/`: pictures of the live sites. `-1` to `-3` are whole pages. `-t1` to `-t3` show the task a case study talks about, and `-m1` to `-m3` the same on a phone. `-s` are small copies. `royal-path-1` and `-2` start the parent's path. `before` and `after` are the two halves of Before and after. `share.jpg` is what people see when the link is shared
 - Load times are the middle value of five loads each on 27 December 2026, in Chrome at phone size, 9 Mbps down, 60 ms delay. Before and after compares the first version of this site with this one at 390 × 844. Measure again before changing either
 
 People whose device is set to reduce motion get the same pages, still. Without JavaScript everything is visible, and the form shows all its questions at once.

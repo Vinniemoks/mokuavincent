@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;family=Lora:wght@400..700&amp;display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;family=Lora:wght@400..700&amp;display=swap"></noscript>
-<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/site.css?v=2026-12-30">
 <script>
 (function (c) { // things only wait to be revealed when they can be: movement is wanted, and motion.js arrives
   c.add('js'); if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -102,6 +102,36 @@
    },
    "mainEntity": {
     "@id": "https://mokuavincent.co.ke/#vincent"
+   },
+   "mentions": {
+    "@type": "ItemList",
+    "name": "Selected case studies",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Elite Tours",
+      "url": "https://mokuavincent.co.ke/work/elite-tours/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Elite Butchery",
+      "url": "https://mokuavincent.co.ke/work/elite-butchery/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Royal Home School",
+      "url": "https://mokuavincent.co.ke/work/royal-home-school/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 4,
+      "name": "NyumbaSync",
+      "url": "https://mokuavincent.co.ke/work/nyumbasync/"
+     }
+    ]
    }
   }
  ]
@@ -131,9 +161,9 @@
   <button class="menu" type="button" aria-expanded="false" aria-controls="main-menu">Menu</button>
   <nav id="main-menu" aria-label="Main">
     <a href="#services">Services</a>
-    <a href="#work">Case studies</a>
+    <a href="#selected">Case studies</a>
     <a href="#about">About</a>
-    <a href="#contact">Contact</a>
+    <a href="#start">Contact</a>
   </nav>
   <a class="ring" href="tel:+254724093238" aria-label="Call Vincent on +254 724 093 238"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-tel"/></svg></a>
   <a class="btn book" href="#start" aria-label="Discuss your project">Discuss<span class="more-room"> your project</span></a>
@@ -150,7 +180,7 @@
     <p class="offer">Your customers can price a trip or order by weight. Your team can track a repair from start to finish. What should your software do?</p>
     <div class="act">
       <a class="btn book" href="#start">Discuss your project</a>
-      <a class="btn second" href="#work">Explore case studies</a>
+      <a class="btn second" href="#selected">Explore case studies</a>
     </div>
   </div>
 </section>
@@ -182,13 +212,29 @@
   </ul>
 </section>
 
-<section id="selected" class="selected" aria-labelledby="selected-title">
-  <h2 id="selected-title">Selected case studies</h2>
+<section id="selected" class="selected" aria-labelledby="work">
+  <h2 id="work">Selected case studies</h2>
   <ul class="picks">
-    <li><a href="/work/elite-tours/"><img src="/assets/img/tours-1-s.webp" width="800" height="500" alt="A giraffe and acacia tree beneath the Kenya headline and trip planner link."><b>Elite Tours</b> <span>Safari price calculator</span></a></li>
-    <li><a href="/work/elite-butchery/"><img src="/assets/img/butchery-1-s.webp" width="800" height="500" alt="A rack of ribs beside the option to shop for meat by weight."><b>Elite Butchery</b> <span>Ordering by weight</span></a></li>
-    <li><a href="/work/royal-home-school/"><img src="/assets/img/royal-1-s.webp" width="800" height="500" alt="School crest beside links to book a free assessment or view the prospectus."><b>Royal Home School</b> <span>Assessment request form</span></a></li>
-    <li><a href="/work/nyumbasync/"><img src="/assets/img/nyumba-1-s.webp" width="800" height="500" alt="Illustrated apartment blocks beside the property management sign-up button."><b>NyumbaSync</b> <span>Repair tracking for tenants and managers</span></a></li>
+    <li>
+      <a class="project" href="/work/elite-tours/"><img src="/assets/img/tours-t2.webp" srcset="/assets/img/tours-t2-s.webp 800w, /assets/img/tours-t2.webp 1600w" sizes="(max-width: 639px) 90vw, (max-width: 1140px) 44vw, 22vw" width="1600" height="1000" loading="lazy" alt="The trip planner on Elite Tours: the Maasai Mara safari for three travellers comes to KSh 45,000."><h3>Elite Tours</h3></a>
+      <p>Travellers choose experiences, change the group size and see the estimate update.</p>
+      <div class="project-links"><a class="need" href="/work/elite-tours/#try" data-try="elite-tours">Price a safari</a><a href="/work/elite-tours/">Read case study<span class="heard"> for Elite Tours</span></a></div>
+    </li>
+    <li>
+      <a class="project" href="/work/elite-butchery/"><img src="/assets/img/butchery-t1.webp" srcset="/assets/img/butchery-t1-s.webp 800w, /assets/img/butchery-t1.webp 1600w" sizes="(max-width: 639px) 90vw, (max-width: 1140px) 44vw, 22vw" width="1600" height="1000" loading="lazy" alt="Elite Butchery: half a kilo of beef blade on the scale comes to KSh 450."><h3>Elite Butchery</h3></a>
+      <p>Shoppers choose a cut, set a weight and see the exact price before they order.</p>
+      <div class="project-links"><a class="need" href="/work/elite-butchery/#try" data-try="elite-butchery">Try the cart</a><a href="/work/elite-butchery/">Read case study<span class="heard"> for Elite Butchery</span></a></div>
+    </li>
+    <li>
+      <a class="project" href="/work/royal-home-school/"><img src="/assets/img/royal-1.webp" srcset="/assets/img/royal-1-s.webp 800w, /assets/img/royal-1.webp 1600w" sizes="(max-width: 639px) 90vw, (max-width: 1140px) 44vw, 22vw" width="1600" height="1000" loading="lazy" alt="The Royal Home School homepage, with a button to book a free assessment."><h3>Royal Home School</h3></a>
+      <p>Parents compare four programme groups and request a free assessment.</p>
+      <div class="project-links"><a class="need" href="/work/royal-home-school/#try" data-try="royal-home-school">View the form</a><a href="/work/royal-home-school/">Read case study<span class="heard"> for Royal Home School</span></a></div>
+    </li>
+    <li>
+      <a class="project" href="/work/nyumbasync/"><img src="/assets/img/nyumba-t1.webp" srcset="/assets/img/nyumba-t1-s.webp 800w, /assets/img/nyumba-t1.webp 1600w" sizes="(max-width: 639px) 90vw, (max-width: 1140px) 44vw, 22vw" width="1600" height="1000" loading="lazy" alt="NyumbaSync on the 12th of the month: a leaking tap in unit D4, reported by the tenant."><h3>NyumbaSync</h3></a>
+      <p>Tenants report a leak and track the repair as the manager assigns a plumber.</p>
+      <div class="project-links"><a class="need" href="/work/nyumbasync/#try" data-try="nyumbasync">Track a repair</a><a href="/work/nyumbasync/">Read case study<span class="heard"> for NyumbaSync</span></a></div>
+    </li>
   </ul>
 </section>
 
@@ -205,60 +251,6 @@
       <p class="bubble" data-echo="cart"></p>
       <p class="fine">A small copy of the Elite Butchery basket, with prices from 28 December 2026. <a href="/work/elite-butchery/">See how I built it</a>.</p>
     </div>
-  </div>
-</section>
-
-<section id="work" class="work dark">
-<div class="stage-top"><h2>Case studies</h2></div>
-  <div class="cases">
-    <article class="case" data-key="tours" data-name="Elite Tours" data-frames="2" data-captions="[&quot;Maasai Mara safari for three travellers at KSh 45,000.&quot;]" style="--tone: #1c1130; --lamp: #8c4436">
-      <div class="show"><div class="rig">
-        <a class="screen reel" href="/work/elite-tours/#try" data-try="elite-tours" tabindex="-1"><img src="/assets/img/tours-t1.webp" srcset="/assets/img/tours-t1-s.webp 800w, /assets/img/tours-t1.webp 1600w" sizes="(max-width: 639px) 1px, (max-width: 960px) 88vw, 56vw" width="1600" height="1000" loading="lazy" alt="The trip planner on Elite Tours: the Maasai Mara safari for two travellers comes to KSh 30,000."></a>
-        <div class="phone"><div class="reel"><img src="/assets/img/tours-m1.webp" width="640" height="1386" loading="lazy" alt="Mobile view: The trip planner on Elite Tours: the Maasai Mara safari for two travellers comes to KSh 30,000."></div></div>
-      </div></div>
-      <div class="case-text">
-        <p class="kind">Elite Tours</p>
-        <h3>What would this safari cost for three people?</h3>
-        <p>Travellers choose experiences, change the group size and see the estimate update.</p>
-        <div class="act"><a class="btn" href="/work/elite-tours/#try" data-try="elite-tours">Try the safari calculator</a> <a class="need" href="/work/elite-tours/">Read the case study</a></div>
-      </div>
-    </article>
-    <article class="case" data-key="butchery" data-name="Elite Butchery" data-frames="3" data-captions="[&quot;1 kg of beef blade costs KSh 900.&quot;, &quot;1.5 kg of beef blade costs KSh 1,350.&quot;]" style="--tone: #24080d; --lamp: #77202c">
-      <div class="show"><div class="rig">
-        <a class="screen reel" href="/work/elite-butchery/#try" data-try="elite-butchery" tabindex="-1"><img src="/assets/img/butchery-t1.webp" srcset="/assets/img/butchery-t1-s.webp 800w, /assets/img/butchery-t1.webp 1600w" sizes="(max-width: 639px) 1px, (max-width: 960px) 88vw, 56vw" width="1600" height="1000" loading="lazy" alt="Elite Butchery: half a kilo of beef blade on the scale comes to KSh 450."></a>
-        <div class="phone"><div class="reel"><img src="/assets/img/butchery-m1.webp" width="640" height="1386" loading="lazy" alt="Mobile view: Elite Butchery: half a kilo of beef blade on the scale comes to KSh 450."></div></div>
-      </div></div>
-      <div class="case-text">
-        <p class="kind">Elite Butchery</p>
-        <h3>Ordering fresh meat by weight</h3>
-        <p>Shoppers choose a cut, set a weight and see the exact price before they order.</p>
-        <div class="act"><a class="btn" href="/work/elite-butchery/#try" data-try="elite-butchery">Build a sample order</a> <a class="need" href="/work/elite-butchery/">Read the case study</a></div>
-      </div>
-    </article>
-    <article class="case" data-key="royal" data-name="Royal Home School" data-frames="3" data-captions="[&quot;Assessment form with parent contact details and subjects.&quot;, &quot;Consent checkbox and free assessment booking button.&quot;]" style="--tone: #0a1b3b; --lamp: #1d4a8f">
-      <div class="show"><div class="rig">
-        <a class="screen reel" href="/work/royal-home-school/#try" data-try="royal-home-school" tabindex="-1"><img src="/assets/img/royal-1.webp" srcset="/assets/img/royal-1-s.webp 800w, /assets/img/royal-1.webp 1600w" sizes="(max-width: 639px) 1px, (max-width: 960px) 88vw, 56vw" width="1600" height="1000" loading="lazy" alt="The Royal Home School homepage, with a button to book a free assessment."></a>
-        <div class="phone"><div class="reel"><img src="/assets/img/royal-m1.webp" width="640" height="1386" loading="lazy" alt="Mobile view: The Royal Home School homepage, with a button to book a free assessment."></div></div>
-      </div></div>
-      <div class="case-text">
-        <p class="kind">Royal Home School</p>
-        <h3>From comparing courses to requesting an assessment</h3>
-        <p>Parents compare four programme groups and request a free assessment.</p>
-        <div class="act"><a class="btn" href="/work/royal-home-school/#try" data-try="royal-home-school">See the assessment journey</a> <a class="need" href="/work/royal-home-school/">Read the case study</a></div>
-      </div>
-    </article>
-    <article class="case" data-key="nyumba" data-name="NyumbaSync" data-frames="2" data-captions="[&quot;The plumber has fixed the tap in D4 and the tenant has been notified.&quot;]" style="--tone: #05244f; --lamp: #0d63c4">
-      <div class="show"><div class="rig">
-        <a class="screen reel" href="/work/nyumbasync/#try" data-try="nyumbasync" tabindex="-1"><img src="/assets/img/nyumba-t1.webp" srcset="/assets/img/nyumba-t1-s.webp 800w, /assets/img/nyumba-t1.webp 1600w" sizes="(max-width: 639px) 1px, (max-width: 960px) 88vw, 56vw" width="1600" height="1000" loading="lazy" alt="NyumbaSync on the 12th of the month: a leaking tap in unit D4, reported by the tenant."></a>
-        <div class="phone"><div class="reel"><img src="/assets/img/nyumba-m1.webp" width="640" height="1386" loading="lazy" alt="Mobile view: NyumbaSync on the 12th of the month: a leaking tap in unit D4, reported by the tenant."></div></div>
-      </div></div>
-      <div class="case-text">
-        <p class="kind">NyumbaSync</p>
-        <h3>Who’s handling the leaking tap in D4?</h3>
-        <p>A tenant reports it. The manager assigns a plumber. Both can see what happens next.</p>
-        <div class="act"><a class="btn" href="/work/nyumbasync/#try" data-try="nyumbasync">Try the repair demo</a> <a class="need" href="/work/nyumbasync/">Read the case study</a></div>
-      </div>
-    </article>
   </div>
 </section>
 
@@ -312,9 +304,17 @@
   </div>
 </section>
 <section id="start" class="start" aria-labelledby="start-title">
-  <div class="start-top">
-    <h2 id="start-title">Tell me what you’re working on.</h2>
-    <p class="lead">Share the task you want to improve and how I can reach you. I’ll review the details and suggest a next step.</p>
+  <div class="start-top" id="contact">
+    <h2 id="start-title">Let’s discuss your project</h2>
+    <p class="lead">What would you like your customers or team to do more easily? Send me a brief or choose a time to talk.</p>
+    <div class="contact-options">
+      <a href="https://cal.com/vincentmokua/30min" target="_blank" rel="noopener">Book a 30-minute Zoom call</a>
+      <a href="https://wa.me/254724093238" target="_blank" rel="noopener">WhatsApp</a>
+      <a href="mailto:mokua.vinny@gmail.com">mokua.vinny@gmail.com</a>
+      <a href="tel:+254724093238">+254 724 093 238</a>
+    </div>
+    <p class="fine" id="clock">I’m in Nairobi, three hours ahead of UTC.</p>
+    <p class="fine" id="slots" data-until="2027-01-31">Taking new projects for January 2027.</p>
   </div>
   <div class="brief">
     <div class="sheet" role="group" aria-label="Your project brief">
@@ -384,36 +384,15 @@
     <div class="note" role="status"></div>
   </form>
 </section>
-<section id="contact" class="contact dark">
-  <h2>Let’s talk about your project.</h2>
-  <div class="direct">
-    <p class="lead">What should a customer or team member be able to do more easily? Send me an example or bring it to a 30-minute call. We’ll look at what needs to change and decide where to start.</p>
-    <div class="act">
-      <a class="btn book" href="https://cal.com/vincentmokua/30min" target="_blank" rel="noopener">Schedule a discovery call</a>
-      <a class="btn call" href="tel:+254724093238"><span class="ring"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-tel"/></svg></span><span><b>Call me<span class="now"> now</span></b> <small>+254 724 093 238</small></span></a>
-    </div>
-    <p id="clock" class="small">I’m in Nairobi, three hours ahead of UTC.</p>
-    <p class="small">Calls are on Zoom, and the booking page shows times in your own time zone. Bring one page or task you want to improve.</p>
-  </div>
-  <div class="reach">
-    <div class="person">
-      <img src="/assets/img/me.webp" width="456" height="472" loading="lazy" alt="Vincent Mokua, smiling at the camera">
-      <p><b>You’ll talk to me.</b> <span id="slots" data-until="2027-01-31">Taking new projects for January 2027.</span> <span>I reply within 24 hours.</span></p>
-    </div>
-    <ul class="ways">
-      <li><a href="https://wa.me/254724093238" target="_blank" rel="noopener"><b>Discuss your project on WhatsApp</b><span>+254 724 093 238</span></a></li>
-      <li><a href="#start"><b>Send a project enquiry</b><span>Three short steps</span></a></li>
-      <li><a href="mailto:mokua.vinny@gmail.com"><b>Email</b><span>mokua.vinny@gmail.com</span></a></li>
-    </ul>
-  </div>
-</section>
 </main>
 
 <footer class="end dark">
-  <div class="sign" aria-hidden="true"><svg class="vm" viewBox="0 0 179 100"><use href="#vm"/></svg><canvas id="steel"></canvas></div>
   <div class="foot">
     <div class="foot-me">
-      <p class="who"><b>Vincent Mokua</b> <span>Software Engineer</span></p>
+      <div class="signature">
+        <svg class="vm" viewBox="0 0 179 100" width="72" height="41" aria-hidden="true"><use href="#vm"/></svg>
+        <p class="who"><b>Vincent Mokua</b> <span>Software Engineer</span></p>
+      </div>
       <p>I build websites, online stores and custom software for businesses in Kenya and beyond.</p>
       <ul class="follow" aria-label="Follow me">
         <li><a href="https://www.instagram.com/_vinniemokua/" target="_blank" rel="me noopener" aria-label="Follow Vincent on Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ig"/></svg></a></li>
@@ -446,9 +425,9 @@
   </div>
 </footer>
 
-<script src="/assets/js/wall.js" defer></script>
-<script src="/assets/js/demos.js" defer></script>
-<script src="/assets/js/motion.js" defer></script>
-<script src="/assets/js/site.js" defer></script>
+<script src="/assets/js/wall.js?v=2026-12-30" defer></script>
+<script src="/assets/js/demos.js?v=2026-12-30" defer></script>
+<script src="/assets/js/motion.js?v=2026-12-30" defer></script>
+<script src="/assets/js/site.js?v=2026-12-30" defer></script>
 </body>
 </html>

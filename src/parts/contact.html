@@ -1,23 +1,14 @@
-<section id="contact" class="contact dark">
-  <{{h}}>Let’s talk about your project.</{{h}}>
-  <div class="direct">
-    <p class="lead">What should a customer or team member be able to do more easily? Send me an example or bring it to a 30-minute call. We’ll look at what needs to change and decide where to start.</p>
-    <div class="act">
-      <a class="btn book" href="https://cal.com/vincentmokua/30min" target="_blank" rel="noopener">Schedule a discovery call</a>
-      <a class="btn call" href="tel:+254724093238"><span class="ring"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-tel"/></svg></span><span><b>Call me<span class="now"> now</span></b> <small>+254 724 093 238</small></span></a>
+<section id="start" class="start" aria-labelledby="start-title">
+  <div class="start-top" id="contact">
+    <{{h}} id="start-title">Let’s discuss your project</{{h}}>
+    <p class="lead">What would you like your customers or team to do more easily? Send me a brief or choose a time to talk.</p>
+    <div class="contact-options">
+      <a href="https://cal.com/vincentmokua/30min" target="_blank" rel="noopener">Book a 30-minute Zoom call</a>
+      <a href="https://wa.me/254724093238" target="_blank" rel="noopener">WhatsApp</a>
+      <a href="mailto:{{mail}}">{{mail}}</a>
+      <a href="tel:+254724093238">+254 724 093 238</a>
     </div>
-    <p id="clock" class="small">I’m in Nairobi, three hours ahead of UTC.</p>
-    <p class="small">Calls are on Zoom, and the booking page shows times in your own time zone. Bring one page or task you want to improve.</p>
+    <p class="fine" id="clock">I’m in Nairobi, three hours ahead of UTC.</p>
+    <p class="fine" id="slots" data-until="2027-01-31">Taking new projects for January 2027.</p>
   </div>
-  <div class="reach">
-    <div class="person">
-      <img src="/assets/img/me.webp" width="456" height="472" loading="lazy" alt="Vincent Mokua, smiling at the camera">
-      <p><b>You’ll talk to me.</b> <span id="slots" data-until="2027-01-31">Taking new projects for January 2027.</span> <span>I reply within 24 hours.</span></p>
-    </div>
-    <ul class="ways">
-      <li><a href="https://wa.me/254724093238" target="_blank" rel="noopener"><b>Discuss your project on WhatsApp</b><span>+254 724 093 238</span></a></li>
-      <li><a href="#start"><b>Send a project enquiry</b><span>Three short steps</span></a></li>
-      <li><a href="mailto:{{mail}}"><b>Email</b><span>{{mail}}</span></a></li>
-    </ul>
-  </div>
-</section>
+{{> form}}</section>

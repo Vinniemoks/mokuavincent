@@ -1,4 +1,4 @@
-/* Vincent Mokua: the header, the case study tabs, the enquiry forms and the Nairobi clock, on every page. What moves is in motion.js. */
+/* Vincent Mokua: the header, the enquiry forms and the Nairobi clock, on every page. What moves is in motion.js. */
 (function () {
   'use strict';
 
@@ -30,7 +30,7 @@
   let foot = null; // the part at the bottom edge
   function tone() {
     const y = bar.offsetHeight + 1, under = parts.filter(s => s.getBoundingClientRect().top <= y).pop() || first;
-    const clear = under === first && scrollY < 8, dark = under.classList.contains('dark');
+    const dark = under.classList.contains('dark'), clear = dark && under === first && scrollY < 8;
     bar.classList.toggle('past', !clear && !dark); bar.classList.toggle('over', !clear && dark);
     // An iPhone paints the strip behind its address bar in the colour of the page itself, so that follows too
     const low = parts.filter(s => s.getBoundingClientRect().top < innerHeight - 2).pop() || first;
@@ -38,7 +38,7 @@
   }
   // The menu marks the page you are on or, on the first page, the part you are in
   const links = $$('.bar nav a'), named = links.map(a => a.getAttribute('href')[0] === '#' ? $(a.getAttribute('href')) : null);
-  links.forEach(a => { const to = new URL(a.href); if (path !== '/' && (to.pathname === '/' ? path.startsWith('/' + to.hash.slice(1) + '/') : path.startsWith(to.pathname))) a.setAttribute('aria-current', path === to.pathname ? 'page' : 'true'); });
+  links.forEach(a => { const to = new URL(a.href); if (path !== '/' && (to.pathname === '/' ? path.startsWith(to.hash === '#selected' ? '/work/' : '/' + to.hash.slice(1) + '/') : path.startsWith(to.pathname))) a.setAttribute('aria-current', path === to.pathname ? 'page' : 'true'); });
   function here() {
     const y = innerHeight * .4, i = named.findIndex(s => { if (!s) return false; const r = s.getBoundingClientRect(); return r.top <= y && r.bottom > y; });
     links.forEach((a, k) => { if (k === i) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
@@ -54,36 +54,6 @@
   bar.addEventListener('focusout', e => { if (e.relatedTarget && !bar.contains(e.relatedTarget)) show(false); });
   addEventListener('scroll', () => { if (Math.abs(scrollY - from) > 60) show(false); }, { passive: true });
   addEventListener('scroll', tone, { passive: true }); addEventListener('resize', tone); tone();
-
-  /* ================= Case studies: one project at a time ================= */
-  const work = $('#work');
-  if (work) {
-    const list = $('.cases', work), cases = $$('.case', work);
-    const make = (tag, o) => Object.assign(document.createElement(tag), o);
-    const index = make('div', { className: 'index' }); index.setAttribute('role', 'tablist'); index.setAttribute('aria-label', 'Projects');
-    let on = -1;
-    const tabs = cases.map((c, i) => {
-      const k = c.dataset.key, b = make('button', { type: 'button', id: 'tab-' + k, textContent: c.dataset.name }); b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', c.id = 'case-' + k);
-      c.setAttribute('role', 'tabpanel'); c.setAttribute('aria-labelledby', b.id); b.addEventListener('click', () => open(i)); index.append(b); return b;
-    });
-    const step = d => open((on + d + cases.length) % cases.length, d);
-    function open(i, way = i - on) {
-      if (i === on) return; const start = on < 0; on = i; const c = cases[i], look = getComputedStyle(c);
-      cases.forEach((o, k) => o.classList.toggle('now', k === i)); tabs.forEach((b, k) => { b.setAttribute('aria-selected', k === i); b.tabIndex = k === i ? 0 : -1; });
-      c.style.setProperty('--from', way < 0 ? '-40px' : '40px'); c.style.setProperty('--turn', way < 0 ? -1 : 1);
-      ['--tone', '--lamp'].forEach(k => work.style.setProperty(k, look.getPropertyValue(k)));
-      if (!start) { const b = tabs[i]; index.scrollTo({ left: b.offsetLeft - (index.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); }
-      work.dispatchEvent(new CustomEvent('project', { detail: i }));
-    }
-    index.addEventListener('keydown', e => {
-      const to = { ArrowRight: on + 1, ArrowLeft: on - 1, Home: 0, End: cases.length - 1 }[e.key]; if (to === undefined) return;
-      e.preventDefault(); const i = (to + cases.length) % cases.length; open(i, e.key === 'ArrowLeft' ? -1 : 1); tabs[i].focus({ preventScroll: true });
-    });
-    let x = 0, y = 0; // a swipe across the pictures
-    list.addEventListener('touchstart', e => { x = e.touches[0].clientX; y = e.touches[0].clientY; }, { passive: true });
-    list.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.6) step(dx < 0 ? 1 : -1); }, { passive: true });
-    $('.stage-top', work).append(index); list.classList.add('tabbed'); open(0);
-  }
 
   /* ================= Before and after ================= */
   const pics = $('.ba-pics');
@@ -227,7 +197,7 @@
     const overlap = away ? ` I take calls from 8 am to 9 pm here, which is ${hour(8)} to ${hour(21)} where you are.` : '';
     const tick = () => {
       const now = new Date(), at = o => new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Nairobi', ...o }).format(now);
-      const h = +at({ hour: '2-digit', hourCycle: 'h23' }), open = h >= 8 && h < 21; $$('.call .now').forEach(e => { e.hidden = !open; }); // “Call me now” only while it is daytime here
+      const h = +at({ hour: '2-digit', hourCycle: 'h23' }), open = h >= 8 && h < 21;
       clock.textContent = `It’s ${at({ hour: 'numeric', minute: '2-digit', hour12: true })} in Nairobi. ` + (open ? 'Good time to call.' : 'It’s late here, so a message works better.') + overlap;
     };
     tick(); setInterval(tick, 20000);
