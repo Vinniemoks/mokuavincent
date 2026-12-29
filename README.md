@@ -24,6 +24,7 @@ Never edit `index.html` or the other finished pages by hand: the next run overwr
 - `assets/css/site.css`: colours and layout. The colours are at the top
 - `assets/js/site.js`: header, menu, both forms, the Nairobi clock
 - `assets/js/motion.js`: what moves, and when. Words are never hidden or faded while they wait, so the page reads the same however fast it is scrolled
+- `assets/js/trip.js` draws the four animated project steps when the section approaches the viewport. The matching stills in `src/parts/process.html` remain available with reduced motion or without WebGL2.
 - `assets/js/demos.js`: the order, trip and repair people can try, and the checks on the recruiters' page. The order is on the first page too. The prices are copies of the live sites' on 28 December 2026
 - `assets/js/wall.js`: the moving background of the first screen, a wall of steel pins that pushes itself into the VM, an elephant, a kitchen scale and a dripping tap. Drawn live with WebGL2; the shapes are in `SHAPES`. Where it can't run, or when someone asks their device for less movement, a still picture (`hall.webp`, `hall-tall.webp`) or a still wall shows instead
 - `assets/js/mark.js`, `flask.js`: the former steel animation (unused) and the WebGL flask. The footer uses the shared SVG beside the name.

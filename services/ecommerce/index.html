@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;family=Lora:wght@400..700&amp;display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=DM+Sans:opsz,wght@9..40,400..700&amp;family=Lora:wght@400..700&amp;display=swap"></noscript>
-<link rel="stylesheet" href="/assets/css/site.css?v=2026-12-30">
+<link rel="stylesheet" href="/assets/css/site.css?v=2026-12-30-2">
 <script>
 (function (c) { // things only wait to be revealed when they can be: movement is wanted, and motion.js arrives
   c.add('js'); if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -192,15 +192,20 @@
   </div>
 </section>
 
-<section id="process" class="process">
-  <h2>How we’ll work together</h2>
-  <p class="lead">You speak to me, the engineer building it, from the first conversation to handover.</p>
-  <ol class="steps">
-    <li><h3>Find the task</h3><p>Show me where a customer or colleague gets stuck.</p></li>
-    <li><h3>Agree the scope</h3><p>We agree on the work, price and review dates.</p></li>
-    <li><h3>Build and test</h3><p>Try the working version with a real example.</p></li>
-    <li><h3>Launch together</h3><p>I walk you through the accounts, code and support options.</p></li>
-  </ol>
+<section id="process" class="process dark">
+  <div class="trip-stage">
+    <canvas id="trip" aria-hidden="true"></canvas>
+    <div class="trip-heading">
+      <h2>How we’ll work together</h2>
+      <p class="lead">You speak to me, the engineer building it, from the first conversation to handover.</p>
+    </div>
+    <ol class="steps">
+      <li><img class="still" src="/assets/img/step-2.webp" width="720" height="560" loading="lazy" alt="Two speech bubbles"><h3>Find the task</h3><p>Show me where a customer or colleague gets stuck.</p></li>
+      <li><img class="still" src="/assets/img/step-4.webp" width="720" height="560" loading="lazy" alt="A pen signing a proposal"><h3>Agree the scope</h3><p>We agree on the work, price and review dates.</p></li>
+      <li><img class="still" src="/assets/img/step-6.webp" width="720" height="560" loading="lazy" alt="Check marks on a monitor and phone"><h3>Build and test</h3><p>Try the working version with a real example.</p></li>
+      <li><img class="still" src="/assets/img/step-7.webp" width="720" height="560" loading="lazy" alt="A rocket ready for launch"><h3>Launch together</h3><p>I walk you through the accounts, code and support options.</p></li>
+    </ol>
+  </div>
 </section>
 <section class="talk dark">
   <div>
@@ -253,7 +258,7 @@
   </div>
 </footer>
 
-<script src="/assets/js/motion.js?v=2026-12-30" defer></script>
-<script src="/assets/js/site.js?v=2026-12-30" defer></script>
+<script src="/assets/js/motion.js?v=2026-12-30-2" defer></script>
+<script src="/assets/js/site.js?v=2026-12-30-2" defer></script>
 </body>
 </html>

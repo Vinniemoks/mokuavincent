@@ -82,6 +82,13 @@
   const lab = $('.lab');
   if (lab && getComputedStyle(lab).display !== 'none') soon(lab, () => fetchJs('/assets/js/flask.js', null, () => $('.about').classList.add('nolab')));
 
+  const ride = $('#process');
+  if (moving && ride && innerHeight >= 480) {
+    ride.classList.add('ride');
+    $('.steps li', ride).classList.add('now');
+    soon(ride, () => fetchJs('/assets/js/trip.js', null, () => ride.classList.remove('ride')));
+  }
+
   if (!moving) { if (hero) hall(false); return; }
 
   try {
@@ -116,7 +123,7 @@
     // Headings, the form and the working examples don't move at all
     const eye = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting || e.boundingClientRect.top < 0) { eye.unobserve(e.target); e.target.classList.remove('wait'); } }), { rootMargin: '0px 0px -4% 0px' });
     const settle = (s, kind) => { const l = $$(s); nth(l); l.forEach(el => { el.classList.add(kind); if (el.getBoundingClientRect().top > innerHeight) { el.classList.add('wait'); eye.observe(el); } }); };
-    settle('.ways li a, .scope > div, .jobs li, .steps li', 'line');
+    settle('.scope > div, .jobs li', 'line');
     ['.picks li', '.creed > p, .creed > .btn', '.tile', '.ba-pics', '.sample', '.beside > a', '.path li', '.shots figure'].forEach(s => settle(s, 'rise'));
     // The films: fetched when they are near, moving only while in view. Whoever saves data keeps the still picture
     if (!(navigator.connection || {}).saveData) $$('.film[data-film]').forEach(box => soon(box, () => {
