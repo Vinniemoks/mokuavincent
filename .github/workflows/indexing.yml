@@ -1,0 +1,24 @@
+name: Check indexing readiness
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency: indexing-readiness
+jobs:
+  check:
+    if: github.repository == 'Vinniemoks/mokuavincent' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - run: node --test .github/indexing.test.mjs
+      - run: node .github/indexing.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GSC_SERVICE_ACCOUNT: ${{ secrets.GSC_SERVICE_ACCOUNT }}
+          BING_API_KEY: ${{ secrets.BING_API_KEY }}
