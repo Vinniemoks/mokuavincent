@@ -17,8 +17,10 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC, SITE = ROOT / 'src', 'https://mokuavincent.co.ke'
 MAIL = os.environ.get('CONTACT_EMAIL', '').strip() or 'placeholder@example.com'
 FORM = 'https://formspree.io/f/moewrvkw'  # where both forms send: the address Formspree gives. It is public, not a password. The inbox is chosen at formspree.io
-UPDATED = '2026-12-30'
-ASSET_VERSION = UPDATED + '-6'
+# Only change the baseline for a site-wide redesign. Record later edits by route.
+REDESIGN_DATE = '2026-12-31'
+PAGE_UPDATES = {}
+ASSET_VERSION = '2026-12-30-6'
 CV = '/assets/docs/Vincent_Mokua_CV.pdf'
 LINKEDIN = 'https://www.linkedin.com/in/vincent-mokua-31a039197/'
 CV_SIZE = str(round((ROOT / CV[1:]).stat().st_size / 1000))
@@ -332,7 +334,7 @@ write('/contact/', 'Discuss a Software Project | Vincent Mokua', 'Send a project
 write('/privacy/', 'Privacy Notice | Vincent Mokua', 'What happens to the details you send through this website, who else handles them, and how to have them corrected or deleted.', read('privacy'))
 
 (ROOT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                                  + ''.join(f'  <url><loc>{SITE}{p}</loc><lastmod>{UPDATED}</lastmod></url>\n' for p in PAGES) + '</urlset>\n', 'utf-8')
+                                  + ''.join(f'  <url><loc>{SITE}{p}</loc><lastmod>{PAGE_UPDATES.get(p, REDESIGN_DATE)}</lastmod></url>\n' for p in PAGES) + '</urlset>\n', 'utf-8')
 (ROOT / 'robots.txt').write_text(f'User-agent: *\nDisallow: /src/\nDisallow: /tools/\n\nSitemap: {SITE}/sitemap.xml\n', 'utf-8')
 print(len(PAGES), 'pages written')
 if MAIL.endswith('@example.com'):

@@ -1,4 +1,5 @@
 """Check the generated production site with Python's standard library."""
+from datetime import date
 from html.parser import HTMLParser
 import json
 from pathlib import Path
@@ -35,7 +36,11 @@ class Page(HTMLParser):
 robots = RobotFileParser()
 robots.parse((ROOT / 'robots.txt').read_text().splitlines())
 assert robots.site_maps() == [SITE + '/sitemap.xml']
-urls = [loc.text for loc in ElementTree.parse(ROOT / 'sitemap.xml').iterfind('.//{*}loc')]
+entries = ElementTree.parse(ROOT / 'sitemap.xml').findall('{*}url')
+urls = [entry.findtext('{*}loc') for entry in entries]
+assert urls and len(urls) == len(set(urls))
+for entry in entries:
+    assert date.fromisoformat(entry.findtext('{*}lastmod')) <= date.today(), entry.findtext('{*}loc')
 pages = {}
 titles, descriptions = set(), set()
 for url in urls:
@@ -90,5 +95,17 @@ for route, page in pages.items():
     for src in page.values('img', 'src') + page.values('script', 'src') + page.values('link', 'href', rel='stylesheet'):
         if src.startswith('/'):
             assert (ROOT / urlsplit(src).path[1:]).is_file(), src
+# All public pages must be reachable by following ordinary HTML links from home.
+reachable, pending = {'/'}, ['/']
+while pending:
+    route = pending.pop()
+    for tag, attrs in pages[route].tags:
+        if tag != 'a' or 'nofollow' in attrs.get('rel', '').lower().split():
+            continue
+        target = urlsplit(urljoin(SITE + route, attrs.get('href', '')))
+        if target.netloc == urlsplit(SITE).netloc and target.path in pages and target.path not in reachable:
+            reachable.add(target.path)
+            pending.append(target.path)
+assert reachable == set(pages), set(pages) - reachable
 assert linked == set(pages), set(pages) - linked
 print(f'{len(pages)} pages passed SEO and internal link checks.')
