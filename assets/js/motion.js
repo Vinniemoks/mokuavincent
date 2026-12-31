@@ -50,13 +50,24 @@
     const canvas = $('#hall'), scene = window.Wall && window.Wall(canvas), poster = () => { canvas.remove(); hero.classList.add('poster'); };
     if (!scene) { poster(); return null; }
     let lost = false; canvas.addEventListener('webglcontextlost', () => { lost = true; poster(); });
-    const page = colour('--deep'), YAW = -.33, TILT = -.08, fit = () => { measure(); scene.fit({ ...place }); };
+    // Switch lighting without resetting the springs, camera or current shape.
+    const lighting = () => {
+      const light = root.dataset.theme === 'light';
+      return { light, page: colour(light ? '--steel' : '--deep') };
+    };
+    let studio = lighting();
+    new MutationObserver(() => { studio = lighting(); if (!moving) still(); })
+      .observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    const YAW = -.33, TILT = -.08, fit = () => { measure(); scene.fit({ ...place }); };
     function still() { // one picture of it: the VM
       if (lost || scene.bad) { if (scene.bad) poster(); return; } if (!scene.ready()) { requestAnimationFrame(still); return; }
-      fit(); scene.show(0, 2); for (let i = 0; i < 60; i++) scene.step(1 / 40); scene.draw({ yaw: YAW, tilt: TILT, sweep: -.3, glow: 1, page }); canvas.classList.add('on');
+      fit(); scene.show(0, 2); for (let i = 0; i < 60; i++) scene.step(1 / 40); scene.draw({ yaw: YAW, tilt: TILT, sweep: -.3, glow: 1, ...studio }); canvas.classList.add('on');
     }
     const settled = f => new ResizeObserver(f).observe($('.hero-text')); // the words take their final size when their font arrives
-    if (!moving) { still(); addEventListener('resize', still); settled(still); return null; }
+    if (!moving) {
+      still(); addEventListener('resize', still); settled(still);
+      return null;
+    }
 
     let near = true, running = false, born = 0, last = 0, held = early, yaw = 0, tilt = 0, over = null, seen = 0;
     const wake = () => { if (!running && !lost && !scene.bad) { running = true; last = 0; requestAnimationFrame(frame); } };
@@ -70,7 +81,7 @@
       if (!born) { born = now; canvas.classList.add('on'); }
       const t = (now - born) / 1000, dt = last ? Math.min(.034, (now - last) / 1000) : .016, aside = ease(clamp((t - .25) / 2)); last = now; // straight on at first, then the camera steps aside and the depth shows
       yaw = lerp(yaw, (YAW + Math.sin(t * .31) * .07 + mouse.x * .18) * aside, .06); tilt = lerp(tilt, (TILT + Math.sin(t * .23) * .035 - mouse.y * .1) * aside, .06);
-      scene.step(dt, over && now - seen < 2500 ? over : null); scene.draw({ yaw, tilt, sweep: Math.sin(t * .37) * 1.5, glow: lerp(.25, 1, ease(clamp(t / .7))), page });
+      scene.step(dt, over && now - seen < 2500 ? over : null); scene.draw({ yaw, tilt, sweep: Math.sin(t * .37) * 1.5, glow: lerp(.25, 1, ease(clamp(t / .7))), ...studio });
     }
     let timer; addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => { fit(); wake(); }, 120); });
     new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) wake(); }).observe(hero); fit(); settled(() => { fit(); wake(); }); wake();

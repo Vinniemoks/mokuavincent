@@ -176,15 +176,29 @@ h1 span, h1 i { display: inline-block; font-style: normal; vertical-align: top; 
 .hero .btn { min-height: 62px; padding-inline: 1.7em; font-size: clamp(18px, 1.25vw, 21px); }
 .more-room { white-space: pre; }
 
-/* The steel animation and its fallback share their original navy lighting in both themes. */
-[data-theme="light"] :is(.top, .talk, .end) {
+/* Match the canvas clear colour and lettering to the daylight studio. */
+[data-theme="light"] :is(.hero, .top, .talk, .end) {
   color-scheme: light; color: var(--ink); background: var(--steel);
   --ink: inherit; --soft: inherit; --mint: inherit; --edge: inherit; --link: inherit; --rule: inherit; --back: var(--steel);
 }
+[data-theme="light"] .hero.poster {
+  background: var(--steel) url("../img/hall-light.webp") right center / min(100%, 195svh) auto no-repeat;
+}
+@media (max-width: 820px), (max-aspect-ratio: 1) {
+  /* Fit the fallback into the actual space above the headline on short screens. */
+  [data-theme="light"] .hero.poster { background: var(--steel); grid-template-rows: 1fr auto auto; }
+  [data-theme="light"] .hero.poster::before {
+    content: ""; background: url("../img/hall-light-tall.webp") center 12% / auto 245% no-repeat;
+    margin: -20px calc(-1 * var(--gut)) 0;
+  }
+}
+[data-theme="light"] .opening-mark { color: #245780; }
+[data-theme="light"] .hero .second { background: transparent; border-color: var(--edge); color: var(--ink); }
+[data-theme="light"] .hero .second:hover { background: var(--surface); }
 [data-theme="light"] .lit-top .role, [data-theme="light"] .signature .vm { color: var(--link); }
 [data-theme="light"] .lit-top .second { background: var(--deep); }
-[data-theme="light"] .book:not(.hero .book) { background: #15518b; color: white; }
-[data-theme="light"] .book:not(.hero .book):hover { background: #103b68; }
+[data-theme="light"] .book { background: #15518b; color: white; }
+[data-theme="light"] .book:hover { background: #103b68; }
 
 
 /* ---- Selected work: four real projects, straight away ---- */

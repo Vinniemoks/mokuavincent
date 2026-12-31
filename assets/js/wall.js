@@ -96,13 +96,14 @@ void main(){
 }`;
   const FS = `#version 300 es
 precision highp float;out vec4 frag;
-in vec3 vP;in vec3 vQ;flat in vec4 vI;flat in vec4 vL; // vI: where the pin is, its place in the map. vL: how far out, how awake, chance
-uniform vec2 uRes,uGrid;uniform vec3 uEye,uPage;uniform mat3 uM;uniform float uSweep,uGlow,uSize,uBar;uniform vec4 uCalm;uniform sampler2D uT;
+in vec3 vP;in vec3 vQ;flat in vec4 vI;flat in vec4 vL; // vI: where the pin is, its place in the map. vL: how far out, how awake, chance, logo finish
+uniform vec2 uRes,uGrid;uniform vec3 uEye,uPage;uniform bool uLight;uniform mat3 uM;uniform float uSweep,uGlow,uSize,uBar;uniform vec4 uCalm;uniform sampler2D uT;
 const float TALL=${TALL}.;const vec3 L=vec3(-.52,.6,.61);
 float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float box(vec3 d,vec3 c,vec3 u,vec2 hs,float s){float k=dot(d,c);if(k<=.02)return 0.;vec2 q=vec2(dot(d,u),dot(d,cross(c,u)))/k,e=smoothstep(hs+s,hs-s,abs(q));return e.x*e.y;}
 vec3 room(vec3 d){ // a dark studio with soft lights left, above and right, and one tall light that travels
   vec3 c=mix(vec3(.012,.026,.05),vec3(.09,.17,.28),smoothstep(-.6,.9,d.y));
+  if(uLight) c=mix(vec3(.075,.12,.19),vec3(.72,.84,.95),smoothstep(-.4,.8,d.y));
   c+=vec3(.86,.93,1.)*3.4*box(d,normalize(vec3(-.62,.5,.6)),normalize(vec3(.695,0.,.719)),vec2(.36,.5),.2);
   c+=vec3(.5,.74,1.)*2.6*box(d,normalize(vec3(.93,.05,.36)),normalize(vec3(-.361,0.,.932)),vec2(.14,.9),.12);
   c+=vec3(.9,.96,1.)*1.8*box(d,normalize(vec3(.1,.95,.3)),vec3(1.,0.,0.),vec2(.8,.2),.2);
@@ -115,6 +116,12 @@ void main(){
   if(cap>.5)n=normalize(vec3(vQ.xy*(.34+.5*dot(vQ.xy,vQ.xy)),1.));else n=vec3(normalize(vQ.xy),0.);
   // the metal: dark blue steel at rest, brighter and coloured the further a pin comes out
   float off=dot(vI.xy,vI.xy)/(uSize*uSize);vec3 rest=vec3(.055,.115,.235)*(.7+.6*vL.z)*mix(.34,1.12,exp(-off*.34)),f=mix(rest,tint,wake);
+  if(uLight){
+    // Satin aluminium on the wall. Cool blue steel on the raised silver pins.
+    vec3 pearl=vec3(.66,.76,.86)*(.87+.26*vL.z);
+    vec3 steel=tint*mix(vec3(.66),vec3(.045,.155,.32),vL.w);
+    f=mix(pearl,steel,wake);
+  }
   vec2 here=cell+vec2(vQ.xy)*.47*vec2(1.,1.1547);float z=vP.z,shade=1.;
   for(int i=1;i<9;i++){float d=float(i)*float(i)*.16+.5;shade=min(shade,1.-smoothstep(.15,1.6,high(here+L.xy*vec2(1.,1.1547)*d*1.25,float(i)*.22)-z-d*.98-.35));}
   float hb=high(cell,2.),deep=cap>.5?1.-.6*smoothstep(0.,5.,hb-z):exp(-max(vL.x-z,0.)*.2)*(1.-.75*smoothstep(0.,4.,hb-z));
@@ -124,10 +131,20 @@ void main(){
   c+=room(r)*face*.12*shade;
   // light from the bright pins falls on the dark ones around them
   vec3 near=textureLod(uT,cell/uGrid,2.4).rgb,wide=textureLod(uT,cell/uGrid,3.8).rgb;c+=(near*near*.16+wide*wide*.32)*(1.-wake*.8)*(cap>.5?1.:.7);
+  if(uLight) c+=f*vec3(.22,.24,.26)*mix(.28,1.,shade)*(1.-.6*wake);
   c*=deep*uGlow;
   // calm ground for the words and for the header
   vec2 px=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)/uRes;float quiet=uCalm.w>.5?smoothstep(uCalm.x,uCalm.y,px.x+(.5-px.y)*.1):1.-smoothstep(uCalm.x,uCalm.y,px.y),none=uCalm.w>.5?smoothstep(.08,.42,px.x):1.-smoothstep(uCalm.y-.02,uCalm.y+.025,px.y);
-  vec3 s=mix(uPage*.62,show(c),mix(uCalm.z*none,1.,quiet));s*=mix(.3,1.,smoothstep(uBar*.2,mix(uBar*1.5,min(uBar*2.6,uBar+.15),uCalm.w),px.y));
+  float header=smoothstep(uBar*.2,mix(uBar*1.5,min(uBar*2.6,uBar+.15),uCalm.w),px.y);
+  float coverage=mix(uCalm.z*none,1.,quiet);
+  // Ease the texture away behind the copy. Keep shadows close to the relief.
+  if(uLight){
+    coverage=mix(.065*none,1.,mix(quiet*quiet,1.,wake*smoothstep(.08,.55,quiet)));
+    float relief=max(wake,smoothstep(.08,.5,1.-shade));
+    coverage*=mix(.64+.24*exp(-off*.65),1.,relief);
+  }
+  vec3 s=uLight ? mix(uPage,show(c),coverage*header)
+                : mix(uPage*.62,show(c),coverage)*mix(.3,1.,header);
   frag=vec4(s+(hash(gl_FragCoord.xy)-.5)*.008,1.);
 }`;
 
@@ -193,26 +210,26 @@ void main(){
         if (cur.drip) { const c = Math.floor(T / cur.drip); if (c > dripped && T > .9) { if (dripped >= 0) wave(-.47 * S, -.9 * S, 2.6, 30); dripped = c; } } // each drop sends a ring through the wall
         const hand = over && onWall(over[0], over[1], turn), front = S * 2.5 / EASE * .62; waves = waves.filter(w => (clock - w.at) * w.speed < S * 8);
         for (let k = 0; k < n; k++) {
-          const p = pins[k]; let want = .9 + .8 * Math.sin(clock * .8 + p.X * .11 + p.Y * .07) * Math.sin(clock * .5 - p.Y * .12 + p.X * .03) + p.luck * .3, r = 36, g = 104, b = 242, awake = 0;
+          const p = pins[k]; let want = .9 + .8 * Math.sin(clock * .8 + p.X * .11 + p.Y * .07) * Math.sin(clock * .5 - p.Y * .12 + p.X * .03) + p.luck * .3, r = 36, g = 104, b = 242, awake = 0, logo = 0;
           if (p.inside) {
             const come = Math.hypot(p.X + S * 1.5, p.Y + S * .7) / front + p.luck * .1, mine = !old || T > come; Z = 0; C = null; SOFT = 0; if (mine) cur.at(p.ux, p.uy, Math.max(T - .5, 0), p.cover); else old.at(p.ux, p.uy, Math.max(oldT - .5, 0), p.cover); SOFT = 0;
-            if (C) { want = Z * S * .82; r = C[0]; g = C[1]; b = C[2]; awake = 1; }
+            if (C) { logo = (mine ? cur : old).logo ? 1 : 0; want = Z * S * .82; r = C[0]; g = C[1]; b = C[2]; awake = 1; }
           }
           let crest = 0; for (const w of waves) { const d = Math.hypot(p.X - w.X, p.Y - w.Y), q = ((clock - w.at) * w.speed - d) / 3.4; if (q > -2.4 && q < 2.4) crest += w.high * Math.exp(-q * q) * Math.exp(-d / (S * 3.2)); }
           if (hand) { const dx = p.X - hand[0], dy = p.Y - hand[1], q = dx * dx + dy * dy; if (q < 160) crest += 3.4 * Math.exp(-q / 34); }
           want += crest; if (!awake) awake = clamp(crest / 3.6) * .85;
           p.v += ((want - p.h) * 128 - p.v * 14) * dt; p.h += p.v * dt; const e = Math.min(1, dt * 11); p.on += (awake - p.on) * e; p.r += (r - p.r) * e; p.g += (g - p.g) * e; p.b += (b - p.b) * e;
-          const q = k * 4, m = (p.j * cols + p.i) * 4; live[q] = p.h; live[q + 1] = p.on; live[q + 2] = p.luck;
+          const q = k * 4, m = (p.j * cols + p.i) * 4; live[q] = p.h; live[q + 1] = p.on; live[q + 2] = p.luck; live[q + 3] += (logo - live[q + 3]) * e;
           tex[m] = p.r * p.on; tex[m + 1] = p.g * p.on; tex[m + 2] = p.b * p.on; tex[m + 3] = clamp(p.h / TALL) * 255;
         }
       },
       draw(s) { // yaw, tilt: how the wall is turned. sweep: where the travelling light is
         const r = Math.min(devicePixelRatio || 1, 1.6) * pace.q, w = Math.max(2, Math.round(W * r)), h = Math.max(2, Math.round(H * r)), k = w / W; if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-        turn = turnOf(s.yaw, s.tilt); gl.viewport(0, 0, w, h); gl.clearColor(s.page[0] * .62, s.page[1] * .62, s.page[2] * .62, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
+        turn = turnOf(s.yaw, s.tilt); gl.viewport(0, 0, w, h); const base = s.light ? 1 : .62; gl.clearColor(s.page[0] * base, s.page[1] * base, s.page[2] * base, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, map); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, cols, rows, gl.RGBA, gl.UNSIGNED_BYTE, tex); gl.generateMipmap(gl.TEXTURE_2D);
         gl.bindBuffer(gl.ARRAY_BUFFER, liveBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, live); gl.useProgram(prog); gl.bindVertexArray(vao);
         gl.uniform2f(u.uRes, w, h); gl.uniform2f(u.uMid, place.x * k, h - place.y * k); gl.uniform1f(u.uK, place.k * k); gl.uniform1f(u.uD, D); gl.uniformMatrix3fv(u.uM, false, turn);
-        gl.uniform3f(u.uEye, turn[2] * D, turn[5] * D, turn[8] * D); gl.uniform2f(u.uGrid, cols, rows); gl.uniform3fv(u.uPage, s.page); gl.uniform1f(u.uSweep, s.sweep); gl.uniform1f(u.uGlow, s.glow); gl.uniform1f(u.uSize, S); gl.uniform1f(u.uBar, place.bar); gl.uniform4fv(u.uCalm, place.calm); gl.uniform1i(u.uT, 0);
+        gl.uniform3f(u.uEye, turn[2] * D, turn[5] * D, turn[8] * D); gl.uniform2f(u.uGrid, cols, rows); gl.uniform3fv(u.uPage, s.page); gl.uniform1i(u.uLight, s.light); gl.uniform1f(u.uSweep, s.sweep); gl.uniform1f(u.uGlow, s.glow); gl.uniform1f(u.uSize, S); gl.uniform1f(u.uBar, place.bar); gl.uniform4fv(u.uCalm, place.calm); gl.uniform1i(u.uT, 0);
         gl.drawElementsInstanced(gl.TRIANGLES, order.length, gl.UNSIGNED_BYTE, 0, n);
       }
     };
