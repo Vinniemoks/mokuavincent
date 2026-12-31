@@ -39,7 +39,7 @@
       : mode;
   })();
 </script>
-<link rel="stylesheet" href="/assets/css/site.css?v=2026-12-30-3">
+<link rel="stylesheet" href="/assets/css/site.css?v=2026-12-30-4">
 <script>
 (function (c) { // things only wait to be revealed when they can be: movement is wanted, and motion.js arrives
   c.add('js'); if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -179,18 +179,20 @@
     <a href="#start">Contact</a>
     <a class="mobile-call" href="tel:+254724093238">Call Vincent</a>
   </nav>
-  <label class="theme-picker">
-    <svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">
-      <path class="auto" d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18m0 0v18a9 9 0 0 0 0-18" fill="currentColor" fill-rule="evenodd"/>
-      <path class="light" d="M12 7a5 5 0 1 0 0 10 5 5 0 1 0 0-10M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
-      <path class="night" d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/>
-    </svg>
-    <select id="theme" aria-label="Colour theme">
-      <option value="auto">Auto</option>
-      <option value="light">Light</option>
-      <option value="dark">Dark</option>
-    </select>
-  </label>
+  <div id="theme" class="theme-picker" role="radiogroup" aria-label="Colour theme">
+    <label title="Light">
+      <input type="radio" name="theme" value="light" aria-label="Light">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+    </label>
+    <label title="Auto — follow device theme">
+      <input type="radio" name="theme" value="auto" aria-label="Auto, follow device theme">
+      <span>Auto</span>
+    </label>
+    <label title="Dark">
+      <input type="radio" name="theme" value="dark" aria-label="Dark">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9.3 9.3 0 0 1 10 3 9.2 9.2 0 1 0 21 14Z"/></svg>
+    </label>
+  </div>
   <a class="ring" href="tel:+254724093238" aria-label="Call Vincent on +254 724 093 238"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-tel"/></svg></a>
   <a class="btn book" href="#start" aria-label="Discuss your project">Discuss<span class="more-room"> your project</span></a>
 </header>
@@ -471,9 +473,9 @@
   </div>
 </footer>
 
-<script src="/assets/js/wall.js?v=2026-12-30-3" defer></script>
-<script src="/assets/js/demos.js?v=2026-12-30-3" defer></script>
-<script src="/assets/js/motion.js?v=2026-12-30-3" defer></script>
-<script src="/assets/js/site.js?v=2026-12-30-3" defer></script>
+<script src="/assets/js/wall.js?v=2026-12-30-4" defer></script>
+<script src="/assets/js/demos.js?v=2026-12-30-4" defer></script>
+<script src="/assets/js/motion.js?v=2026-12-30-4" defer></script>
+<script src="/assets/js/site.js?v=2026-12-30-4" defer></script>
 </body>
 </html>

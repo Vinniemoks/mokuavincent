@@ -46,7 +46,7 @@ for url in urls:
     source = (ROOT / route.strip('/') / 'index.html').read_text()
     assert 'placeholder@example.com' not in source and 'noindex' not in source
     page = pages[route] = Page(source)
-    assert page.values('option', 'value')[:3] == ['auto', 'light', 'dark'], route
+    assert page.values('input', 'value', type='radio', name='theme') == ['light', 'auto', 'dark'], route
     downloads = [attrs['href'] for tag, attrs in page.tags if tag == 'a' and 'download' in attrs]
     assert len(downloads) >= 2 and len(set(downloads)) == 1, route
     assert page.values('link', 'href', rel='canonical') == [url], url

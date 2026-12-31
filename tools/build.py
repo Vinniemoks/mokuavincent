@@ -18,7 +18,7 @@ SRC, SITE = ROOT / 'src', 'https://mokuavincent.co.ke'
 MAIL = os.environ.get('CONTACT_EMAIL', '').strip() or 'placeholder@example.com'
 FORM = 'https://formspree.io/f/moewrvkw'  # where both forms send: the address Formspree gives. It is public, not a password. The inbox is chosen at formspree.io
 UPDATED = '2026-12-30'
-ASSET_VERSION = UPDATED + '-3'
+ASSET_VERSION = UPDATED + '-4'
 CV = '/assets/docs/Vincent_Mokua_CV.pdf'
 CV_SIZE = str(round((ROOT / CV[1:]).stat().st_size / 1000))
 VERIFICATION = '''<meta name="google-site-verification" content="zuJbmI7hfuqVFgtShbikrjbwVnnTgc9etT2wSSi-iLs">

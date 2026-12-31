@@ -119,15 +119,30 @@ html:not(.js) .bar { position: absolute; }
 .bar.past, .bar.open { background: var(--paper); box-shadow: 0 1px 0 var(--rule); }
 [data-theme="light"] .name .vm { filter: brightness(.62) contrast(1.25); }
 [data-theme="dark"] .name .vm { filter: brightness(1.55); }
-.theme-picker { display: none; position: relative; align-items: center; flex: none; }
+.theme-picker {
+  --slot: 44px;
+  display: none; position: relative; flex: none; padding: 3px; border-radius: 30px;
+  background: var(--steel); box-shadow: inset 0 0 0 1px var(--rule);
+}
 .js .theme-picker { display: flex; }
-.theme-picker svg { position: absolute; left: 12px; pointer-events: none; }
-.theme-picker path { display: none; }
-[data-mode="auto"] .auto, [data-mode="dark"] .night, [data-mode="light"] .light { display: block; }
-.theme-picker select { appearance: none; cursor: pointer; padding: 0 26px 0 37px; height: 44px; border-radius: 24px; color: inherit; background: transparent; border: 1px solid var(--edge); font: 600 16px var(--text); }
-.theme-picker select:hover { border-color: currentColor; }
-.theme-picker option { color: var(--ink); background: var(--paper); }
-.theme-picker::after { content: ""; pointer-events: none; position: absolute; right: 13px; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+.theme-picker::before {
+  content: ""; position: absolute; inset: 3px auto 3px 3px; width: var(--slot);
+  background: var(--ink); border-radius: inherit; box-shadow: 0 2px 5px rgb(0 20 45 / .16);
+  transition: transform .28s var(--slow);
+}
+[data-mode="auto"] .theme-picker::before { transform: translateX(100%); }
+[data-mode="dark"] .theme-picker::before { transform: translateX(200%); }
+.theme-picker label {
+  display: grid; place-items: center; position: relative; width: var(--slot); height: 38px;
+  border-radius: inherit; color: var(--soft); font: 700 13px var(--text);
+}
+.theme-picker input { position: absolute; inset: -3px 0; width: 100%; height: 44px; margin: 0; opacity: 0; cursor: pointer; }
+.theme-picker svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.theme-picker label:hover { color: var(--ink); }
+.theme-picker input:checked + * { color: var(--paper); }
+.theme-picker label:focus-within { outline: 2px solid var(--link); outline-offset: 2px; }
+.theme-picker label:has(input:focus:not(:focus-visible)) { outline: none; }
+@media (forced-colors: active) { .theme-picker input:checked + * { outline: 2px solid Highlight; } }
 .name { display: flex; align-items: center; gap: 14px; font: 600 clamp(19px, 1.45vw, 23px)/1.1 var(--disp); text-decoration: none; margin-right: auto; padding: 12px 0; white-space: nowrap; }
 .vm { display: block; flex: none; fill: currentcolor; overflow: visible; }
 .name .vm { width: 62px; margin: -4px 0 -4px -3px; }
@@ -161,21 +176,16 @@ h1 span, h1 i { display: inline-block; font-style: normal; vertical-align: top; 
 .hero .btn { min-height: 62px; padding-inline: 1.7em; font-size: clamp(18px, 1.25vw, 21px); }
 .more-room { white-space: pre; }
 
-/* Keep the steel scene intact, with a pale blue finish in light mode. */
-[data-theme="light"] :is(.hero, .top, .talk, .end) {
+/* The steel animation and its fallback share their original navy lighting in both themes. */
+[data-theme="light"] :is(.top, .talk, .end) {
   color-scheme: light; color: var(--ink); background: var(--steel);
   --ink: inherit; --soft: inherit; --mint: inherit; --edge: inherit; --link: inherit; --rule: inherit; --back: var(--steel);
 }
-[data-theme="light"] .hero { isolation: isolate; }
-[data-theme="light"] .hero.poster::before { content: ""; position: absolute; inset: 0; background: url("../img/hall.webp") 100% 45% / cover; }
-@media (max-aspect-ratio: 1) { [data-theme="light"] .hero.poster::before { background-image: url("../img/hall-tall.webp"); background-position: 50% 0; } }
-[data-theme="light"] :is(#hall, .opening-mark) { filter: invert(1) hue-rotate(180deg) saturate(.52) brightness(1.06); }
-[data-theme="light"] .hero.poster::before { filter: invert(1) hue-rotate(180deg) saturate(.52) brightness(1.06); }
 [data-theme="light"] .lit-top .role, [data-theme="light"] .signature .vm { color: var(--link); }
 [data-theme="light"] .lit-top .second { background: var(--deep); }
-[data-theme="light"] .book { background: #15518b; color: white; }
-[data-theme="light"] .book:hover { background: #103b68; }
-[data-theme="light"] .hero .role { color: #075f5b; }
+[data-theme="light"] .book:not(.hero .book) { background: #15518b; color: white; }
+[data-theme="light"] .book:not(.hero .book):hover { background: #103b68; }
+
 
 /* ---- Selected work: four real projects, straight away ---- */
 .selected { background: var(--paper); padding-block: clamp(48px, 7.4vh, 84px); }
@@ -487,13 +497,11 @@ form select { appearance: none; padding-right: 40px; text-overflow: ellipsis; ba
 }
 @media (min-width: 1141px) and (max-width: 1340px) { .bar .more-room { display: none; } }
 @media (max-width: 930px) { .more-room { display: none; } }
-@media (max-width: 500px) {
-  .theme-picker select { width: 44px; padding: 0; text-indent: 60px; }
-  .theme-picker::after { display: none; }
-  .theme-picker svg { left: 50%; transform: translateX(-50%); }
+@media (max-width: 505px) {
+  .theme-picker { --slot: 40px; }
+  .js .bar > .ring { display: none; }
 }
-@media (min-width: 421px) { .bar nav .mobile-call { display: none; } }
-@media (max-width: 420px) { .js .bar > .ring { display: none; } }
+@media (min-width: 506px) { .bar nav .mobile-call { display: none; } }
 @media (max-width: 355px) { .bar .name .vm { width: 48px; } }
 /* ---- Small screens ---- */
 @media (max-width: 1140px) {
@@ -555,6 +563,16 @@ form select { appearance: none; padding-right: 40px; text-overflow: ellipsis; ba
   .go .btn { flex: 1 1 auto; min-width: 0; padding-inline: 18px; } .go .back { flex: 0 1 auto; }
   .hero .btn { flex: 1 1 100%; min-height: 58px; }
   .demo-top { flex-wrap: wrap; } .demo li .stepper output { min-width: 4.1em; }
+}
+/* Keep the switch and navigation within reach on narrow phones. */
+@media (max-width: 440px) {
+  .js .bar { gap: 6px; padding-inline: 10px; }
+  .js .bar .menu { min-width: 0; padding-inline: 4px; font-size: 16px; }
+  .js .bar .book { padding-inline: 10px; font-size: 15px; }
+}
+@media (max-width: 355px) {
+  .js .bar { padding-inline: 6px; gap: 4px; }
+  .theme-picker { --slot: 36px; }
 }
 /* A small phone */
 @media (max-width: 389px) { .hero .role { font-size: 13.5px; letter-spacing: .02em; } }

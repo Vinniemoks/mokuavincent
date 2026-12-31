@@ -28,16 +28,17 @@
   const root = document.documentElement, picker = $('#theme');
   const system = matchMedia('(prefers-color-scheme: dark)');
   function applyTheme(mode) {
-    picker.value = root.dataset.mode = ['light', 'dark'].includes(mode) ? mode : 'auto';
-    root.dataset.theme = picker.value === 'auto' ? (system.matches ? 'dark' : 'light') : picker.value;
+    root.dataset.mode = ['light', 'dark'].includes(mode) ? mode : 'auto';
+    picker.querySelector('input[value="' + root.dataset.mode + '"]').checked = true;
+    root.dataset.theme = root.dataset.mode === 'auto' ? (system.matches ? 'dark' : 'light') : root.dataset.mode;
     $('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--paper').trim();
   }
   applyTheme(root.dataset.mode);
-  picker.addEventListener('change', () => {
-    applyTheme(picker.value);
-    try { localStorage.setItem('theme', picker.value); } catch {}
+  picker.addEventListener('change', e => {
+    applyTheme(e.target.value);
+    try { localStorage.setItem('theme', root.dataset.mode); } catch {}
   });
-  system.addEventListener('change', () => applyTheme(picker.value));
+  system.addEventListener('change', () => applyTheme(root.dataset.mode));
   addEventListener('storage', e => { if (e.key === 'theme' || e.key === null) applyTheme(e.newValue); });
   addEventListener('pageshow', e => {
     if (e.persisted) { try { applyTheme(localStorage.getItem('theme')); } catch {} }
