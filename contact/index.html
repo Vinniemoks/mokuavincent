@@ -37,7 +37,8 @@
       : mode;
   })();
 </script>
-<link rel="stylesheet" href="/assets/css/site.css?v=2026-12-30-5">
+<link rel="stylesheet" href="/assets/css/site.css?v=2026-12-30-6">
+<link rel="stylesheet" href="/assets/css/portfolio.css?v=2026-12-30-6">
 <script>
 (function (c) { // things only wait to be revealed when they can be: movement is wanted, and motion.js arrives
   c.add('js'); if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -83,6 +84,7 @@
     "UI/UX design"
    ],
    "sameAs": [
+    "https://www.linkedin.com/in/vincent-mokua-31a039197/",
     "https://www.instagram.com/_vinniemokua/",
     "https://x.com/mokua_vinny",
     "https://github.com/Vinniemoks"
@@ -154,12 +156,12 @@
   <a class="name" href="/" aria-label="Vincent Mokua, software engineer: home"><img class="vm" src="/assets/img/vm-steel.webp" width="190" height="110" alt="Vincent Mokua’s steel VM monogram"> <span>Vincent Mokua <small>Software Engineer</small></span></a>
   <button class="menu" type="button" aria-expanded="false" aria-controls="main-menu">Menu</button>
   <nav id="main-menu" aria-label="Main">
+    <a href="/#selected">Work</a>
     <a href="/#services">Services</a>
-    <a href="/#selected">Case studies</a>
     <a href="/about/">About</a>
-    <a href="/assets/docs/Vincent_Mokua_CV.pdf" download>Download CV</a>
-    <a href="/contact/">Contact</a>
-    <a class="mobile-call" href="tel:+254724093238">Call Vincent</a>
+    <a href="/engineering/">Engineering</a>
+    <a class="mobile-only" href="/assets/docs/Vincent_Mokua_CV.pdf" download>Download CV</a>
+    <a class="mobile-only" href="#start">Let’s talk</a>
   </nav>
   <div id="theme" class="theme-picker" role="radiogroup" aria-label="Colour theme">
     <label title="Light">
@@ -175,26 +177,28 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9.3 9.3 0 0 1 10 3 9.2 9.2 0 1 0 21 14Z"/></svg>
     </label>
   </div>
-  <a class="ring" href="tel:+254724093238" aria-label="Call Vincent on +254 724 093 238"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-tel"/></svg></a>
-  <a class="btn book" href="#start" aria-label="Discuss your project">Discuss<span class="more-room"> your project</span></a>
+  <a class="btn book" href="#start">Let’s talk <span aria-hidden="true">↗</span></a>
 </header>
 
 <main id="main">
 <section id="start" class="start" aria-labelledby="start-title">
   <div class="start-top" id="contact">
-    <h1 id="start-title">Let’s discuss your project</h1>
-    <p class="lead">What would you like your customers or team to do more easily? Send me a brief or choose a time to talk.</p>
+    <h1 id="start-title">Start a project</h1>
+    <p class="lead">Send a short brief or book a call with me.</p>
     <div class="contact-options">
-      <a href="https://cal.com/vincentmokua/30min" target="_blank" rel="noopener">Book a 30-minute Zoom call</a>
+      <a href="https://cal.com/vincentmokua/30min" target="_blank" rel="noopener">Book a 30-minute call ↗</a>
       <a href="https://wa.me/254724093238" target="_blank" rel="noopener">WhatsApp</a>
-      <a href="mailto:mokua.vinny@gmail.com">mokua.vinny@gmail.com</a>
-      <a href="tel:+254724093238">+254 724 093 238</a>
     </div>
-    <p class="fine" id="clock">I’m in Nairobi, three hours ahead of UTC.</p>
-    <p class="fine" id="slots" data-until="2027-01-31">Taking new projects for January 2027.</p>
+    <details class="call-hours"><summary>Call times and availability</summary>
+      <p class="fine" id="clock">I’m in Nairobi, three hours ahead of UTC.</p>
+      <p class="fine" id="slots" data-until="2027-01-31">Taking new projects for January 2027.</p>
+      <a class="quick" href="tel:+254724093238"><span class="ring"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-tel"/></svg></span> +254 724 093 238</a>
+      <a class="quick" href="mailto:mokua.vinny@gmail.com">mokua.vinny@gmail.com</a>
+    </details>
   </div>
   <div class="brief">
-    <div class="sheet" role="group" aria-label="Your project brief">
+    <button type="button" class="review" aria-expanded="false" aria-controls="summary-sheet">Review your brief</button>
+    <div class="sheet" id="summary-sheet" role="group" aria-label="Your project brief">
       <p class="sheet-top"><svg class="vm" viewBox="0 0 179 100" aria-hidden="true"><use href="#vm"/></svg> <span>Project brief</span></p>
       <dl class="tofrom"><div><dt>To</dt><dd>Vincent Mokua</dd></div><div><dt>From</dt><dd class="from">You</dd></div></dl>
       <div class="row"><p class="lbl">Needs</p><button type="button" class="edit" data-to="0">Change<span class="heard"> what you need</span></button>
@@ -261,6 +265,27 @@
     <div class="note" role="status"></div>
   </form>
 </section>
+<section class="cost tint">
+  <div class="pricing" id="scope"><h2>Example project scope</h2>
+    <div class="sample">
+      <p class="sheet-top"><span>Shop with WhatsApp orders</span> <small>Sample scope</small></p>
+      <dl>
+        <div><dt>Included</dt><dd><ul class="yes"><li>Catalogue with prices</li><li>Basket with a running total</li><li>Itemised order on WhatsApp</li><li>Handover of accounts and code</li></ul></dd></div>
+        <div><dt>Not included</dt><dd><ul class="no"><li>Online payments</li><li>Automatic stock updates</li></ul></dd></div>
+        <div><dt>You review</dt><dd>The design, then the working shop</dd></div>
+      </dl>
+    </div>
+    <p>Before work begins, you’ll see what’s included, when you can review it and what it will cost. If the scope changes, we’ll agree on the extra work first.</p>
+  </div>
+  <div class="faq" id="more"><h2>More questions</h2>
+    <details><summary>Can I update the website myself?</summary><p>If you need to edit products, prices or pages, we’ll agree which changes you want to make yourself. I’ll include those controls and show you how to use them at handover.</p></details>
+    <details><summary>Can you improve an existing website?</summary><p>Yes. Send me the link and the action you want visitors to take. I’ll review that journey and recommend what to keep, what to change and what to test.</p></details>
+    <details><summary>Can you integrate M-Pesa or card payments?</summary><p>We can include payments once we confirm the provider, account requirements and technical fit. The proposal will identify any external costs and who manages the payment account.</p></details>
+    <details><summary>Can we work together outside Kenya?</summary><p>Yes. I’m based in Nairobi and work remotely. We’ll agree on meeting times, review checkpoints and the currency for your proposal.</p></details>
+    <details><summary>Who owns the code and accounts?</summary><p>We’ll record the ownership and handover arrangements in writing. The agreement lists the code, account access and documentation you receive, plus any third-party licence terms.</p></details>
+    <details><summary>What happens after launch?</summary><p>I’ll walk you through the finished work. If you want ongoing updates or support, we’ll put the scope and response times in writing.</p></details>
+  </div>
+</section>
 </main>
 
 <footer class="end dark">
@@ -270,8 +295,9 @@
         <svg class="vm" viewBox="0 0 179 100" width="72" height="41" aria-hidden="true"><use href="#vm"/></svg>
         <p class="who"><b>Vincent Mokua</b> <span>Software Engineer</span></p>
       </div>
-      <p>I build websites, online stores and custom software for businesses in Kenya and beyond.</p>
+      <p>Full-stack engineering and product development from Nairobi, Kenya.</p>
       <ul class="follow" aria-label="Follow me">
+        <li><a href="https://www.linkedin.com/in/vincent-mokua-31a039197/" rel="me" aria-label="Vincent Mokua on LinkedIn"><b>in</b></a></li>
         <li><a href="https://www.instagram.com/_vinniemokua/" target="_blank" rel="me noopener" aria-label="Follow Vincent on Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ig"/></svg></a></li>
         <li><a href="https://x.com/mokua_vinny" target="_blank" rel="me noopener" aria-label="Follow Vincent on X"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg></a></li>
         <li><a href="https://github.com/Vinniemoks" target="_blank" rel="me noopener" aria-label="Follow Vincent on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gh"/></svg></a></li>
@@ -286,15 +312,16 @@
     </nav>
     <nav aria-label="Case studies">
       <h2>Case studies</h2>
+      <a href="/work/nyumbasync/">NyumbaSync</a>
       <a href="/work/elite-tours/">Elite Tours</a>
       <a href="/work/elite-butchery/">Elite Butchery</a>
       <a href="/work/royal-home-school/">Royal Home School</a>
-      <a href="/work/nyumbasync/">NyumbaSync</a>
     </nav>
     <nav aria-label="More">
       <h2>More</h2>
       <a href="/about/">About</a>
       <a href="/contact/">Contact</a>
+      <a href="tel:+254724093238">+254 724 093 238</a>
       <a href="/engineering/" id="stack">Engineering portfolio</a>
       <a href="/assets/docs/Vincent_Mokua_CV.pdf" download>Download CV (PDF)</a>
       <a href="/privacy/">Privacy notice</a>
@@ -303,7 +330,7 @@
   </div>
 </footer>
 
-<script src="/assets/js/motion.js?v=2026-12-30-5" defer></script>
-<script src="/assets/js/site.js?v=2026-12-30-5" defer></script>
+<script src="/assets/js/motion.js?v=2026-12-30-6" defer></script>
+<script src="/assets/js/site.js?v=2026-12-30-6" defer></script>
 </body>
 </html>

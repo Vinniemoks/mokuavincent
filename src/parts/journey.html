@@ -1,0 +1,22 @@
+<section class="studio tint" id="journey">
+  <p class="role">Product walkthrough · Sample data</p>
+  <h2>One home, three perspectives</h2>
+  <div class="switches" role="group" aria-label="Choose a view">
+    <button type="button" aria-controls="find" aria-pressed="true">House hunter</button>
+    <button type="button" aria-controls="lease" aria-pressed="false">Tenant</button>
+    <button type="button" aria-controls="portfolio" aria-pressed="false">Manager</button>
+  </div>
+  <div class="showcase" id="find">
+    <div><h3>Finding D4 in Kasarani</h3><p>A house hunter needs to know which homes fit their budget before booking a viewing. An agent can then follow the enquiry through to an offer.</p><a class="need" href="https://nyumbasync.co.ke/">Explore NyumbaSync</a></div>
+    <div class="demo search-sample"><label>Monthly rent limit <output></output><input type="range" min="15000" max="40000" value="25000" step="5000"></label><div aria-live="polite"></div></div>
+  </div>
+  <div class="showcase" id="lease" hidden>
+    <div><h3>From lease to receipt</h3><p>Once the lease starts, the tenant can check the rent due, pay via M-Pesa and keep the receipt. This example shows a payment already made.</p></div>
+    <div class="demo receipt"><p class="role">Receipt · Example</p><h3>KSh 25,000</h3><p>Garden Court · D4</p><p>Monthly rent paid via M-Pesa</p><details><summary>View lease terms</summary>12 months · KSh 25,000 monthly · KSh 25,000 deposit</details></div>
+  </div>
+  <div class="showcase" id="portfolio" hidden>
+    <div><h3>Managing multiple buildings</h3><p>Property managers can check vacancies, reconcile rent and see which leases need attention. Select a building, then a unit to inspect its balance.</p></div>
+    {{> ledger}}
+  </div>
+  <noscript>Tenants can review leases and M-Pesa receipts. Managers can monitor occupancy, rent and arrears across buildings.</noscript>
+</section>

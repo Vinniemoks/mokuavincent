@@ -18,8 +18,9 @@ SRC, SITE = ROOT / 'src', 'https://mokuavincent.co.ke'
 MAIL = os.environ.get('CONTACT_EMAIL', '').strip() or 'placeholder@example.com'
 FORM = 'https://formspree.io/f/moewrvkw'  # where both forms send: the address Formspree gives. It is public, not a password. The inbox is chosen at formspree.io
 UPDATED = '2026-12-30'
-ASSET_VERSION = UPDATED + '-5'
+ASSET_VERSION = UPDATED + '-6'
 CV = '/assets/docs/Vincent_Mokua_CV.pdf'
+LINKEDIN = 'https://www.linkedin.com/in/vincent-mokua-31a039197/'
 CV_SIZE = str(round((ROOT / CV[1:]).stat().st_size / 1000))
 VERIFICATION = '''<meta name="google-site-verification" content="zuJbmI7hfuqVFgtShbikrjbwVnnTgc9etT2wSSi-iLs">
 <meta name="msvalidate.01" content="4F176BB2D5A0629577063E57B421B300">
@@ -52,13 +53,13 @@ SERVICES = [
          desc='E-commerce development in Kenya. A catalogue and checkout where customers choose products and confirm quantities before they contact you.',
          scope=[('Weight-based prices', 'Sell by the kilo, the piece or the size.'), ('WhatsApp orders', 'An itemised order lands in the chat you already use.'), ('Inventory', 'Mark what’s in stock, so nobody orders what you don’t have.'), ('Payment integration', 'Included once we confirm the provider and what it needs from you.')],
          proof='elite-butchery'),
-    dict(slug='custom-software', need='Custom software', film='app', name='Custom software and automation', short='Custom software', brief='One shared system for the details your team keeps retyping.', page='Custom Software Development in Kenya',
+    dict(slug='custom-software', need='Custom software', film='app', name='Custom software and automation', short='Software engineering', brief='Build a platform for bookings, payments or internal operations.', page='Custom Software Development in Kenya',
          alt='A tablet of weekly bookings, with a glass column standing up from each day.',
          text='Does your team copy the same details between chats and spreadsheets? I’ll map the workflow and build a shared system for the steps that take the most time.',
          button='Discuss software',
          h1='One system in place of chats and spreadsheets',
          desc='Custom software and automation for teams that copy the same details between chats and spreadsheets. Dashboards, bookings, reports and integrations.',
-         scope=[('Dashboards', 'What needs attention today, on one screen.'), ('Permissions', 'Each person sees and changes only what their job needs.'), ('Bookings and reporting', 'Entered once, then counted for you.'), ('API integrations', 'Connected to the services you already use.')],
+         scope=[('Dashboards', 'What needs attention today, on one screen.'), ('Permissions', 'Each person sees and changes only what their job needs.'), ('Bookings and reporting', 'Entered once, then counted for you.'), ('Testing', 'Automated checks for important workflows.')],
          proof='nyumbasync'),
 ]
 
@@ -87,15 +88,17 @@ CASES = [
          built=['Four programme groups, from primary school to university admission', 'A free assessment form, one tap from the homepage', 'Links to the parent portal and the online classroom', 'Pages the school can edit in WordPress'],
          made='WordPress, with a custom design', speed='1.9', desc='How Royal Home School helps parents in Nairobi compare tuition programmes and request a free assessment.',
          shots=[('royal-2', 'The four programme groups on Royal Home School'), ('royal-3', 'What happens after a free assessment')]),
-    dict(slug='nyumbasync', topic='Property Management Software', name='NyumbaSync', site='nyumbasync.co.ke', need='Custom software', tone='#05244f', lamp='#0d63c4', demo='repair',
-         h='Who’s handling the leaking tap in D4?', pick='Tenants report a leak and track the repair as the manager assigns a plumber.', go='Track a repair', face='nyumba-t1', facealt='NyumbaSync on the 12th of the month: a leaking tap in unit D4, reported by the tenant.',
-         why='A tenant reports a leaking tap. A manager needs to assign the job, and a contractor needs enough information to fix it. NyumbaSync brings those roles together in one property management application.',
-         how='I designed the product around the different tasks landlords, agents, tenants and vendors need to complete. This case study follows one repair across those roles.',
-         tryit='Follow one repair. Switch roles to see who can do what next.', source='An illustration with made-up records, written for this page. The app itself needs an account.',
-         built=['Separate views for landlords, tenants, agents and vendors', 'Repair requests with a status and a history of who changed it', 'Invoices, leases, messages and payments by M-Pesa or card', 'Rules on the server that decide who can see and change each record'],
-         made='React, React Native, Node.js and MongoDB', speed='2.3', desc='How NyumbaSync follows a repair from a tenant’s report to a finished job, with a clear task for each role.',
-         shots=[('nyumba-t2', 'The same repair closed, and the tenant told'), ('nyumba-1', 'The NyumbaSync homepage')]),
+    dict(slug='nyumbasync', topic='Property Search and Management in Kenya', name='NyumbaSync', site='nyumbasync.co.ke', need='Custom software', tone='#05244f', lamp='#0d63c4', demo='repair',
+         h='NyumbaSync', pick='Find a rental home and manage the tenancy in one platform.', go='Explore the platform', face='nyumba-1', facealt='NyumbaSync’s property management platform with a link to homes to rent.',
+         why='A rental search is only the beginning. I built NyumbaSync so house hunters can find a home, agents can arrange viewings and property teams can manage the lease, rent and repairs across a portfolio.',
+         how='The same unit means different things to different people. A house hunter needs the location and asking rent. A tenant needs a private ledger. A landlord needs the whole building’s performance. I designed separate views and enforced access rules on the server.',
+         tryit='A tenant reports a leak in D4. Switch to the manager to assign the work, then check what another tenant can see.', source='This demo uses sample records. The live management tools require an account.',
+         built=['Search rentals by location, budget, type and bedroom count', 'Track enquiries, viewings and offers through the agent’s pipeline', 'Manage leases, M-Pesa and card payments, receipts and balances', 'Monitor vacancies, collections and open repairs across properties', 'Route jobs to service providers and track completion', 'Over 500 automated tests across NyumbaSync'],
+         made='React, React Native, Electron, Node.js and MongoDB', speed='2.3', desc='Explore NyumbaSync, a Kenyan platform for rental search, property management, leases, M-Pesa payments and maintenance across web, mobile and desktop.',
+         shots=[]),
 ]
+# The homepage, metadata and next/previous links use the same project order.
+CASES.sort(key=lambda item: item['slug'] != 'nyumbasync')
 BY = {c['slug']: c for c in CASES}
 SPEED_NOTE = 'Middle value of five loads on 27 December 2026, in Chrome at phone size, on a simulated 9 Mbps mobile connection.'
 
@@ -119,7 +122,7 @@ def tile(s):
     return f'''    <li class="tile">
       {pic}
       <div class="say"><h3><a href="/services/{s['slug']}/">{s['short']}</a></h3><p>{s['brief']}</p>
-      <a class="need" href="#start" data-need="{s['need']}">{s['button']}</a></div>
+      <a class="need" href="{ask(s['need'])}">{s['button']}</a></div>
     </li>
 '''
 
@@ -151,10 +154,14 @@ def service_page(s):
 '''
     else:
         proof = '{{> before-after}}\n'
-    more = ''
+    more = items = ''
     if s['slug'] == 'custom-software':
         more = '<p class="fine">Pricing a trip or a job is software too: see <a href="/work/elite-tours/">Elite Tours</a>.</p>'
-    items = ''.join(f'      <div><dt>{a}</dt><dd>{b}</dd></div>\n' for a, b in s['scope'])
+        items = """      <div id="mobile"><dt>Mobile applications</dt><dd>React Native apps for Android that share accounts and data with your web platform.</dd></div>
+      <div id="integrations"><dt>APIs and integrations</dt><dd>Connect M-Pesa payments, notifications and your existing systems through documented APIs.</dd></div>
+      <div id="product"><dt>Product development</dt><dd>Test a prototype with users, build a first release and plan the next changes around their feedback.</dd></div>
+"""
+    items += ''.join(f'      <div><dt>{a}</dt><dd>{b}</dd></div>\n' for a, b in s['scope'])
     return f'''<section class="top split dark">
   <div>
     <p class="role">{s['name']}</p>
@@ -202,12 +209,18 @@ def case_page(c):
 </section>
 '''
     shots = ''.join(f'<figure>{shot(n, a, "(max-width: 820px) 90vw, 44vw")}<figcaption>{a}</figcaption></figure>' for n, a in c['shots'])
+    prev = CASES[CASES.index(c) - 1]
+    anchor = 'try'
+    if c['slug'] == 'nyumbasync':
+        anchor = 'journey'
+        demo = '{{> journey}}' + demo.replace('Try it here', 'Who handles the repair?')
+        shots = '{{> d4}}'
     nxt = CASES[(CASES.index(c) + 1) % len(CASES)]
-    return f'''<section class="top dark lit-top" style="--tone: {c['tone']}; --lamp: {c['lamp']}">
-  <p class="role"><a href="/#selected">Selected case studies</a> <i>/</i> {c['name']}</p>
+    return f'''<section class="top dark lit-top case-intro" style="--tone: {c['tone']}; --lamp: {c['lamp']}">
+  <div><p class="role"><a href="/#selected">Selected case studies</a> <i>/</i> {c['name']}</p>
   <h1>{c['h']}</h1>
   <p class="lead">{c['why']}</p>
-  <div class="act"><a class="btn book" href="#try" data-try="{c['slug']}">{c['go']}</a> <a class="btn second" href="{ask(c['need'])}">Discuss a similar project</a></div>
+  <div class="act"><a class="btn book" href="#{anchor}" data-try="{c['slug']}">{c['go']}</a> <a class="btn second" href="{ask(c['need'])}">Discuss a similar project</a></div></div>
   <div class="cover">{shot(c['face'], c['facealt'], '(max-width: 1240px) 90vw, 1100px', False)}</div>
 </section>
 
@@ -219,7 +232,7 @@ def case_page(c):
       <dl class="facts"><div><dt>My role</dt><dd>Design and development</dd></div><div><dt>Made with</dt><dd>{c['made']}</dd></div><div><dt>Simulated speed</dt><dd>Main content appears in about {c['speed']} seconds on a phone.<small>{SPEED_NOTE}</small></dd></div></dl></div>
   </div>
   <div class="shots">{shots}</div>
-  <p class="onward"><a class="need" href="/work/{nxt['slug']}/">Next: {nxt['name']}</a></p>
+  <p class="onward"><a href="/work/{prev['slug']}/">← Previous · {prev['name']}</a><a class="need" href="/work/{nxt['slug']}/">Next: {nxt['name']}</a></p>
 </section>
 
 {{{{> talk}}}}
@@ -231,7 +244,7 @@ def person():
             'image': SITE + '/assets/img/me-smile.webp', 'email': MAIL, 'telephone': '+254724093238',
             'address': {'@type': 'PostalAddress', 'addressLocality': 'Nairobi', 'addressCountry': 'KE'}, 'knowsLanguage': ['en', 'sw', 'guz'],
             'knowsAbout': ['Software engineering', 'React', 'Node.js', 'PostgreSQL', 'React Native', 'M-Pesa integration', 'Website design', 'Website redesign', 'E-commerce', 'Custom software', 'Automation', 'UI/UX design'],
-            'sameAs': ['https://www.instagram.com/_vinniemokua/', 'https://x.com/mokua_vinny', 'https://github.com/Vinniemoks']}
+            'sameAs': [LINKEDIN, 'https://www.instagram.com/_vinniemokua/', 'https://x.com/mokua_vinny', 'https://github.com/Vinniemoks']}
 
 
 
@@ -283,7 +296,7 @@ PAGES = []
 def write(path, title, desc, body, js=(), kind='website', service=None, project=None, **more):
     data = structured_data(path, title, desc, service, project)
     home = path == '/'
-    d = dict(cv=CV, cv_size=CV_SIZE, updated=ASSET_VERSION, title=html.escape(title), description=html.escape(desc, quote=True), path=path, type=kind, fonts=FONTS, mail=MAIL, form=FORM or 'https://formspree.io/f/placeholder', home='true' if home else 'false', h='h2',
+    d = dict(linkedin=LINKEDIN, cv=CV, cv_size=CV_SIZE, updated=ASSET_VERSION, title=html.escape(title), description=html.escape(desc, quote=True), path=path, type=kind, fonts=FONTS, mail=MAIL, form=FORM or 'https://formspree.io/f/placeholder', home='true' if home else 'false', h='h2',
              top='#top' if home else '/', topname='back to the top' if home else 'home', start='#start' if path in ('/', '/contact/') else '/contact/#start',
              nav_services='#services' if home else '/#services', nav_work='#selected' if home else '/#selected', nav_about='#about' if home else '/about/',
              nav_contact='#start' if home else '/contact/', talk='Let’s talk about your project.', ask='/contact/#start', asktext='Discuss your project',
@@ -304,8 +317,8 @@ def read(name):
     return (SRC / f'{name}.html').read_text('utf-8')
 
 
-write('/', 'Vincent Mokua | Full-Stack Software Engineer in Nairobi, Kenya', 'Vincent Mokua is a full-stack software engineer in Nairobi, Kenya. Explore his websites, online stores and custom business apps.',
-      read('home'), ('wall', 'demos'), 'website', tiles=''.join(map(tile, SERVICES)), cases=''.join(map(case, CASES)))
+write('/', 'Vincent Mokua | Full-Stack Software Engineer in Nairobi, Kenya', 'Vincent Mokua builds web and mobile products in Nairobi, Kenya. Explore NyumbaSync, interactive case studies and full-stack engineering services.',
+      read('home'), ('wall', 'demos'), 'website', tiles=''.join(map(tile, SERVICES)), cases=''.join(map(case, CASES[1:])))
 for s in SERVICES:
     write(f'/services/{s["slug"]}/', f'{s["page"]} | Vincent Mokua', s['desc'], service_page(s), service=s, start=ask(s['need']), ask=ask(s['need']), asktext=s['button'])
 # Existing links to the old portfolio index should still reach the projects.

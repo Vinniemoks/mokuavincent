@@ -37,7 +37,8 @@
       : mode;
   })();
 </script>
-<link rel="stylesheet" href="/assets/css/site.css?v=2026-12-30-5">
+<link rel="stylesheet" href="/assets/css/site.css?v=2026-12-30-6">
+<link rel="stylesheet" href="/assets/css/portfolio.css?v=2026-12-30-6">
 <script>
 (function (c) { // things only wait to be revealed when they can be: movement is wanted, and motion.js arrives
   c.add('js'); if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -83,6 +84,7 @@
     "UI/UX design"
    ],
    "sameAs": [
+    "https://www.linkedin.com/in/vincent-mokua-31a039197/",
     "https://www.instagram.com/_vinniemokua/",
     "https://x.com/mokua_vinny",
     "https://github.com/Vinniemoks"
@@ -157,12 +159,12 @@
   <a class="name" href="/" aria-label="Vincent Mokua, software engineer: home"><img class="vm" src="/assets/img/vm-steel.webp" width="190" height="110" alt="Vincent Mokua’s steel VM monogram"> <span>Vincent Mokua <small>Software Engineer</small></span></a>
   <button class="menu" type="button" aria-expanded="false" aria-controls="main-menu">Menu</button>
   <nav id="main-menu" aria-label="Main">
+    <a href="/#selected">Work</a>
     <a href="/#services">Services</a>
-    <a href="/#selected">Case studies</a>
     <a href="/about/">About</a>
-    <a href="/assets/docs/Vincent_Mokua_CV.pdf" download>Download CV</a>
-    <a href="/contact/">Contact</a>
-    <a class="mobile-call" href="tel:+254724093238">Call Vincent</a>
+    <a href="/engineering/">Engineering</a>
+    <a class="mobile-only" href="/assets/docs/Vincent_Mokua_CV.pdf" download>Download CV</a>
+    <a class="mobile-only" href="/contact/#start">Let’s talk</a>
   </nav>
   <div id="theme" class="theme-picker" role="radiogroup" aria-label="Colour theme">
     <label title="Light">
@@ -178,16 +180,15 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9.3 9.3 0 0 1 10 3 9.2 9.2 0 1 0 21 14Z"/></svg>
     </label>
   </div>
-  <a class="ring" href="tel:+254724093238" aria-label="Call Vincent on +254 724 093 238"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-tel"/></svg></a>
-  <a class="btn book" href="/contact/#start" aria-label="Discuss your project">Discuss<span class="more-room"> your project</span></a>
+  <a class="btn book" href="/contact/#start">Let’s talk <span aria-hidden="true">↗</span></a>
 </header>
 
 <main id="main">
 <section class="top dark">
   <p class="role">About</p>
-  <h1>Why I ask to see how your team works</h1>
+  <h1>Vincent Mokua, software engineer</h1>
   <div class="bio">
-    <div class="me"><img src="/assets/img/me.webp" width="456" height="472" alt="Vincent Mokua, smiling at the camera"></div>
+    <div class="me"><img src="/assets/img/me-suit.webp" width="720" height="720" alt="Vincent Mokua at work"></div>
     <div>
       <p>I’m Vincent Mokua, a full-stack software engineer based in Nairobi, Kenya. I build websites and business applications for organisations in Kenya and abroad.</p>
       <p>Before I wrote software, I served customers at a bank counter and kept business records. At the counter, I saw how easily a request could get lost between two people. That’s why I start by asking you to walk me through one real task.</p>
@@ -269,8 +270,9 @@
         <svg class="vm" viewBox="0 0 179 100" width="72" height="41" aria-hidden="true"><use href="#vm"/></svg>
         <p class="who"><b>Vincent Mokua</b> <span>Software Engineer</span></p>
       </div>
-      <p>I build websites, online stores and custom software for businesses in Kenya and beyond.</p>
+      <p>Full-stack engineering and product development from Nairobi, Kenya.</p>
       <ul class="follow" aria-label="Follow me">
+        <li><a href="https://www.linkedin.com/in/vincent-mokua-31a039197/" rel="me" aria-label="Vincent Mokua on LinkedIn"><b>in</b></a></li>
         <li><a href="https://www.instagram.com/_vinniemokua/" target="_blank" rel="me noopener" aria-label="Follow Vincent on Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ig"/></svg></a></li>
         <li><a href="https://x.com/mokua_vinny" target="_blank" rel="me noopener" aria-label="Follow Vincent on X"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg></a></li>
         <li><a href="https://github.com/Vinniemoks" target="_blank" rel="me noopener" aria-label="Follow Vincent on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gh"/></svg></a></li>
@@ -285,15 +287,16 @@
     </nav>
     <nav aria-label="Case studies">
       <h2>Case studies</h2>
+      <a href="/work/nyumbasync/">NyumbaSync</a>
       <a href="/work/elite-tours/">Elite Tours</a>
       <a href="/work/elite-butchery/">Elite Butchery</a>
       <a href="/work/royal-home-school/">Royal Home School</a>
-      <a href="/work/nyumbasync/">NyumbaSync</a>
     </nav>
     <nav aria-label="More">
       <h2>More</h2>
       <a href="/about/">About</a>
       <a href="/contact/">Contact</a>
+      <a href="tel:+254724093238">+254 724 093 238</a>
       <a href="/engineering/" id="stack">Engineering portfolio</a>
       <a href="/assets/docs/Vincent_Mokua_CV.pdf" download>Download CV (PDF)</a>
       <a href="/privacy/">Privacy notice</a>
@@ -302,7 +305,7 @@
   </div>
 </footer>
 
-<script src="/assets/js/motion.js?v=2026-12-30-5" defer></script>
-<script src="/assets/js/site.js?v=2026-12-30-5" defer></script>
+<script src="/assets/js/motion.js?v=2026-12-30-6" defer></script>
+<script src="/assets/js/site.js?v=2026-12-30-6" defer></script>
 </body>
 </html>

@@ -62,6 +62,74 @@
   const button = (text, f, o) => { const b = el('button', { type: 'button', ...o }, text); b.addEventListener('click', f); return b; };
   function stepper(name, less, more) { const out = el('output', {}); return { out, box: el('div', { className: 'stepper' }, label(button('−', less), `Less: ${name}`), out, label(button('+', more), `More: ${name}`)) }; }
 
+  // Each example is independent. Changing views keeps the visitor's choices.
+  document.querySelectorAll('.switches').forEach(group => {
+    const buttons = [...group.querySelectorAll('button')];
+    buttons.forEach(b => b.addEventListener('click', () => {
+      buttons.forEach(item => {
+        item.setAttribute('aria-pressed', item === b);
+        document.getElementById(item.getAttribute('aria-controls')).hidden = item !== b;
+      });
+    }));
+  });
+
+  const school = document.querySelector('.school');
+  if (school) {
+    const level = school.querySelector('select'), result = school.querySelector('output');
+    const update = () => {
+      school.querySelector('p').textContent = ['Which subjects would your child like help with?', 'Which exam board is your child following?', 'Which subjects will the student take at A level?', 'Which entrance exam is the student preparing for?'][level.selectedIndex];
+      result.textContent = '';
+    };
+    level.addEventListener('change', update);
+    school.querySelector('button').addEventListener('click', () => {
+      result.textContent = 'I’d like to book a free assessment for ' + level.value.toLowerCase() + ' tuition. Please let me know the next available time.';
+    });
+    update();
+  }
+
+  // Illustrative units, monthly rent and payment received. A vacant unit has no invoice.
+  const buildings = [
+    [['D4',25000,25000], ['D5',25000,15000], ['D6',0,0], ['D7',30000,30000]],
+    [['B1',22000,20000], ['B2',30000,30000], ['B3',32000,28000], ['B4',24000,24000]]
+  ];
+  document.querySelectorAll('.ledger').forEach(box => {
+    const select = box.querySelector('select'), units = box.querySelector('.units');
+    function render() {
+      const rows = buildings[select.selectedIndex];
+      const paid = rows.reduce((v,row) => v + row[2], 0);
+      const due = rows.reduce((v,row) => v + row[1], 0) - paid;
+      const metric = (title,value) => el('div', {}, title, el('b', {}, value));
+      box.querySelector('.balances').replaceChildren(metric('Occupied', rows.filter(r => r[1]).length + ' / ' + rows.length), metric('Collected',kes(paid)), metric('Outstanding',kes(due)));
+      function choose(i) {
+        const [unit,rent,received] = rows[i];
+        [...units.children].forEach((b,k) => b.setAttribute('aria-pressed', k === i));
+        box.querySelector('output').textContent = unit + (rent ? ' · Active lease · ' + kes(rent) + ' monthly · ' + kes(received) + ' paid · ' + kes(rent-received) + ' due' : ' · Available to let · No active lease');
+      }
+      units.replaceChildren(...rows.map(([unit,rent,received],i) => {
+        const b = button(unit, () => choose(i));
+        b.append(el('small',{}, !rent ? 'Vacant' : received < rent ? 'Partial' : 'Paid'));
+        return b;
+      }));
+      choose(0);
+    }
+    select.addEventListener('change', render);
+    render();
+  });
+  const search = document.querySelector('.search-sample');
+  if (search) {
+    const slider = search.querySelector('input');
+    function filter() {
+      const amount = +slider.value;
+      search.querySelector('output').textContent = kes(amount);
+      const matches = [['D2',18000,1],['D4',25000,2],['D9',35000,3]].filter(row => row[1] <= amount);
+      search.querySelector('div').replaceChildren(...matches.map(([unit,rent,beds]) =>
+        el('p',{},el('b',{},unit + ' · Kasarani'), ' · ' + beds + ' bed · ' + kes(rent), el('small',{}, 'Deposit ' + kes(rent)))));
+      if (!matches.length) search.querySelector('div').textContent = 'No matches. Try a higher rent limit.';
+    }
+    slider.addEventListener('input', filter);
+    filter();
+  }
+
   const DRAW = {
     cart(box) {
       const cart = Cart(CUTS), total = el('output', { className: 'total' }), echo = document.querySelector('[data-echo=cart]'); cart.step('beef', 1);

@@ -42,12 +42,14 @@
     const w = hero.clientWidth, h = hero.clientHeight, top = $('.bar').offsetHeight, text = $('.hero-text'), words = Math.min(text.offsetTop, $('.hero-side').offsetTop);
     const lines = document.createRange(); lines.selectNodeContents($('.offer'));
     const right = text.offsetLeft + Math.max(lines.getBoundingClientRect().width, ...$$('h1 > span').map(s => s.offsetWidth)), side = w - right > 240; // beside the words where there is room, or else above them
-    const room = side ? w - right : words - top, half = side ? Math.min((h - top) * .43, room * .425) : Math.min(w * .4, room * .47), size = side ? 28 : clamp(Math.round(half / 5.2), 17, 27);
+    const room = side ? w - right : words - top, half = side ? Math.min((h - top) * .43, room * .38) : Math.min(w * .4, room * .47), size = side ? 28 : clamp(Math.round(half / 5.2), 17, 27);
     hero.classList.toggle('tight', !side && room < 96); // no room for the wall: the words matter more
-    Object.assign(place, { side, k: half / size, size, half, x: side ? right + room * .535 : w / 2, y: side ? top + (h - top) * .49 : top + room * .5, bar: top / h, from: side ? w * .08 : 0, end: side ? h : words + 40, calm: side ? [right / w - .06, right / w + .11, .2, 1] : [(words - 46) / h, (words + 14) / h, .1, 0] });
+    Object.assign(place, { side, k: half / size, size, half, x: side ? right + room * .50 : w / 2, y: side ? top + (h - top) * .49 : top + room * .5, bar: top / h, from: side ? w * .08 : 0, end: side ? h : words + 40, calm: side ? [right / w - .06, right / w + .11, .2, 1] : [(words - 46) / h, (words + 14) / h, .1, 0] });
   }
   function hall(early) { // early: the opening is still drawing the mark, and says when to switch the lights on
-    const canvas = $('#hall'), scene = window.Wall && window.Wall(canvas), poster = () => { canvas.remove(); hero.classList.add('poster'); };
+    const control = $('.wall-control');
+    let paused = false, lastPose;
+    const canvas = $('#hall'), scene = window.Wall && window.Wall(canvas), poster = () => { control.hidden = true; canvas.remove(); hero.classList.add('poster'); };
     if (!scene) { poster(); return null; }
     let lost = false; canvas.addEventListener('webglcontextlost', () => { lost = true; poster(); });
     // Switch lighting without resetting the springs, camera or current shape.
@@ -56,7 +58,7 @@
       return { light, page: colour(light ? '--steel' : '--deep') };
     };
     let studio = lighting();
-    new MutationObserver(() => { studio = lighting(); if (!moving) still(); })
+    new MutationObserver(() => { studio = lighting(); if (!moving) still(); else if (paused && lastPose && !lost && !scene.bad) scene.draw({ ...lastPose, ...studio }); })
       .observe(root, { attributes: true, attributeFilter: ['data-theme'] });
     const YAW = -.33, TILT = -.08, fit = () => { measure(); scene.fit({ ...place }); };
     function still() { // one picture of it: the VM
@@ -70,21 +72,32 @@
     }
 
     let near = true, running = false, born = 0, last = 0, held = early, yaw = 0, tilt = 0, over = null, seen = 0;
-    const wake = () => { if (!running && !lost && !scene.bad) { running = true; last = 0; requestAnimationFrame(frame); } };
+    const wake = () => { if (!paused && !running && !lost && !scene.bad) { running = true; last = 0; requestAnimationFrame(frame); } };
+    let pausedAt = 0;
+    control.onclick = () => {
+      paused = !paused;
+      control.classList.toggle('paused', paused);
+      control.title = paused ? 'Play animation' : 'Pause animation';
+      control.setAttribute('aria-label', control.title);
+      if (paused) pausedAt = performance.now();
+      else { born += performance.now() - pausedAt; last = 0; fit(); wake(); }
+    };
     const spot = e => { const r = hero.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     hero.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { over = spot(e); seen = performance.now(); } }, { passive: true }); hero.addEventListener('pointerleave', () => { over = null; });
     hero.addEventListener('pointerdown', e => { if (scene.pins && !e.target.closest('a, button')) scene.touch(...spot(e)); }, { passive: true }); // a tap sends a ring through the pins
     function frame(now) {
-      if (!near || lost) { running = false; return; }
+      if (paused || !near || lost) { running = false; return; }
       if (scene.bad) { running = false; poster(); return; }
       requestAnimationFrame(frame); if (!scene.ready() || held) return; scene.pace(now);
-      if (!born) { born = now; canvas.classList.add('on'); }
+      if (!born) { born = now; control.hidden = false; canvas.classList.add('on'); }
       const t = (now - born) / 1000, dt = last ? Math.min(.034, (now - last) / 1000) : .016, aside = ease(clamp((t - .25) / 2)); last = now; // straight on at first, then the camera steps aside and the depth shows
       yaw = lerp(yaw, (YAW + Math.sin(t * .31) * .07 + mouse.x * .18) * aside, .06); tilt = lerp(tilt, (TILT + Math.sin(t * .23) * .035 - mouse.y * .1) * aside, .06);
-      scene.step(dt, over && now - seen < 2500 ? over : null); scene.draw({ yaw, tilt, sweep: Math.sin(t * .37) * 1.5, glow: lerp(.25, 1, ease(clamp(t / .7))), ...studio });
+      scene.step(dt, over && now - seen < 2500 ? over : null);
+      lastPose = { yaw, tilt, sweep: Math.sin(t * .37) * 1.5, glow: lerp(.25, 1, ease(clamp(t / .7))) };
+      scene.draw({ ...lastPose, ...studio });
     }
-    let timer; addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => { fit(); wake(); }, 120); });
-    new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) wake(); }).observe(hero); fit(); settled(() => { fit(); wake(); }); wake();
+    let timer; addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => { if (!paused) { fit(); wake(); } }, 120); });
+    new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) wake(); }).observe(hero); fit(); settled(() => { if (!paused) { fit(); wake(); } }); wake();
     return { ready: () => scene.ready(), get bad() { return scene.bad || lost; }, light() { held = false; }, hurry() { if (born) born = Math.min(born, performance.now() - 1200); } };
   }
 

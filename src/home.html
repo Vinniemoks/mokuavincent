@@ -1,60 +1,102 @@
 <section class="hero dark">
   <canvas id="hall" aria-hidden="true"></canvas>
   <div class="hero-text">
-    <p class="role">Software engineer <i>/</i> Nairobi, Kenya</p>
-    <h1><span><i>Websites and software</i></span> <span><i>for the way your</i></span> <span><i>business works.</i></span></h1>
+    <a class="identity" href="#about"><img src="/assets/img/me-smile.webp" width="480" height="480" alt="Vincent Mokua smiling outdoors"><span>Vincent Mokua<small>Full-stack engineer · Nairobi, Kenya</small></span></a>
+    <h1><span><i>I build software</i></span> <span><i>that powers</i></span> <span><i>real businesses.</i></span></h1>
   </div>
   <div class="hero-side">
-    <p class="offer">Your customers can price a trip or order by weight. Your team can track a repair from start to finish. What should your software do?</p>
+    <p class="offer">I design web and mobile products for teams in Kenya and abroad. With NyumbaSync, I brought home search, rent collection and property management into one platform.</p>
     <div class="act">
-      <a class="btn book" href="#start">Discuss your project</a>
-      <a class="btn second" href="#selected">Explore case studies</a>
+      <a class="btn book" href="#selected">Explore my work <span aria-hidden="true">↓</span></a>
+      <a class="btn second" href="#start">Start a project</a>
+    </div>
+  </div>
+  <button class="wall-control" type="button" hidden aria-controls="hall" aria-label="Pause animation" title="Pause animation"></button>
+</section>
+
+<div class="proof" aria-label="Engineering highlights" role="group">
+  <a href="/work/nyumbasync/"><b>500+</b><span>Automated tests <br>for NyumbaSync</span></a>
+  <a href="/about/"><b>~35%</b><span>Shorter page loads <br>at Nyacheki Suppliers</span></a>
+  <a href="/engineering/"><b>70%+</b><span>Test coverage of critical <br>services at Nyacheki</span></a>
+</div>
+
+<section id="selected" class="selected" aria-labelledby="work">
+  <h2 id="work">Selected case studies</h2>
+  <article class="flagship dark">
+    <div>
+      <p class="role">Flagship project &nbsp; / &nbsp; PropTech</p>
+      <h3>NyumbaSync</h3>
+      <p>Find a home. Manage a portfolio.</p>
+      <p>I built a platform for Kenya’s rental market that connects house hunters and agents with the people who manage leases, collect rent and maintain buildings.</p>
+      <p class="platforms">Web · Android · Desktop · M-Pesa</p>
+      <div class="act"><a class="btn book" href="/work/nyumbasync/">View case study <span aria-hidden="true">→</span></a><a href="https://nyumbasync.co.ke/" data-live="nyumbasync" target="_blank" rel="noopener">Visit site ↗</a></div>
+    </div>
+    <a class="devices" href="/work/nyumbasync/" aria-label="Explore NyumbaSync on web and mobile">
+      <img src="/assets/img/nyumba-1.webp" alt="NyumbaSync property platform on the web" width="1600" height="1000">
+      <img src="/assets/img/nyumba-m2.webp" alt="A repair update on a phone" width="640" height="1386">
+    </a>
+  </article>
+  <ul class="picks">
+{{cases}}  </ul>
+</section>
+
+<section id="example" class="example studio">
+  <h2>Try the products</h2>
+  <p class="fine">Explore working examples with sample data. Nothing here sends a real request.</p>
+  <div class="switches" role="group" aria-label="Choose a product">
+    <button type="button" aria-controls="rent" aria-pressed="true">Property</button>
+    <button type="button" aria-controls="tour" aria-pressed="false">Travel</button>
+    <button type="button" aria-controls="shop" aria-pressed="false">Shop</button>
+    <button type="button" aria-controls="school" aria-pressed="false">School</button>
+  </div>
+  <div class="showcase" id="rent">
+    <div><p class="role">NyumbaSync</p><h3>What’s still due?</h3><p>Switch buildings to compare occupancy and rent. Open a unit to see its lease and payments.</p><a class="need" href="/work/nyumbasync/#journey">Follow a tenancy</a></div>
+    {{> ledger}}
+  </div>
+  <div class="showcase" id="tour" hidden>
+    <div><p class="role">Elite Tours</p><h3>Plan a safari</h3><p>Choose your stops and change the group size. Some charges apply per person, others per trip.</p><a class="need" href="/work/elite-tours/">See the trip planner</a></div>
+    <div class="demo" data-demo="trip"></div>
+  </div>
+  <div class="showcase" id="shop" hidden>
+    <div><p class="role">Elite Butchery</p><h3>Build an order by weight</h3><p>Change a weight and see the message the shop receives.</p><p class="bubble" data-echo="cart"></p><a class="need" href="/work/elite-butchery/">See the ordering system</a></div>
+    <div class="demo" data-demo="cart"></div>
+  </div>
+  <div class="showcase" id="school" hidden>
+    <div><p class="role">Royal Home School</p><h3>Choose a programme</h3><p>Pick a level to preview the next step for a parent.</p><a class="need" href="/work/royal-home-school/#try">See the assessment form</a></div>
+    <div class="demo school"><label>Study level<select><option>Primary</option><option>Secondary</option><option>Sixth form</option><option>University entrance</option></select></label>
+      <p aria-live="polite"></p><button type="button" class="btn">Preview request</button><output></output>
     </div>
   </div>
 </section>
 
 <section id="services" class="services">
-  <h2>What do you need to build?</h2>
-  <p class="lead">Pick the closest match, or tell me where customers or staff get stuck.</p>
+  <h2>How I can help</h2>
   <ul class="tiles">
 {{tiles}}  </ul>
-</section>
-
-<section id="selected" class="selected" aria-labelledby="work">
-  <h2 id="work">Selected case studies</h2>
-  <ul class="picks">
-{{cases}}  </ul>
-</section>
-
-<section id="example" class="example" aria-labelledby="example-title">
-  <div class="halves trial">
-    <div>
-      <p class="kind">Working example</p>
-      <h2 id="example-title">Build an order by weight</h2>
-      <p class="lead">Change a weight. The price follows, and the shop gets a complete order instead of a string of messages.</p>
-    </div>
-    <div class="demo" data-demo="cart"></div>
-    <div class="after">
-      <p class="lbl">What the shop receives</p>
-      <p class="bubble" data-echo="cart"></p>
-      <p class="fine">A small copy of the Elite Butchery basket, with prices from 28 December 2026. <a href="/work/elite-butchery/">See how I built it</a>.</p>
-    </div>
+  <div class="specialties">
+    <a href="/services/custom-software/#mobile">Mobile applications ↗</a>
+    <a href="/services/custom-software/#integrations">APIs &amp; integrations ↗</a>
+    <a href="/services/custom-software/#product">Product development ↗</a>
   </div>
 </section>
 
 <section id="about" class="about dark">
-  <div class="me"><img src="/assets/img/me.webp" width="456" height="472" alt="Vincent Mokua, smiling at the camera"></div>
+  <div class="me"><img src="/assets/img/me-suit.webp" width="720" height="720" alt="Vincent Mokua at work" loading="lazy"></div>
   <div class="creed">
-    <h2>Why I ask to see how your team works</h2>
-    <p>I’m Vincent Mokua, a full-stack software engineer based in Nairobi, Kenya. I build websites and business applications for organisations in Kenya and abroad.</p>
-    <p>At the bank counter, I saw how easily a request could get lost between two people. That’s why I start by asking you to walk me through one real task.</p>
-    <p>I test an idea before trusting it, so you try a working version before we launch.</p>
-    <a class="btn btn-line" id="story" href="/about/">My experience and qualifications</a>
+    <p class="role">About the engineer</p>
+    <h2>I’m Vincent Mokua.</h2>
+    <p>Working at a bank counter taught me how easily a request can get lost between two people. Today I build software around those handovers, from a tenant’s first enquiry to a manager’s rent statement.</p>
+    <p>I’m based in Nairobi and work remotely with teams in Kenya and abroad.</p>
+    <div class="act" id="cv"><a class="btn book" href="{{cv}}" download>Download CV</a><a id="story" href="/about/">Experience &amp; qualifications →</a></div>
+    <div class="profiles"><a href="/engineering/">Engineering portfolio</a><a href="https://github.com/Vinniemoks">GitHub</a><a href="{{linkedin}}">LinkedIn</a></div>
   </div>
   <div class="lab" aria-hidden="true"><canvas id="flask"></canvas></div>
 </section>
 
-{{> cv}}
 {{> process}}
 {{> terms}}
-{{> contact}}
+<section id="start" class="invitation" aria-labelledby="contact">
+  <h2 id="contact">Let’s talk about your project</h2>
+  <div class="act"><a class="btn book" href="/contact/#start">Start a project</a><a class="btn btn-line" href="https://cal.com/vincentmokua/30min" target="_blank" rel="noopener">Book a 30-minute call ↗</a></div>
+  <p><a href="https://wa.me/254724093238">WhatsApp</a> &nbsp; · &nbsp; <a href="mailto:{{mail}}">{{mail}}</a></p>
+</section>

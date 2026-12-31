@@ -1,14 +1,17 @@
 <section id="start" class="start" aria-labelledby="start-title">
   <div class="start-top" id="contact">
-    <{{h}} id="start-title">Let’s discuss your project</{{h}}>
-    <p class="lead">What would you like your customers or team to do more easily? Send me a brief or choose a time to talk.</p>
+    <{{h}} id="start-title">Start a project</{{h}}>
+    <p class="lead">Send a short brief or book a call with me.</p>
     <div class="contact-options">
-      <a href="https://cal.com/vincentmokua/30min" target="_blank" rel="noopener">Book a 30-minute Zoom call</a>
+      <a href="https://cal.com/vincentmokua/30min" target="_blank" rel="noopener">Book a 30-minute call ↗</a>
       <a href="https://wa.me/254724093238" target="_blank" rel="noopener">WhatsApp</a>
-      <a href="mailto:{{mail}}">{{mail}}</a>
-      <a href="tel:+254724093238">+254 724 093 238</a>
     </div>
-    <p class="fine" id="clock">I’m in Nairobi, three hours ahead of UTC.</p>
-    <p class="fine" id="slots" data-until="2027-01-31">Taking new projects for January 2027.</p>
+    <details class="call-hours"><summary>Call times and availability</summary>
+      <p class="fine" id="clock">I’m in Nairobi, three hours ahead of UTC.</p>
+      <p class="fine" id="slots" data-until="2027-01-31">Taking new projects for January 2027.</p>
+      <a class="quick" href="tel:+254724093238"><span class="ring"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-tel"/></svg></span> +254 724 093 238</a>
+      <a class="quick" href="mailto:{{mail}}">{{mail}}</a>
+    </details>
   </div>
-{{> form}}</section>
+{{> form}}
+</section>

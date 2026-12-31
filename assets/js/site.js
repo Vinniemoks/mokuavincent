@@ -63,6 +63,46 @@
   addEventListener('scroll', () => { if (Math.abs(scrollY - from) > 60) show(false); }, { passive: true });
   addEventListener('scroll', tone, { passive: true }); addEventListener('resize', tone); tone();
 
+  // Native modal focus management, Escape to exit, and full resolution on demand.
+  const photos = $$('.shots img, .cover img, .path img');
+  if (photos.length) {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'viewer';
+    dialog.setAttribute('aria-label', 'Project gallery');
+    dialog.innerHTML = '<div><button type="button">← Previous</button><button type="button">Zoom in</button><button type="button">Next →</button><button type="button">Close</button></div><figure><img alt=""></figure><p aria-live="polite"></p>';
+    document.body.append(dialog);
+    const [prev,zoom,next,close] = $$('button', dialog), image = $('img', dialog);
+    let position;
+    function display(i) {
+      position = (i + photos.length) % photos.length;
+      const source = photos[position];
+      image.src = source.src;
+      image.alt = source.alt;
+      dialog.classList.remove('zoomed');
+      zoom.textContent = 'Zoom in';
+      $('p', dialog).textContent = (position + 1) + ' / ' + photos.length + ' · ' + source.alt;
+      $('figure', dialog).scrollTo(0,0);
+    }
+    photos.forEach((photo,i) => {
+      const trigger = document.createElement('button');
+      trigger.type = 'button';
+      trigger.className = 'enlarge';
+      trigger.setAttribute('aria-label', 'Enlarge image · ' + photo.alt);
+      photo.before(trigger);
+      trigger.append(photo);
+      trigger.onclick = () => { display(i); dialog.showModal(); };
+    });
+    prev.onclick = () => display(position - 1);
+    next.onclick = () => display(position + 1);
+    close.onclick = () => dialog.close();
+    zoom.onclick = () => { zoom.textContent = dialog.classList.toggle('zoomed') ? 'Fit image' : 'Zoom in'; };
+    dialog.onkeydown = e => {
+      if (dialog.classList.contains('zoomed')) return;
+      if (e.key === 'ArrowLeft') prev.click();
+      if (e.key === 'ArrowRight') next.click();
+    };
+  }
+
   /* ================= Before and after ================= */
   const pics = $('.ba-pics');
   if (pics) { const line = $('input', pics), drag = () => pics.parentNode.style.setProperty('--x', line.value + '%'); line.addEventListener('input', drag); drag(); }
@@ -128,6 +168,12 @@
       let miss = null; (i === 1 ? ['message'] : ['name', 'email']).forEach(k => { const m = wrong(k); mark(f[k], m); if (m) miss = miss || f[k]; });
       if (miss) { if (at !== i) ask(i); miss.focus(); } return !miss;
     }
+    const review = $('.review', brief);
+    const expand = open => {
+      review.setAttribute('aria-expanded', open);
+      review.textContent = open ? 'Hide brief' : 'Review your brief';
+    };
+    review.onclick = () => expand(review.getAttribute('aria-expanded') !== 'true');
     const single = () => form.offsetTop >= brief.offsetTop + brief.offsetHeight - 4;
     function above(quick, el = asks[at]) { // brings the question under the header; the brief itself, when it is being sent
       const one = el === brief && single(), y = (el === brief && !one ? asks[at] : el).getBoundingClientRect().top - bar.offsetHeight - 20;
@@ -141,7 +187,7 @@
       // On a phone the keyboard stays away until a field is tapped
       ((matchMedia('(pointer: fine)').matches && $('textarea, input:not([type=checkbox])', asks[i])) || $('legend', asks[i])).focus({ preventScroll: true }); above();
     }
-    const move = i => { ask(i, true); keep(); };
+    const move = i => { expand(false); ask(i, true); keep(); };
     const onward = () => { if (!check(at)) return; if (!reached.has(at)) { reached.add(at); track('complete_enquiry_step', { step: at + 1 }); } move(at + 1); };
     asks.forEach((a, i) => { const s = document.createElement('span'); s.className = 'heard'; s.textContent = `Step ${i + 1} of ${asks.length}: `; $('legend', a).prepend(s); });
     next.addEventListener('click', onward); back.addEventListener('click', () => move(at - 1));
@@ -163,7 +209,7 @@
       e.preventDefault(); if (busy) return; // one brief, sent once
       if (at < asks.length - 1) { onward(); return; } // Enter, in a question that is not the last
       if (![0, 1, 2].every(check)) return;
-      busy = true; send.disabled = back.disabled = true; send.textContent = 'Sending'; note.textContent = ''; brief.classList.add('sending');
+      expand(true); busy = true; send.disabled = back.disabled = true; send.textContent = 'Sending'; note.textContent = ''; brief.classList.add('sending');
       if (matchMedia('(pointer: coarse)').matches) document.activeElement.blur(); above(false, brief); // the keyboard goes, the brief is seen leaving
       const raw = Object.fromEntries(new FormData(form)), data = { needs: about().join(', '), message: raw.message, budget: raw.budget_other || raw.budget || 'Not specified', timing: raw.timing || 'Not specified', name: raw.name, email: raw.email, business: raw.business || 'Not specified', website: raw.website || 'Not specified', _gotcha: raw._gotcha, subject: titled(wanted(about()), raw.name, raw.business) };
       const ok = await post(form, data);
