@@ -1,4 +1,19 @@
-# Vincent Mokua: personal site
+# Vincent Mokua · Full-stack engineering portfolio
+
+[Live portfolio](https://mokuavincent.co.ke/) · [Engineering](https://mokuavincent.co.ke/engineering/) · [Download CV](https://mokuavincent.co.ke/assets/docs/Vincent_Mokua_CV.pdf) · [Get in touch](https://mokuavincent.co.ke/contact/)
+
+I built this site to show how my software works through tasks people recognise. Visitors can follow a repair in [NyumbaSync](https://mokuavincent.co.ke/work/nyumbasync/), price a safari with [Elite Tours](https://mokuavincent.co.ke/work/elite-tours/) or choose a portion in [Elite Butchery](https://mokuavincent.co.ke/work/elite-butchery/).
+
+![Vincent Mokua’s portfolio with the VM mark and Nairobi software engineering introduction](assets/img/share.jpg)
+
+## Explore the implementation
+
+- [Python generator](tools/build.py) turns [source templates](src/) into static pages served by GitHub Pages.
+- [Browser scripts](assets/js/) handle interactions, motion and theme preferences.
+- [SEO checks](tools/check_seo.py) validate the generated pages and sitemap. Run `python3 tools/check_seo.py` after a build.
+- [Daily indexing workflow](.github/workflows/indexing.yml) checks search visibility. Its Bing count covers the site as a whole. Individual URLs need confirmation in Bing Webmaster Tools.
+
+## Site structure
 
 Plain HTML, CSS and JavaScript. No libraries and no tracking service. Thirteen pages and a redirect from `/work/` to `/#selected`.
 
